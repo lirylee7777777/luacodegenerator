@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+            asset_name: luagen-linux-amd64
+          - goos: linux
+            goarch: arm64
+            asset_name: luagen-linux-arm64
+          - goos: windows
+            goarch: amd64
+            asset_name: luagen-windows-amd64.exe
+          - goos: darwin
+            goarch: amd64
+            asset_name: luagen-darwin-amd64
+          - goos: darwin
+            goarch: arm64
+            asset_name: luagen-darwin-arm64
+
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 设置 Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.25'
+
+    - name: 构建
+      run: GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} go build -o ${{ matrix.asset_name }} ./cmd/luagen
+
+    - name: 上传构建产物
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ matrix.asset_name }}
+        path: ${{ matrix.asset_name }}
+
+    - name: 发布
+      uses: softprops/action-gh-release@v1
+      with:
+        files: ${{ matrix.asset_name }}
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

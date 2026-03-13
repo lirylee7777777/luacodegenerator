@@ -1,0 +1,178 @@
+{{- /* ============================================================================
+   loader.tmpl - 模块加载器代码生成模板
+   
+   功能说明:
+   - 生成包级函数绑定
+   - 生成变量和常量访问器
+   - 生成模块加载器函数
+   - 生成 Preload 预加载函数
+   
+   Lua 使用方式:
+   - local mypkg = require("mypkg")
+   - mypkg.functionName(...)
+   - local value = mypkg.variableName
+   - mypkg.constantName
+   ============================================================================ */ -}}
+
+{{- $packageName := .PackageName -}}
+
+{{- /* ------------------------------------------------------------
+     包级函数绑定
+     ------------------------------------------------------------ */ -}}
+{{- range .Functions}}
+{{if .CommonInfo.IsExported}}
+{{generateFunction .}}
+{{end}}
+{{end -}}
+
+{{- /* ------------------------------------------------------------
+     变量访问器
+     ------------------------------------------------------------ */ -}}
+{{- range .Variables}}
+{{if isExportField .}}
+{{$fieldName := .CommonInfo.Name}}
+{{$valueName := print .CommonInfo.PackageName "." .CommonInfo.Name}}
+// lua_{{$fieldName}}_getter 获取 {{$fieldName}} 字段值
+// Lua 用法: local value = obj.{{$fieldName}}
+func lua_{{$fieldName}}_getter(L *lua.LState) int {
+   {{goValueToLuaValue . $valueName $fieldName}}
+   L.Push({{$fieldName}})
+   return 1
+}
+
+// lua_{{$fieldName}}_setter 设置 {{$fieldName}} 字段值
+// Lua 用法: obj.{{$fieldName}} = value
+func lua_{{$fieldName}}_setter(L *lua.LState, index int) int {
+   {{luaValueToGoValue . $fieldName $fieldName}}
+   {{$valueName}} = {{$fieldName}}
+   return 0
+}
+{{end}}
+{{end -}}
+
+{{- /* ------------------------------------------------------------
+     常量访问器
+     ------------------------------------------------------------ */ -}}
+{{- range .Constants}}
+{{if isExportField .}}
+{{$fieldName := .CommonInfo.Name}}
+{{$valueName := print .CommonInfo.PackageName "." .CommonInfo.Name}}
+// lua_{{$fieldName}}_getter 获取常量 {{$fieldName}} 的值
+// Lua 用法: local value = mypkg.{{$fieldName}}
+// 注意: 常量只读，无 setter
+func lua_{{$fieldName}}_getter(L *lua.LState) int {
+   {{goValueToLuaValue . $valueName $fieldName}}
+   L.Push({{$fieldName}})
+   return 1
+}
+{{end}}
+{{end -}}
+
+{{- /* ------------------------------------------------------------
+     模块加载器
+     ------------------------------------------------------------ */}}
+// loader 模块加载函数
+// 当 Lua 调用 require("{{.PackageName}}") 时执行
+// 返回包含所有导出函数、变量、常量的表
+func loader(L *lua.LState) int {
+   // 注册所有类型
+   {{- range .Types -}}
+   {{if isExportType .}}
+   register{{.CommonInfo.Name}}(L)
+   {{- end -}}
+   {{end}}
+
+   // 创建模块表
+   tb := L.NewTable()
+   tb.RawSetString("name", lua.LString(LuaPackageName))
+   L.SetGlobal(LuaPackageName, tb)
+
+   // 创建 metatable 用于访问变量和常量
+   mt := L.NewTypeMetatable(LuaPackageName)
+   // __index 元方法: 读取变量和常量
+   L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
+      key := L.CheckString(2)
+      if len(key) > 0 {
+            switch key {
+               {{- range .Variables -}}
+               {{if isExportField .}}
+               case "{{.CommonInfo.Name}}":
+                  return lua_{{.CommonInfo.Name}}_getter(L)
+               {{- end -}}
+               {{end}}
+               {{- range .Constants -}}
+               {{if isExportField .}}
+               case "{{.CommonInfo.Name}}":
+                  return lua_{{.CommonInfo.Name}}_getter(L)
+               {{- end -}}
+               {{end}}
+               default:
+                  L.ArgError(2, "'"+key+"' does not exist.")
+            }
+      }
+      return 0
+   }))
+   // __newindex 元方法: 写入变量
+   L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
+      key := L.CheckString(2)
+      if len(key) > 0 {
+            switch key {
+               {{- range .Variables -}}
+               {{if isExportField .}}
+               case "{{.CommonInfo.Name}}":
+                  return lua_{{.CommonInfo.Name}}_setter(L, 3)
+               {{- end -}}
+               {{end}}
+               default:
+                  L.ArgError(2, "'"+key+"' does not exist.")
+            }
+      }
+      return 0
+   }))
+   L.SetMetatable(tb, mt)
+
+   // 注册包级函数
+   {{- range .Functions -}}
+   {{if .CommonInfo.IsExported}}
+   tb.RawSetString("{{.CommonInfo.Name}}", L.NewFunction(lua_{{.CommonInfo.Name}}))
+   {{- end -}}
+   {{end}}
+
+   // 注册go类型构造函数
+   creator := L.NewTable()
+   {{- range .Types -}}
+   {{- if isExportType . -}}
+   {{$oriTypeName := print .CommonInfo.PackageName "." .CommonInfo.Name}}
+   {{- if eq .VarType "struct"}}
+   creator.RawSetString("New{{.CommonInfo.Name}}", L.NewFunction(func(L *lua.LState) int {
+      return converter.GoTypeCreator(L, func() *{{$oriTypeName}} { return new({{$oriTypeName}}) }, {{.CommonInfo.Name}}ToLuaValue)
+   }))
+   {{- else if eq .VarType "interface"}}
+   creator.RawSetString("New{{.CommonInfo.Name}}", L.NewFunction(func(L *lua.LState) int {
+      return converter.GoTypeCreator(L, func() {{$oriTypeName}} { return nil }, {{.CommonInfo.Name}}ToLuaValue)
+   }))
+   {{- end -}}
+   {{- end -}}
+   {{end}}
+   tb.RawSetString("GoTypeCreator", creator)
+
+   return 1
+}
+
+{{- /* ------------------------------------------------------------
+     预加载函数
+     ------------------------------------------------------------ */}}
+
+// Preload 注册模块到 Lua 的 package.preload 表
+// 使用方式:
+//   L := lua.NewState()
+//   defer L.Close()
+//   Preload(L)
+//   if err := L.DoFile("script.lua"); err != nil {
+//       panic(err)
+//   }
+// Lua 脚本中:
+//   local mypkg = require("{{.PackageName}}")
+func Preload(L *lua.LState) {
+    L.PreloadModule(LuaPackageName, loader)
+}

@@ -1,0 +1,46 @@
+---@meta
+
+error("DO NOT REQUIRE THIS FILE")
+
+{{$packageName := .PackageName}}
+---@class {{$packageName}}
+{{$packageName}} = {}
+
+{{range .Types -}}
+{{if .CommonInfo.IsExported}}
+{{formatDoc .}}
+{{generateLuaType .}}
+{{- end -}}
+{{end}}
+
+{{- range .Functions -}}
+{{if .CommonInfo.IsExported}}
+{{formatDoc .}}
+{{generateLuaFunction .}}
+{{- end -}}
+{{end}}
+
+{{- range .Variables -}}
+{{if isExportField .}}
+{{generateLuaVariable .}}
+{{- end -}}
+{{end}}
+
+{{- range .Constants -}}
+{{if isExportField .}}
+{{generateLuaConstant .}}
+{{- end -}}
+{{end}}
+
+
+---@class {{$packageName}}.GoTypeCreator
+local GoTypeCreator = {}
+{{$packageName}}.GoTypeCreator = GoTypeCreator
+
+{{range .Types -}}
+{{if .CommonInfo.IsExported}}
+{{generateLuaTypeCreate .}}
+{{- end -}}
+{{end}}
+
+return {{$packageName}}

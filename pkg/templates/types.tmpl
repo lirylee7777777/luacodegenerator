@@ -1,0 +1,168 @@
+{{- /* ============================================================================
+   types.tmpl - 类型绑定代码生成模板
+   
+   功能说明:
+   - 为每个导出类型生成 Lua 绑定代码
+   - 包含类型转换函数 (ToGo/ToLua)
+   - 包含字段访问器 (getter/setter)
+   - 包含方法绑定
+   - 包含类型注册函数
+   
+   使用方式:
+   - 此模板由 generator.go 调用
+   - 模板数据为 TemplateData 结构体
+   ============================================================================ */ -}}
+
+package lua_{{.PackageName}}
+
+import (
+    "github.com/yuin/gopher-lua"
+    "luacodegenerator/pkg/converter"
+)
+
+var LuaPackageName = "{{.PackageName}}"
+
+{{$packageName := .PackageName}}
+{{- /* ------------------------------------------------------------
+     类型: {{.LuaTypeName}}
+     ------------------------------------------------------------ */ -}}
+{{range .Types}}
+{{if isExportType .}}
+{{- $typeName := .CommonInfo.Name -}}
+{{- $oriTypeName := print .CommonInfo.PackageName "." .CommonInfo.GoTypeName -}}
+{{- $luaTypeName := .CommonInfo.LuaTypeName -}}
+{{- $metatableName := print .CommonInfo.PackageName "." .CommonInfo.GoTypeName -}}
+{{if eq .VarType "struct"}}
+{{- $oriTypeName = print "*" $oriTypeName -}}
+{{end}}
+// ============================================================
+//
+// # {{$typeName}} - Lua 类型绑定
+//
+// ============================================================
+
+// Go 类型: {{$oriTypeName}}
+// Lua 类型: {{$typeName}}
+// Metatable 名称: {{$metatableName}}
+// LuaValueTo{{$typeName}} 将 Lua 值转换为 Go {{$oriTypeName}} 类型
+// 参数:
+//   - L: Lua 状态机
+//   - lv: Lua 值 (必须是 LUserData 类型)
+//
+// 返回:
+//   - {{$oriTypeName}}: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
+func LuaValueTo{{$typeName}}(L *lua.LState, lv lua.LValue) {{$oriTypeName}} {
+    ud, ok := lv.(*lua.LUserData)
+    if !ok {
+        L.ArgError(1, "not 'userdata'")
+        return nil
+    }
+    obj, ok := ud.Value.({{$oriTypeName}})
+    if !ok {
+        L.ArgError(1, "is not '{{$oriTypeName}}'")
+        return nil
+    }
+    return obj
+}
+
+// {{$typeName}}ToLuaValue 将 Go {{$oriTypeName}} 对象转换为 Lua 值
+// 参数:
+//   - L: Lua 状态机
+//   - obj: Go 对象指针或接口
+//
+// 返回:
+//   - lua.LValue: 包含 Go 对象的 LUserData
+func {{$typeName}}ToLuaValue(L *lua.LState, obj {{$oriTypeName}}) lua.LValue {
+    return converter.GoAnyToLuaValueWithMetatable(L, obj, "{{$metatableName}}")
+}
+
+{{- /* ------------------------------------------------------------
+     字段访问器
+     ------------------------------------------------------------ */ -}}
+{{- range getFields .}}
+{{if isExportField .}}
+{{$fieldName := .CommonInfo.Name}}
+{{$valueName := print "obj." .CommonInfo.Name}}
+// lua_{{$typeName}}_{{$fieldName}}_getter 获取 {{$typeName}}.{{$fieldName}} 字段值
+// Lua 用法: local value = obj.{{$fieldName}}
+func lua_{{$typeName}}_{{$fieldName}}_getter(L *lua.LState, obj {{$oriTypeName}}) int {
+    {{goValueToLuaValue . $valueName $fieldName}}
+    L.Push({{$fieldName}})
+    return 1
+}
+
+// lua_{{$typeName}}_{{$fieldName}}_setter 设置 {{$typeName}}.{{$fieldName}} 字段值
+// Lua 用法: obj.{{$fieldName}} = value
+func lua_{{$typeName}}_{{$fieldName}}_setter(L *lua.LState, obj {{$oriTypeName}}, index int) int {
+    {{luaValueToGoValue . $fieldName $fieldName}}
+    {{$valueName}} = {{$fieldName}}
+    return 0
+}
+{{end}}
+{{end -}}
+
+
+{{- /* ------------------------------------------------------------
+     方法绑定
+     ------------------------------------------------------------ */ -}}
+{{- range getMethods .}}
+{{if isExportMethod .}}
+{{generateMethod . $typeName}}
+{{end}}
+{{end -}}
+
+{{- /* ------------------------------------------------------------
+     类型注册
+     ------------------------------------------------------------ */ -}}
+
+// register{{$typeName}} 注册 {{$typeName}} 类型到 Lua
+// 创建 metatable 并设置 __index 和 __newindex 元方法
+func register{{$typeName}}(L *lua.LState) {
+    mt := L.NewTypeMetatable("{{$metatableName}}")
+    // __index 元方法: 用于读取字段
+    L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
+        obj := LuaValueTo{{$typeName}}(L, L.Get(1))
+        key := L.CheckString(2)
+        if obj != nil && len(key) > 0 {
+            switch key {
+                {{- range getMethods . -}}
+                {{if isExportMethod .}}
+                case "{{.CommonInfo.Name}}":
+                    L.Push(L.NewFunction(lua_{{$typeName}}_{{.CommonInfo.Name}}))
+                    return 1
+                {{- end -}}
+                {{end}}
+                {{- range getFields . -}}
+                {{if isExportField .}}
+                case "{{.CommonInfo.Name}}":
+                    return lua_{{$typeName}}_{{.CommonInfo.Name}}_getter(L, obj)
+                {{- end -}}
+                {{end}}
+                default:
+                    L.ArgError(2, "'"+key+"' does not exist.")
+            }
+        }
+        return 0
+    }))
+    // __newindex 元方法: 用于写入字段
+    L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
+        obj := LuaValueTo{{$typeName}}(L, L.Get(1))
+        key := L.CheckString(2)
+        if obj != nil && len(key) > 0 {
+            switch key {
+                {{- range getFields . -}}
+                {{if isExportField .}}
+                case "{{.CommonInfo.Name}}":
+                    return lua_{{$typeName}}_{{.CommonInfo.Name}}_setter(L, obj, 3)
+                {{- end -}}
+                {{end}}
+                default:
+                    L.ArgError(2, "'"+key+"' does not exist.")
+            }
+        }
+        return 0
+    }))
+}
+
+{{end}}
+{{end}}

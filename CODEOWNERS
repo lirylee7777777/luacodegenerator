@@ -1,0 +1,19 @@
+# Code Owners
+
+# 默认代码所有者
+* @lirylee7777777
+
+# 不同部分的所有者
+
+# 文档
+/docs/ @lirylee7777777
+
+# 核心解析器和生成器
+/pkg/parser/ @lirylee7777777
+/pkg/generator/ @lirylee7777777
+
+# CLI
+/cmd/ @lirylee7777777
+
+# 测试
+**/*_test.go @lirylee7777777
