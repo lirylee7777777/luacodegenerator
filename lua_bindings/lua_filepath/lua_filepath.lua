@@ -49,6 +49,26 @@ filepath = {}
 local WalkFunc = {}
 filepath.WalkFunc = WalkFunc
 
+---create Go filepath.WalkFunc
+---@param value? any
+---@return filepath.WalkFunc "WalkFunc" 
+function WalkFunc.New(value) end
+
+---create Go filepath.WalkFunc
+---@param value? table
+---@return filepath.WalkFunc "WalkFunc" 
+function WalkFunc.NewFromTable(value) end
+
+---create Go filepath.WalkFunc
+---@param value? string
+---@return filepath.WalkFunc "WalkFunc" 
+function WalkFunc.NewFromJson(value) end
+
+---create Go filepath.WalkFunc
+---@param value? userdata
+---@return filepath.WalkFunc "WalkFunc" 
+function WalkFunc.NewFromUserData(value) end
+
 
 -- Abs returns an absolute representation of path.
 -- If the path is not absolute it will be joined with the current
@@ -616,15 +636,6 @@ filepath.Separator = nil
 
 
 
----@class filepath.GoTypeCreator
-local GoTypeCreator = {}
-filepath.GoTypeCreator = GoTypeCreator
-
-
----create Go filepath.WalkFunc
----@param value? table|string|filepath.WalkFunc|userdata|nil
----@return filepath.WalkFunc "WalkFunc" 
-function GoTypeCreator.NewWalkFunc(value) end
 
 
 return filepath

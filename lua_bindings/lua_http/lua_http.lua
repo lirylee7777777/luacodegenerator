@@ -38,6 +38,26 @@ http = {}
 local Client = {}
 http.Client = Client
 
+---create Go http.Client
+---@param value? any
+---@return http.Client "Client" 
+function Client.New(value) end
+
+---create Go http.Client
+---@param value? table
+---@return http.Client "Client" 
+function Client.NewFromTable(value) end
+
+---create Go http.Client
+---@param value? string
+---@return http.Client "Client" 
+function Client.NewFromJson(value) end
+
+---create Go http.Client
+---@param value? userdata
+---@return http.Client "Client" 
+function Client.NewFromUserData(value) end
+
 ---Transport
 ---http.RoundTripper
 -- Transport specifies the mechanism by which individual
@@ -267,6 +287,26 @@ function Client:CloseIdleConnections() end
 local CloseNotifier = {}
 http.CloseNotifier = CloseNotifier
 
+---create Go http.CloseNotifier
+---@param value? any
+---@return http.CloseNotifier "CloseNotifier" 
+function CloseNotifier.New(value) end
+
+---create Go http.CloseNotifier
+---@param value? table
+---@return http.CloseNotifier "CloseNotifier" 
+function CloseNotifier.NewFromTable(value) end
+
+---create Go http.CloseNotifier
+---@param value? string
+---@return http.CloseNotifier "CloseNotifier" 
+function CloseNotifier.NewFromJson(value) end
+
+---create Go http.CloseNotifier
+---@param value? userdata
+---@return http.CloseNotifier "CloseNotifier" 
+function CloseNotifier.NewFromUserData(value) end
+
 
 ---CloseNotify
 ---func() <-chan bool
@@ -298,6 +338,26 @@ function CloseNotifier:CloseNotify() end
 local ConnState = {}
 http.ConnState = ConnState
 
+---create Go http.ConnState
+---@param value? any
+---@return http.ConnState "ConnState" 
+function ConnState.New(value) end
+
+---create Go http.ConnState
+---@param value? table
+---@return http.ConnState "ConnState" 
+function ConnState.NewFromTable(value) end
+
+---create Go http.ConnState
+---@param value? string
+---@return http.ConnState "ConnState" 
+function ConnState.NewFromJson(value) end
+
+---create Go http.ConnState
+---@param value? userdata
+---@return http.ConnState "ConnState" 
+function ConnState.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -312,6 +372,26 @@ function ConnState:String() end
 ---@class http.Cookie
 local Cookie = {}
 http.Cookie = Cookie
+
+---create Go http.Cookie
+---@param value? any
+---@return http.Cookie "Cookie" 
+function Cookie.New(value) end
+
+---create Go http.Cookie
+---@param value? table
+---@return http.Cookie "Cookie" 
+function Cookie.NewFromTable(value) end
+
+---create Go http.Cookie
+---@param value? string
+---@return http.Cookie "Cookie" 
+function Cookie.NewFromJson(value) end
+
+---create Go http.Cookie
+---@param value? userdata
+---@return http.Cookie "Cookie" 
+function Cookie.NewFromUserData(value) end
 
 ---Name
 ---string
@@ -420,6 +500,26 @@ function Cookie:Valid() end
 local CookieJar = {}
 http.CookieJar = CookieJar
 
+---create Go http.CookieJar
+---@param value? any
+---@return http.CookieJar "CookieJar" 
+function CookieJar.New(value) end
+
+---create Go http.CookieJar
+---@param value? table
+---@return http.CookieJar "CookieJar" 
+function CookieJar.NewFromTable(value) end
+
+---create Go http.CookieJar
+---@param value? string
+---@return http.CookieJar "CookieJar" 
+function CookieJar.NewFromJson(value) end
+
+---create Go http.CookieJar
+---@param value? userdata
+---@return http.CookieJar "CookieJar" 
+function CookieJar.NewFromUserData(value) end
+
 
 ---SetCookies
 ---func(*url.URL, []*http.Cookie)
@@ -461,6 +561,26 @@ function CookieJar:Cookies(u) end
 local Dir = {}
 http.Dir = Dir
 
+---create Go http.Dir
+---@param value? any
+---@return http.Dir "Dir" 
+function Dir.New(value) end
+
+---create Go http.Dir
+---@param value? table
+---@return http.Dir "Dir" 
+function Dir.NewFromTable(value) end
+
+---create Go http.Dir
+---@param value? string
+---@return http.Dir "Dir" 
+function Dir.NewFromJson(value) end
+
+---create Go http.Dir
+---@param value? userdata
+---@return http.Dir "Dir" 
+function Dir.NewFromUserData(value) end
+
 
 ---Open
 ---func(string) (http.File, error)
@@ -479,6 +599,26 @@ function Dir:Open(name) end
 ---@class http.File
 local File = {}
 http.File = File
+
+---create Go http.File
+---@param value? any
+---@return http.File "File" 
+function File.New(value) end
+
+---create Go http.File
+---@param value? table
+---@return http.File "File" 
+function File.NewFromTable(value) end
+
+---create Go http.File
+---@param value? string
+---@return http.File "File" 
+function File.NewFromJson(value) end
+
+---create Go http.File
+---@param value? userdata
+---@return http.File "File" 
+function File.NewFromUserData(value) end
 
 
 ---Readdir
@@ -507,6 +647,26 @@ function File:Stat() end
 local FileSystem = {}
 http.FileSystem = FileSystem
 
+---create Go http.FileSystem
+---@param value? any
+---@return http.FileSystem "FileSystem" 
+function FileSystem.New(value) end
+
+---create Go http.FileSystem
+---@param value? table
+---@return http.FileSystem "FileSystem" 
+function FileSystem.NewFromTable(value) end
+
+---create Go http.FileSystem
+---@param value? string
+---@return http.FileSystem "FileSystem" 
+function FileSystem.NewFromJson(value) end
+
+---create Go http.FileSystem
+---@param value? userdata
+---@return http.FileSystem "FileSystem" 
+function FileSystem.NewFromUserData(value) end
+
 
 ---Open
 ---func(string) (http.File, error)
@@ -531,6 +691,26 @@ function FileSystem:Open(name) end
 local Flusher = {}
 http.Flusher = Flusher
 
+---create Go http.Flusher
+---@param value? any
+---@return http.Flusher "Flusher" 
+function Flusher.New(value) end
+
+---create Go http.Flusher
+---@param value? table
+---@return http.Flusher "Flusher" 
+function Flusher.NewFromTable(value) end
+
+---create Go http.Flusher
+---@param value? string
+---@return http.Flusher "Flusher" 
+function Flusher.NewFromJson(value) end
+
+---create Go http.Flusher
+---@param value? userdata
+---@return http.Flusher "Flusher" 
+function Flusher.NewFromUserData(value) end
+
 
 ---Flush
 ---func()
@@ -543,6 +723,26 @@ function Flusher:Flush() end
 ---@class http.HTTP2Config
 local HTTP2Config = {}
 http.HTTP2Config = HTTP2Config
+
+---create Go http.HTTP2Config
+---@param value? any
+---@return http.HTTP2Config "HTTP2Config" 
+function HTTP2Config.New(value) end
+
+---create Go http.HTTP2Config
+---@param value? table
+---@return http.HTTP2Config "HTTP2Config" 
+function HTTP2Config.NewFromTable(value) end
+
+---create Go http.HTTP2Config
+---@param value? string
+---@return http.HTTP2Config "HTTP2Config" 
+function HTTP2Config.NewFromJson(value) end
+
+---create Go http.HTTP2Config
+---@param value? userdata
+---@return http.HTTP2Config "HTTP2Config" 
+function HTTP2Config.NewFromUserData(value) end
 
 ---MaxConcurrentStreams
 ---int
@@ -667,6 +867,26 @@ HTTP2Config.CountError = nil
 local Handler = {}
 http.Handler = Handler
 
+---create Go http.Handler
+---@param value? any
+---@return http.Handler "Handler" 
+function Handler.New(value) end
+
+---create Go http.Handler
+---@param value? table
+---@return http.Handler "Handler" 
+function Handler.NewFromTable(value) end
+
+---create Go http.Handler
+---@param value? string
+---@return http.Handler "Handler" 
+function Handler.NewFromJson(value) end
+
+---create Go http.Handler
+---@param value? userdata
+---@return http.Handler "Handler" 
+function Handler.NewFromUserData(value) end
+
 
 ---ServeHTTP
 ---func(http.ResponseWriter, *http.Request)
@@ -683,6 +903,26 @@ function Handler:ServeHTTP(a1, a2) end
 local HandlerFunc = {}
 http.HandlerFunc = HandlerFunc
 
+---create Go http.HandlerFunc
+---@param value? any
+---@return http.HandlerFunc "HandlerFunc" 
+function HandlerFunc.New(value) end
+
+---create Go http.HandlerFunc
+---@param value? table
+---@return http.HandlerFunc "HandlerFunc" 
+function HandlerFunc.NewFromTable(value) end
+
+---create Go http.HandlerFunc
+---@param value? string
+---@return http.HandlerFunc "HandlerFunc" 
+function HandlerFunc.NewFromJson(value) end
+
+---create Go http.HandlerFunc
+---@param value? userdata
+---@return http.HandlerFunc "HandlerFunc" 
+function HandlerFunc.NewFromUserData(value) end
+
 
 -- A Header represents the key-value pairs in an HTTP header.
 -- 
@@ -691,6 +931,26 @@ http.HandlerFunc = HandlerFunc
 ---@class http.Header
 local Header = {}
 http.Header = Header
+
+---create Go http.Header
+---@param value? any
+---@return http.Header "Header" 
+function Header.New(value) end
+
+---create Go http.Header
+---@param value? table
+---@return http.Header "Header" 
+function Header.NewFromTable(value) end
+
+---create Go http.Header
+---@param value? string
+---@return http.Header "Header" 
+function Header.NewFromJson(value) end
+
+---create Go http.Header
+---@param value? userdata
+---@return http.Header "Header" 
+function Header.NewFromUserData(value) end
 
 
 ---Add
@@ -787,6 +1047,26 @@ function Header:WriteSubset(w, exclude) end
 local Hijacker = {}
 http.Hijacker = Hijacker
 
+---create Go http.Hijacker
+---@param value? any
+---@return http.Hijacker "Hijacker" 
+function Hijacker.New(value) end
+
+---create Go http.Hijacker
+---@param value? table
+---@return http.Hijacker "Hijacker" 
+function Hijacker.NewFromTable(value) end
+
+---create Go http.Hijacker
+---@param value? string
+---@return http.Hijacker "Hijacker" 
+function Hijacker.NewFromJson(value) end
+
+---create Go http.Hijacker
+---@param value? userdata
+---@return http.Hijacker "Hijacker" 
+function Hijacker.NewFromUserData(value) end
+
 
 ---Hijack
 ---func() (net.Conn, *bufio.ReadWriter, error)
@@ -820,6 +1100,26 @@ function Hijacker:Hijack() end
 local MaxBytesError = {}
 http.MaxBytesError = MaxBytesError
 
+---create Go http.MaxBytesError
+---@param value? any
+---@return http.MaxBytesError "MaxBytesError" 
+function MaxBytesError.New(value) end
+
+---create Go http.MaxBytesError
+---@param value? table
+---@return http.MaxBytesError "MaxBytesError" 
+function MaxBytesError.NewFromTable(value) end
+
+---create Go http.MaxBytesError
+---@param value? string
+---@return http.MaxBytesError "MaxBytesError" 
+function MaxBytesError.NewFromJson(value) end
+
+---create Go http.MaxBytesError
+---@param value? userdata
+---@return http.MaxBytesError "MaxBytesError" 
+function MaxBytesError.NewFromUserData(value) end
+
 ---Limit
 ---int64
 ---@type number
@@ -839,6 +1139,26 @@ function MaxBytesError:Error() end
 ---@class http.ProtocolError
 local ProtocolError = {}
 http.ProtocolError = ProtocolError
+
+---create Go http.ProtocolError
+---@param value? any
+---@return http.ProtocolError "ProtocolError" 
+function ProtocolError.New(value) end
+
+---create Go http.ProtocolError
+---@param value? table
+---@return http.ProtocolError "ProtocolError" 
+function ProtocolError.NewFromTable(value) end
+
+---create Go http.ProtocolError
+---@param value? string
+---@return http.ProtocolError "ProtocolError" 
+function ProtocolError.NewFromJson(value) end
+
+---create Go http.ProtocolError
+---@param value? userdata
+---@return http.ProtocolError "ProtocolError" 
+function ProtocolError.NewFromUserData(value) end
 
 ---ErrorString
 ---string
@@ -874,6 +1194,26 @@ function ProtocolError:Is(err) end
 ---@class http.Protocols
 local Protocols = {}
 http.Protocols = Protocols
+
+---create Go http.Protocols
+---@param value? any
+---@return http.Protocols "Protocols" 
+function Protocols.New(value) end
+
+---create Go http.Protocols
+---@param value? table
+---@return http.Protocols "Protocols" 
+function Protocols.NewFromTable(value) end
+
+---create Go http.Protocols
+---@param value? string
+---@return http.Protocols "Protocols" 
+function Protocols.NewFromJson(value) end
+
+---create Go http.Protocols
+---@param value? userdata
+---@return http.Protocols "Protocols" 
+function Protocols.NewFromUserData(value) end
 
 
 ---HTTP1
@@ -929,6 +1269,26 @@ function Protocols:String() end
 local PushOptions = {}
 http.PushOptions = PushOptions
 
+---create Go http.PushOptions
+---@param value? any
+---@return http.PushOptions "PushOptions" 
+function PushOptions.New(value) end
+
+---create Go http.PushOptions
+---@param value? table
+---@return http.PushOptions "PushOptions" 
+function PushOptions.NewFromTable(value) end
+
+---create Go http.PushOptions
+---@param value? string
+---@return http.PushOptions "PushOptions" 
+function PushOptions.NewFromJson(value) end
+
+---create Go http.PushOptions
+---@param value? userdata
+---@return http.PushOptions "PushOptions" 
+function PushOptions.NewFromUserData(value) end
+
 ---Method
 ---string
 -- Method specifies the HTTP method for the promised request.
@@ -951,6 +1311,26 @@ PushOptions.Header = nil
 ---@class http.Pusher
 local Pusher = {}
 http.Pusher = Pusher
+
+---create Go http.Pusher
+---@param value? any
+---@return http.Pusher "Pusher" 
+function Pusher.New(value) end
+
+---create Go http.Pusher
+---@param value? table
+---@return http.Pusher "Pusher" 
+function Pusher.NewFromTable(value) end
+
+---create Go http.Pusher
+---@param value? string
+---@return http.Pusher "Pusher" 
+function Pusher.NewFromJson(value) end
+
+---create Go http.Pusher
+---@param value? userdata
+---@return http.Pusher "Pusher" 
+function Pusher.NewFromUserData(value) end
 
 
 ---Push
@@ -994,6 +1374,26 @@ function Pusher:Push(target, opts) end
 ---@class http.Request
 local Request = {}
 http.Request = Request
+
+---create Go http.Request
+---@param value? any
+---@return http.Request "Request" 
+function Request.New(value) end
+
+---create Go http.Request
+---@param value? table
+---@return http.Request "Request" 
+function Request.NewFromTable(value) end
+
+---create Go http.Request
+---@param value? string
+---@return http.Request "Request" 
+function Request.NewFromJson(value) end
+
+---create Go http.Request
+---@param value? userdata
+---@return http.Request "Request" 
+function Request.NewFromUserData(value) end
 
 ---Method
 ---string
@@ -1583,6 +1983,26 @@ function Request:SetPathValue(name, value) end
 local Response = {}
 http.Response = Response
 
+---create Go http.Response
+---@param value? any
+---@return http.Response "Response" 
+function Response.New(value) end
+
+---create Go http.Response
+---@param value? table
+---@return http.Response "Response" 
+function Response.NewFromTable(value) end
+
+---create Go http.Response
+---@param value? string
+---@return http.Response "Response" 
+function Response.NewFromJson(value) end
+
+---create Go http.Response
+---@param value? userdata
+---@return http.Response "Response" 
+function Response.NewFromUserData(value) end
+
 ---Status
 ---string
 -- e.g. "200 OK"
@@ -1780,6 +2200,26 @@ function Response:Write(w) end
 local ResponseController = {}
 http.ResponseController = ResponseController
 
+---create Go http.ResponseController
+---@param value? any
+---@return http.ResponseController "ResponseController" 
+function ResponseController.New(value) end
+
+---create Go http.ResponseController
+---@param value? table
+---@return http.ResponseController "ResponseController" 
+function ResponseController.NewFromTable(value) end
+
+---create Go http.ResponseController
+---@param value? string
+---@return http.ResponseController "ResponseController" 
+function ResponseController.NewFromJson(value) end
+
+---create Go http.ResponseController
+---@param value? userdata
+---@return http.ResponseController "ResponseController" 
+function ResponseController.NewFromUserData(value) end
+
 
 ---Flush
 ---func() error
@@ -1846,6 +2286,26 @@ function ResponseController:EnableFullDuplex() end
 ---@class http.ResponseWriter
 local ResponseWriter = {}
 http.ResponseWriter = ResponseWriter
+
+---create Go http.ResponseWriter
+---@param value? any
+---@return http.ResponseWriter "ResponseWriter" 
+function ResponseWriter.New(value) end
+
+---create Go http.ResponseWriter
+---@param value? table
+---@return http.ResponseWriter "ResponseWriter" 
+function ResponseWriter.NewFromTable(value) end
+
+---create Go http.ResponseWriter
+---@param value? string
+---@return http.ResponseWriter "ResponseWriter" 
+function ResponseWriter.NewFromJson(value) end
+
+---create Go http.ResponseWriter
+---@param value? userdata
+---@return http.ResponseWriter "ResponseWriter" 
+function ResponseWriter.NewFromUserData(value) end
 
 
 ---Header
@@ -1936,6 +2396,26 @@ function ResponseWriter:WriteHeader(statusCode) end
 local RoundTripper = {}
 http.RoundTripper = RoundTripper
 
+---create Go http.RoundTripper
+---@param value? any
+---@return http.RoundTripper "RoundTripper" 
+function RoundTripper.New(value) end
+
+---create Go http.RoundTripper
+---@param value? table
+---@return http.RoundTripper "RoundTripper" 
+function RoundTripper.NewFromTable(value) end
+
+---create Go http.RoundTripper
+---@param value? string
+---@return http.RoundTripper "RoundTripper" 
+function RoundTripper.NewFromJson(value) end
+
+---create Go http.RoundTripper
+---@param value? userdata
+---@return http.RoundTripper "RoundTripper" 
+function RoundTripper.NewFromUserData(value) end
+
 
 ---RoundTrip
 ---func(*http.Request) (*http.Response, error)
@@ -1978,6 +2458,26 @@ function RoundTripper:RoundTrip(a1) end
 ---@class http.SameSite
 local SameSite = {}
 http.SameSite = SameSite
+
+---create Go http.SameSite
+---@param value? any
+---@return http.SameSite "SameSite" 
+function SameSite.New(value) end
+
+---create Go http.SameSite
+---@param value? table
+---@return http.SameSite "SameSite" 
+function SameSite.NewFromTable(value) end
+
+---create Go http.SameSite
+---@param value? string
+---@return http.SameSite "SameSite" 
+function SameSite.NewFromJson(value) end
+
+---create Go http.SameSite
+---@param value? userdata
+---@return http.SameSite "SameSite" 
+function SameSite.NewFromUserData(value) end
 
 
 -- ServeMux is an HTTP request multiplexer.
@@ -2103,6 +2603,26 @@ http.SameSite = SameSite
 local ServeMux = {}
 http.ServeMux = ServeMux
 
+---create Go http.ServeMux
+---@param value? any
+---@return http.ServeMux "ServeMux" 
+function ServeMux.New(value) end
+
+---create Go http.ServeMux
+---@param value? table
+---@return http.ServeMux "ServeMux" 
+function ServeMux.NewFromTable(value) end
+
+---create Go http.ServeMux
+---@param value? string
+---@return http.ServeMux "ServeMux" 
+function ServeMux.NewFromJson(value) end
+
+---create Go http.ServeMux
+---@param value? userdata
+---@return http.ServeMux "ServeMux" 
+function ServeMux.NewFromUserData(value) end
+
 
 ---Handler
 ---func(*http.Request) (http.Handler, string)
@@ -2161,6 +2681,26 @@ function ServeMux:HandleFunc(pattern, handler) end
 ---@class http.Server
 local Server = {}
 http.Server = Server
+
+---create Go http.Server
+---@param value? any
+---@return http.Server "Server" 
+function Server.New(value) end
+
+---create Go http.Server
+---@param value? table
+---@return http.Server "Server" 
+function Server.NewFromTable(value) end
+
+---create Go http.Server
+---@param value? string
+---@return http.Server "Server" 
+function Server.NewFromJson(value) end
+
+---create Go http.Server
+---@param value? userdata
+---@return http.Server "Server" 
+function Server.NewFromUserData(value) end
 
 ---Addr
 ---string
@@ -2502,6 +3042,26 @@ function Server:ListenAndServeTLS(certFile, keyFile) end
 local Transport = {}
 http.Transport = Transport
 
+---create Go http.Transport
+---@param value? any
+---@return http.Transport "Transport" 
+function Transport.New(value) end
+
+---create Go http.Transport
+---@param value? table
+---@return http.Transport "Transport" 
+function Transport.NewFromTable(value) end
+
+---create Go http.Transport
+---@param value? string
+---@return http.Transport "Transport" 
+function Transport.NewFromJson(value) end
+
+---create Go http.Transport
+---@param value? userdata
+---@return http.Transport "Transport" 
+function Transport.NewFromUserData(value) end
+
 ---Proxy
 ---func(*http.Request) (*url.URL, error)
 -- Proxy specifies a function to return a proxy for a given
@@ -2814,21 +3374,6 @@ function Transport:CloseIdleConnections() end
 -- requests. This may become a no-op in a future release of Go.
 ---@param req http.Request "*http.Request"
 function Transport:CancelRequest(req) end
-
-
----RoundTrip
----func(*http.Request) (*http.Response, error)
--- RoundTrip implements the [RoundTripper] interface.
--- 
--- For higher-level HTTP client support (such as handling of cookies
--- and redirects), see [Get], [Post], and the [Client] type.
--- 
--- Like the RoundTripper interface, the error types returned
--- by RoundTrip are unspecified.
----@param req http.Request "*http.Request"
----@return http.Response r1 "*http.Response"
----@return string|nil r2 "error"
-function Transport:RoundTrip(req) end
 
 
 -- AllowQuerySemicolons returns a handler that serves requests by converting any
@@ -4845,150 +5390,33 @@ http.TrailerPrefix = nil
 
 
 
----@class http.GoTypeCreator
-local GoTypeCreator = {}
-http.GoTypeCreator = GoTypeCreator
 
 
----create Go http.Client
----@param value? table|string|http.Client|userdata|nil
----@return http.Client "Client" 
-function GoTypeCreator.NewClient(value) end
 
----create Go http.CloseNotifier
----@param value? table|string|http.CloseNotifier|userdata|nil
----@return http.CloseNotifier "CloseNotifier" 
-function GoTypeCreator.NewCloseNotifier(value) end
 
----create Go http.ConnState
----@param value? table|string|http.ConnState|userdata|nil
----@return http.ConnState "ConnState" 
-function GoTypeCreator.NewConnState(value) end
 
----create Go http.Cookie
----@param value? table|string|http.Cookie|userdata|nil
----@return http.Cookie "Cookie" 
-function GoTypeCreator.NewCookie(value) end
 
----create Go http.CookieJar
----@param value? table|string|http.CookieJar|userdata|nil
----@return http.CookieJar "CookieJar" 
-function GoTypeCreator.NewCookieJar(value) end
 
----create Go http.Dir
----@param value? table|string|http.Dir|userdata|nil
----@return http.Dir "Dir" 
-function GoTypeCreator.NewDir(value) end
 
----create Go http.File
----@param value? table|string|http.File|userdata|nil
----@return http.File "File" 
-function GoTypeCreator.NewFile(value) end
 
----create Go http.FileSystem
----@param value? table|string|http.FileSystem|userdata|nil
----@return http.FileSystem "FileSystem" 
-function GoTypeCreator.NewFileSystem(value) end
 
----create Go http.Flusher
----@param value? table|string|http.Flusher|userdata|nil
----@return http.Flusher "Flusher" 
-function GoTypeCreator.NewFlusher(value) end
 
----create Go http.HTTP2Config
----@param value? table|string|http.HTTP2Config|userdata|nil
----@return http.HTTP2Config "HTTP2Config" 
-function GoTypeCreator.NewHTTP2Config(value) end
 
----create Go http.Handler
----@param value? table|string|http.Handler|userdata|nil
----@return http.Handler "Handler" 
-function GoTypeCreator.NewHandler(value) end
 
----create Go http.HandlerFunc
----@param value? table|string|http.HandlerFunc|userdata|nil
----@return http.HandlerFunc "HandlerFunc" 
-function GoTypeCreator.NewHandlerFunc(value) end
 
----create Go http.Header
----@param value? table|string|http.Header|userdata|nil
----@return http.Header "Header" 
-function GoTypeCreator.NewHeader(value) end
 
----create Go http.Hijacker
----@param value? table|string|http.Hijacker|userdata|nil
----@return http.Hijacker "Hijacker" 
-function GoTypeCreator.NewHijacker(value) end
 
----create Go http.MaxBytesError
----@param value? table|string|http.MaxBytesError|userdata|nil
----@return http.MaxBytesError "MaxBytesError" 
-function GoTypeCreator.NewMaxBytesError(value) end
 
----create Go http.ProtocolError
----@param value? table|string|http.ProtocolError|userdata|nil
----@return http.ProtocolError "ProtocolError" 
-function GoTypeCreator.NewProtocolError(value) end
 
----create Go http.Protocols
----@param value? table|string|http.Protocols|userdata|nil
----@return http.Protocols "Protocols" 
-function GoTypeCreator.NewProtocols(value) end
 
----create Go http.PushOptions
----@param value? table|string|http.PushOptions|userdata|nil
----@return http.PushOptions "PushOptions" 
-function GoTypeCreator.NewPushOptions(value) end
 
----create Go http.Pusher
----@param value? table|string|http.Pusher|userdata|nil
----@return http.Pusher "Pusher" 
-function GoTypeCreator.NewPusher(value) end
 
----create Go http.Request
----@param value? table|string|http.Request|userdata|nil
----@return http.Request "Request" 
-function GoTypeCreator.NewRequest(value) end
 
----create Go http.Response
----@param value? table|string|http.Response|userdata|nil
----@return http.Response "Response" 
-function GoTypeCreator.NewResponse(value) end
 
----create Go http.ResponseController
----@param value? table|string|http.ResponseController|userdata|nil
----@return http.ResponseController "ResponseController" 
-function GoTypeCreator.NewResponseController(value) end
 
----create Go http.ResponseWriter
----@param value? table|string|http.ResponseWriter|userdata|nil
----@return http.ResponseWriter "ResponseWriter" 
-function GoTypeCreator.NewResponseWriter(value) end
 
----create Go http.RoundTripper
----@param value? table|string|http.RoundTripper|userdata|nil
----@return http.RoundTripper "RoundTripper" 
-function GoTypeCreator.NewRoundTripper(value) end
 
----create Go http.SameSite
----@param value? table|string|http.SameSite|userdata|nil
----@return http.SameSite "SameSite" 
-function GoTypeCreator.NewSameSite(value) end
 
----create Go http.ServeMux
----@param value? table|string|http.ServeMux|userdata|nil
----@return http.ServeMux "ServeMux" 
-function GoTypeCreator.NewServeMux(value) end
-
----create Go http.Server
----@param value? table|string|http.Server|userdata|nil
----@return http.Server "Server" 
-function GoTypeCreator.NewServer(value) end
-
----create Go http.Transport
----@param value? table|string|http.Transport|userdata|nil
----@return http.Transport "Transport" 
-function GoTypeCreator.NewTransport(value) end
 
 
 return http

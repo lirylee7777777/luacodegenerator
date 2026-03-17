@@ -1,4 +1,4 @@
-local version = "1.0.0"
+local version = "1.0.1"
 
 local args = { ... }
 
@@ -101,7 +101,7 @@ local function main()
     end
 
     -- 代码生成配置
-    local config = generator.GoTypeCreator.NewConfig({
+    local config = generator.Config.NewFromTable({
         OutputDir = output,
         PackageName = result.Package.Name .. "_bindings",
         TemplateDir = -templateDir,

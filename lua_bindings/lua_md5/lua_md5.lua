@@ -46,10 +46,5 @@ md5.Size = nil
 
 
 
----@class md5.GoTypeCreator
-local GoTypeCreator = {}
-md5.GoTypeCreator = GoTypeCreator
-
-
 
 return md5

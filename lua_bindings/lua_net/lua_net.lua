@@ -16,6 +16,26 @@ net = {}
 local Addr = {}
 net.Addr = Addr
 
+---create Go net.Addr
+---@param value? any
+---@return net.Addr "Addr" 
+function Addr.New(value) end
+
+---create Go net.Addr
+---@param value? table
+---@return net.Addr "Addr" 
+function Addr.NewFromTable(value) end
+
+---create Go net.Addr
+---@param value? string
+---@return net.Addr "Addr" 
+function Addr.NewFromJson(value) end
+
+---create Go net.Addr
+---@param value? userdata
+---@return net.Addr "Addr" 
+function Addr.NewFromUserData(value) end
+
 
 ---Network
 ---func() string
@@ -35,6 +55,26 @@ function Addr:String() end
 ---@class net.AddrError
 local AddrError = {}
 net.AddrError = AddrError
+
+---create Go net.AddrError
+---@param value? any
+---@return net.AddrError "AddrError" 
+function AddrError.New(value) end
+
+---create Go net.AddrError
+---@param value? table
+---@return net.AddrError "AddrError" 
+function AddrError.NewFromTable(value) end
+
+---create Go net.AddrError
+---@param value? string
+---@return net.AddrError "AddrError" 
+function AddrError.NewFromJson(value) end
+
+---create Go net.AddrError
+---@param value? userdata
+---@return net.AddrError "AddrError" 
+function AddrError.NewFromUserData(value) end
 
 ---Err
 ---string
@@ -74,6 +114,26 @@ function AddrError:Temporary() end
 local Buffers = {}
 net.Buffers = Buffers
 
+---create Go net.Buffers
+---@param value? any
+---@return net.Buffers "Buffers" 
+function Buffers.New(value) end
+
+---create Go net.Buffers
+---@param value? table
+---@return net.Buffers "Buffers" 
+function Buffers.NewFromTable(value) end
+
+---create Go net.Buffers
+---@param value? string
+---@return net.Buffers "Buffers" 
+function Buffers.NewFromJson(value) end
+
+---create Go net.Buffers
+---@param value? userdata
+---@return net.Buffers "Buffers" 
+function Buffers.NewFromUserData(value) end
+
 
 ---WriteTo
 ---func(io.Writer) (int64, error)
@@ -109,6 +169,26 @@ function Buffers:Read(p) end
 ---@class net.Conn
 local Conn = {}
 net.Conn = Conn
+
+---create Go net.Conn
+---@param value? any
+---@return net.Conn "Conn" 
+function Conn.New(value) end
+
+---create Go net.Conn
+---@param value? table
+---@return net.Conn "Conn" 
+function Conn.NewFromTable(value) end
+
+---create Go net.Conn
+---@param value? string
+---@return net.Conn "Conn" 
+function Conn.NewFromJson(value) end
+
+---create Go net.Conn
+---@param value? userdata
+---@return net.Conn "Conn" 
+function Conn.NewFromUserData(value) end
 
 
 ---Read
@@ -211,6 +291,26 @@ function Conn:SetWriteDeadline(t) end
 local DNSConfigError = {}
 net.DNSConfigError = DNSConfigError
 
+---create Go net.DNSConfigError
+---@param value? any
+---@return net.DNSConfigError "DNSConfigError" 
+function DNSConfigError.New(value) end
+
+---create Go net.DNSConfigError
+---@param value? table
+---@return net.DNSConfigError "DNSConfigError" 
+function DNSConfigError.NewFromTable(value) end
+
+---create Go net.DNSConfigError
+---@param value? string
+---@return net.DNSConfigError "DNSConfigError" 
+function DNSConfigError.NewFromJson(value) end
+
+---create Go net.DNSConfigError
+---@param value? userdata
+---@return net.DNSConfigError "DNSConfigError" 
+function DNSConfigError.NewFromUserData(value) end
+
 ---Err
 ---error
 ---@type string|nil
@@ -245,6 +345,26 @@ function DNSConfigError:Temporary() end
 ---@class net.DNSError
 local DNSError = {}
 net.DNSError = DNSError
+
+---create Go net.DNSError
+---@param value? any
+---@return net.DNSError "DNSError" 
+function DNSError.New(value) end
+
+---create Go net.DNSError
+---@param value? table
+---@return net.DNSError "DNSError" 
+function DNSError.NewFromTable(value) end
+
+---create Go net.DNSError
+---@param value? string
+---@return net.DNSError "DNSError" 
+function DNSError.NewFromJson(value) end
+
+---create Go net.DNSError
+---@param value? userdata
+---@return net.DNSError "DNSError" 
+function DNSError.NewFromUserData(value) end
 
 ---UnwrapErr
 ---error
@@ -332,6 +452,26 @@ function DNSError:Temporary() end
 ---@class net.Dialer
 local Dialer = {}
 net.Dialer = Dialer
+
+---create Go net.Dialer
+---@param value? any
+---@return net.Dialer "Dialer" 
+function Dialer.New(value) end
+
+---create Go net.Dialer
+---@param value? table
+---@return net.Dialer "Dialer" 
+function Dialer.NewFromTable(value) end
+
+---create Go net.Dialer
+---@param value? string
+---@return net.Dialer "Dialer" 
+function Dialer.NewFromJson(value) end
+
+---create Go net.Dialer
+---@param value? userdata
+---@return net.Dialer "Dialer" 
+function Dialer.NewFromUserData(value) end
 
 ---Timeout
 ---time.Duration
@@ -538,6 +678,26 @@ function Dialer:DialContext(ctx, network, address) end
 local Error = {}
 net.Error = Error
 
+---create Go net.Error
+---@param value? any
+---@return net.Error "Error" 
+function Error.New(value) end
+
+---create Go net.Error
+---@param value? table
+---@return net.Error "Error" 
+function Error.NewFromTable(value) end
+
+---create Go net.Error
+---@param value? string
+---@return net.Error "Error" 
+function Error.NewFromJson(value) end
+
+---create Go net.Error
+---@param value? userdata
+---@return net.Error "Error" 
+function Error.NewFromUserData(value) end
+
 
 ---Timeout
 ---func() bool
@@ -560,6 +720,26 @@ function Error:Temporary() end
 local Flags = {}
 net.Flags = Flags
 
+---create Go net.Flags
+---@param value? any
+---@return net.Flags "Flags" 
+function Flags.New(value) end
+
+---create Go net.Flags
+---@param value? table
+---@return net.Flags "Flags" 
+function Flags.NewFromTable(value) end
+
+---create Go net.Flags
+---@param value? string
+---@return net.Flags "Flags" 
+function Flags.NewFromJson(value) end
+
+---create Go net.Flags
+---@param value? userdata
+---@return net.Flags "Flags" 
+function Flags.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -571,6 +751,26 @@ function Flags:String() end
 ---@class net.HardwareAddr
 local HardwareAddr = {}
 net.HardwareAddr = HardwareAddr
+
+---create Go net.HardwareAddr
+---@param value? any
+---@return net.HardwareAddr "HardwareAddr" 
+function HardwareAddr.New(value) end
+
+---create Go net.HardwareAddr
+---@param value? table
+---@return net.HardwareAddr "HardwareAddr" 
+function HardwareAddr.NewFromTable(value) end
+
+---create Go net.HardwareAddr
+---@param value? string
+---@return net.HardwareAddr "HardwareAddr" 
+function HardwareAddr.NewFromJson(value) end
+
+---create Go net.HardwareAddr
+---@param value? userdata
+---@return net.HardwareAddr "HardwareAddr" 
+function HardwareAddr.NewFromUserData(value) end
 
 
 ---String
@@ -591,6 +791,26 @@ function HardwareAddr:String() end
 ---@class net.IP
 local IP = {}
 net.IP = IP
+
+---create Go net.IP
+---@param value? any
+---@return net.IP "IP" 
+function IP.New(value) end
+
+---create Go net.IP
+---@param value? table
+---@return net.IP "IP" 
+function IP.NewFromTable(value) end
+
+---create Go net.IP
+---@param value? string
+---@return net.IP "IP" 
+function IP.NewFromJson(value) end
+
+---create Go net.IP
+---@param value? userdata
+---@return net.IP "IP" 
+function IP.NewFromUserData(value) end
 
 
 ---IsUnspecified
@@ -751,6 +971,26 @@ function IP:Equal(x) end
 local IPAddr = {}
 net.IPAddr = IPAddr
 
+---create Go net.IPAddr
+---@param value? any
+---@return net.IPAddr "IPAddr" 
+function IPAddr.New(value) end
+
+---create Go net.IPAddr
+---@param value? table
+---@return net.IPAddr "IPAddr" 
+function IPAddr.NewFromTable(value) end
+
+---create Go net.IPAddr
+---@param value? string
+---@return net.IPAddr "IPAddr" 
+function IPAddr.NewFromJson(value) end
+
+---create Go net.IPAddr
+---@param value? userdata
+---@return net.IPAddr "IPAddr" 
+function IPAddr.NewFromUserData(value) end
+
 ---IP
 ---net.IP
 ---@type net.IP
@@ -781,6 +1021,26 @@ function IPAddr:String() end
 ---@class net.IPConn
 local IPConn = {}
 net.IPConn = IPConn
+
+---create Go net.IPConn
+---@param value? any
+---@return net.IPConn "IPConn" 
+function IPConn.New(value) end
+
+---create Go net.IPConn
+---@param value? table
+---@return net.IPConn "IPConn" 
+function IPConn.NewFromTable(value) end
+
+---create Go net.IPConn
+---@param value? string
+---@return net.IPConn "IPConn" 
+function IPConn.NewFromJson(value) end
+
+---create Go net.IPConn
+---@param value? userdata
+---@return net.IPConn "IPConn" 
+function IPConn.NewFromUserData(value) end
 
 ---conn
 ---net.conn
@@ -881,6 +1141,26 @@ function IPConn:WriteMsgIP(b, oob, addr) end
 local IPMask = {}
 net.IPMask = IPMask
 
+---create Go net.IPMask
+---@param value? any
+---@return net.IPMask "IPMask" 
+function IPMask.New(value) end
+
+---create Go net.IPMask
+---@param value? table
+---@return net.IPMask "IPMask" 
+function IPMask.NewFromTable(value) end
+
+---create Go net.IPMask
+---@param value? string
+---@return net.IPMask "IPMask" 
+function IPMask.NewFromJson(value) end
+
+---create Go net.IPMask
+---@param value? userdata
+---@return net.IPMask "IPMask" 
+function IPMask.NewFromUserData(value) end
+
 
 ---Size
 ---func() (int, int)
@@ -903,6 +1183,26 @@ function IPMask:String() end
 ---@class net.IPNet
 local IPNet = {}
 net.IPNet = IPNet
+
+---create Go net.IPNet
+---@param value? any
+---@return net.IPNet "IPNet" 
+function IPNet.New(value) end
+
+---create Go net.IPNet
+---@param value? table
+---@return net.IPNet "IPNet" 
+function IPNet.NewFromTable(value) end
+
+---create Go net.IPNet
+---@param value? string
+---@return net.IPNet "IPNet" 
+function IPNet.NewFromJson(value) end
+
+---create Go net.IPNet
+---@param value? userdata
+---@return net.IPNet "IPNet" 
+function IPNet.NewFromUserData(value) end
 
 ---IP
 ---net.IP
@@ -950,6 +1250,26 @@ function IPNet:String() end
 ---@class net.Interface
 local Interface = {}
 net.Interface = Interface
+
+---create Go net.Interface
+---@param value? any
+---@return net.Interface "Interface" 
+function Interface.New(value) end
+
+---create Go net.Interface
+---@param value? table
+---@return net.Interface "Interface" 
+function Interface.NewFromTable(value) end
+
+---create Go net.Interface
+---@param value? string
+---@return net.Interface "Interface" 
+function Interface.NewFromJson(value) end
+
+---create Go net.Interface
+---@param value? userdata
+---@return net.Interface "Interface" 
+function Interface.NewFromUserData(value) end
 
 ---Index
 ---int
@@ -1005,6 +1325,26 @@ function Interface:MulticastAddrs() end
 local InvalidAddrError = {}
 net.InvalidAddrError = InvalidAddrError
 
+---create Go net.InvalidAddrError
+---@param value? any
+---@return net.InvalidAddrError "InvalidAddrError" 
+function InvalidAddrError.New(value) end
+
+---create Go net.InvalidAddrError
+---@param value? table
+---@return net.InvalidAddrError "InvalidAddrError" 
+function InvalidAddrError.NewFromTable(value) end
+
+---create Go net.InvalidAddrError
+---@param value? string
+---@return net.InvalidAddrError "InvalidAddrError" 
+function InvalidAddrError.NewFromJson(value) end
+
+---create Go net.InvalidAddrError
+---@param value? userdata
+---@return net.InvalidAddrError "InvalidAddrError" 
+function InvalidAddrError.NewFromUserData(value) end
+
 
 ---Error
 ---func() string
@@ -1044,6 +1384,26 @@ function InvalidAddrError:Temporary() end
 local KeepAliveConfig = {}
 net.KeepAliveConfig = KeepAliveConfig
 
+---create Go net.KeepAliveConfig
+---@param value? any
+---@return net.KeepAliveConfig "KeepAliveConfig" 
+function KeepAliveConfig.New(value) end
+
+---create Go net.KeepAliveConfig
+---@param value? table
+---@return net.KeepAliveConfig "KeepAliveConfig" 
+function KeepAliveConfig.NewFromTable(value) end
+
+---create Go net.KeepAliveConfig
+---@param value? string
+---@return net.KeepAliveConfig "KeepAliveConfig" 
+function KeepAliveConfig.NewFromJson(value) end
+
+---create Go net.KeepAliveConfig
+---@param value? userdata
+---@return net.KeepAliveConfig "KeepAliveConfig" 
+function KeepAliveConfig.NewFromUserData(value) end
+
 ---Enable
 ---bool
 -- If Enable is true, keep-alive probes are enabled.
@@ -1078,6 +1438,26 @@ KeepAliveConfig.Count = nil
 ---@class net.ListenConfig
 local ListenConfig = {}
 net.ListenConfig = ListenConfig
+
+---create Go net.ListenConfig
+---@param value? any
+---@return net.ListenConfig "ListenConfig" 
+function ListenConfig.New(value) end
+
+---create Go net.ListenConfig
+---@param value? table
+---@return net.ListenConfig "ListenConfig" 
+function ListenConfig.NewFromTable(value) end
+
+---create Go net.ListenConfig
+---@param value? string
+---@return net.ListenConfig "ListenConfig" 
+function ListenConfig.NewFromJson(value) end
+
+---create Go net.ListenConfig
+---@param value? userdata
+---@return net.ListenConfig "ListenConfig" 
+function ListenConfig.NewFromUserData(value) end
 
 ---Control
 ---func(string, string, syscall.RawConn) error
@@ -1182,6 +1562,26 @@ function ListenConfig:ListenPacket(ctx, network, address) end
 local Listener = {}
 net.Listener = Listener
 
+---create Go net.Listener
+---@param value? any
+---@return net.Listener "Listener" 
+function Listener.New(value) end
+
+---create Go net.Listener
+---@param value? table
+---@return net.Listener "Listener" 
+function Listener.NewFromTable(value) end
+
+---create Go net.Listener
+---@param value? string
+---@return net.Listener "Listener" 
+function Listener.NewFromJson(value) end
+
+---create Go net.Listener
+---@param value? userdata
+---@return net.Listener "Listener" 
+function Listener.NewFromUserData(value) end
+
 
 ---Accept
 ---func() (net.Conn, error)
@@ -1211,6 +1611,26 @@ function Listener:Addr() end
 local MX = {}
 net.MX = MX
 
+---create Go net.MX
+---@param value? any
+---@return net.MX "MX" 
+function MX.New(value) end
+
+---create Go net.MX
+---@param value? table
+---@return net.MX "MX" 
+function MX.NewFromTable(value) end
+
+---create Go net.MX
+---@param value? string
+---@return net.MX "MX" 
+function MX.NewFromJson(value) end
+
+---create Go net.MX
+---@param value? userdata
+---@return net.MX "MX" 
+function MX.NewFromUserData(value) end
+
 ---Host
 ---string
 ---@type string
@@ -1227,6 +1647,26 @@ MX.Pref = nil
 local NS = {}
 net.NS = NS
 
+---create Go net.NS
+---@param value? any
+---@return net.NS "NS" 
+function NS.New(value) end
+
+---create Go net.NS
+---@param value? table
+---@return net.NS "NS" 
+function NS.NewFromTable(value) end
+
+---create Go net.NS
+---@param value? string
+---@return net.NS "NS" 
+function NS.NewFromJson(value) end
+
+---create Go net.NS
+---@param value? userdata
+---@return net.NS "NS" 
+function NS.NewFromUserData(value) end
+
 ---Host
 ---string
 ---@type string
@@ -1239,6 +1679,26 @@ NS.Host = nil
 ---@class net.OpError
 local OpError = {}
 net.OpError = OpError
+
+---create Go net.OpError
+---@param value? any
+---@return net.OpError "OpError" 
+function OpError.New(value) end
+
+---create Go net.OpError
+---@param value? table
+---@return net.OpError "OpError" 
+function OpError.NewFromTable(value) end
+
+---create Go net.OpError
+---@param value? string
+---@return net.OpError "OpError" 
+function OpError.NewFromJson(value) end
+
+---create Go net.OpError
+---@param value? userdata
+---@return net.OpError "OpError" 
+function OpError.NewFromUserData(value) end
 
 ---Op
 ---string
@@ -1311,6 +1771,26 @@ function OpError:Temporary() end
 ---@class net.PacketConn
 local PacketConn = {}
 net.PacketConn = PacketConn
+
+---create Go net.PacketConn
+---@param value? any
+---@return net.PacketConn "PacketConn" 
+function PacketConn.New(value) end
+
+---create Go net.PacketConn
+---@param value? table
+---@return net.PacketConn "PacketConn" 
+function PacketConn.NewFromTable(value) end
+
+---create Go net.PacketConn
+---@param value? string
+---@return net.PacketConn "PacketConn" 
+function PacketConn.NewFromJson(value) end
+
+---create Go net.PacketConn
+---@param value? userdata
+---@return net.PacketConn "PacketConn" 
+function PacketConn.NewFromUserData(value) end
 
 
 ---ReadFrom
@@ -1414,6 +1894,26 @@ function PacketConn:SetWriteDeadline(t) end
 local ParseError = {}
 net.ParseError = ParseError
 
+---create Go net.ParseError
+---@param value? any
+---@return net.ParseError "ParseError" 
+function ParseError.New(value) end
+
+---create Go net.ParseError
+---@param value? table
+---@return net.ParseError "ParseError" 
+function ParseError.NewFromTable(value) end
+
+---create Go net.ParseError
+---@param value? string
+---@return net.ParseError "ParseError" 
+function ParseError.NewFromJson(value) end
+
+---create Go net.ParseError
+---@param value? userdata
+---@return net.ParseError "ParseError" 
+function ParseError.NewFromUserData(value) end
+
 ---Type
 ---string
 -- Type is the type of string that was expected, such as
@@ -1452,6 +1952,26 @@ function ParseError:Temporary() end
 ---@class net.Resolver
 local Resolver = {}
 net.Resolver = Resolver
+
+---create Go net.Resolver
+---@param value? any
+---@return net.Resolver "Resolver" 
+function Resolver.New(value) end
+
+---create Go net.Resolver
+---@param value? table
+---@return net.Resolver "Resolver" 
+function Resolver.NewFromTable(value) end
+
+---create Go net.Resolver
+---@param value? string
+---@return net.Resolver "Resolver" 
+function Resolver.NewFromJson(value) end
+
+---create Go net.Resolver
+---@param value? userdata
+---@return net.Resolver "Resolver" 
+function Resolver.NewFromUserData(value) end
 
 ---PreferGo
 ---bool
@@ -1665,6 +2185,26 @@ function Resolver:LookupAddr(ctx, addr) end
 local SRV = {}
 net.SRV = SRV
 
+---create Go net.SRV
+---@param value? any
+---@return net.SRV "SRV" 
+function SRV.New(value) end
+
+---create Go net.SRV
+---@param value? table
+---@return net.SRV "SRV" 
+function SRV.NewFromTable(value) end
+
+---create Go net.SRV
+---@param value? string
+---@return net.SRV "SRV" 
+function SRV.NewFromJson(value) end
+
+---create Go net.SRV
+---@param value? userdata
+---@return net.SRV "SRV" 
+function SRV.NewFromUserData(value) end
+
 ---Target
 ---string
 ---@type string
@@ -1690,6 +2230,26 @@ SRV.Weight = nil
 ---@class net.TCPAddr
 local TCPAddr = {}
 net.TCPAddr = TCPAddr
+
+---create Go net.TCPAddr
+---@param value? any
+---@return net.TCPAddr "TCPAddr" 
+function TCPAddr.New(value) end
+
+---create Go net.TCPAddr
+---@param value? table
+---@return net.TCPAddr "TCPAddr" 
+function TCPAddr.NewFromTable(value) end
+
+---create Go net.TCPAddr
+---@param value? string
+---@return net.TCPAddr "TCPAddr" 
+function TCPAddr.NewFromJson(value) end
+
+---create Go net.TCPAddr
+---@param value? userdata
+---@return net.TCPAddr "TCPAddr" 
+function TCPAddr.NewFromUserData(value) end
 
 ---IP
 ---net.IP
@@ -1737,6 +2297,26 @@ function TCPAddr:String() end
 ---@class net.TCPConn
 local TCPConn = {}
 net.TCPConn = TCPConn
+
+---create Go net.TCPConn
+---@param value? any
+---@return net.TCPConn "TCPConn" 
+function TCPConn.New(value) end
+
+---create Go net.TCPConn
+---@param value? table
+---@return net.TCPConn "TCPConn" 
+function TCPConn.NewFromTable(value) end
+
+---create Go net.TCPConn
+---@param value? string
+---@return net.TCPConn "TCPConn" 
+function TCPConn.NewFromJson(value) end
+
+---create Go net.TCPConn
+---@param value? userdata
+---@return net.TCPConn "TCPConn" 
+function TCPConn.NewFromUserData(value) end
 
 ---conn
 ---net.conn
@@ -1870,6 +2450,26 @@ function TCPConn:SetKeepAliveConfig(config) end
 local TCPListener = {}
 net.TCPListener = TCPListener
 
+---create Go net.TCPListener
+---@param value? any
+---@return net.TCPListener "TCPListener" 
+function TCPListener.New(value) end
+
+---create Go net.TCPListener
+---@param value? table
+---@return net.TCPListener "TCPListener" 
+function TCPListener.NewFromTable(value) end
+
+---create Go net.TCPListener
+---@param value? string
+---@return net.TCPListener "TCPListener" 
+function TCPListener.NewFromJson(value) end
+
+---create Go net.TCPListener
+---@param value? userdata
+---@return net.TCPListener "TCPListener" 
+function TCPListener.NewFromUserData(value) end
+
 
 ---SyscallConn
 ---func() (syscall.RawConn, error)
@@ -1946,6 +2546,26 @@ function TCPListener:File() end
 local UDPAddr = {}
 net.UDPAddr = UDPAddr
 
+---create Go net.UDPAddr
+---@param value? any
+---@return net.UDPAddr "UDPAddr" 
+function UDPAddr.New(value) end
+
+---create Go net.UDPAddr
+---@param value? table
+---@return net.UDPAddr "UDPAddr" 
+function UDPAddr.NewFromTable(value) end
+
+---create Go net.UDPAddr
+---@param value? string
+---@return net.UDPAddr "UDPAddr" 
+function UDPAddr.NewFromJson(value) end
+
+---create Go net.UDPAddr
+---@param value? userdata
+---@return net.UDPAddr "UDPAddr" 
+function UDPAddr.NewFromUserData(value) end
+
 ---IP
 ---net.IP
 ---@type net.IP
@@ -1992,6 +2612,26 @@ function UDPAddr:String() end
 ---@class net.UDPConn
 local UDPConn = {}
 net.UDPConn = UDPConn
+
+---create Go net.UDPConn
+---@param value? any
+---@return net.UDPConn "UDPConn" 
+function UDPConn.New(value) end
+
+---create Go net.UDPConn
+---@param value? table
+---@return net.UDPConn "UDPConn" 
+function UDPConn.NewFromTable(value) end
+
+---create Go net.UDPConn
+---@param value? string
+---@return net.UDPConn "UDPConn" 
+function UDPConn.NewFromJson(value) end
+
+---create Go net.UDPConn
+---@param value? userdata
+---@return net.UDPConn "UDPConn" 
+function UDPConn.NewFromUserData(value) end
 
 ---conn
 ---net.conn
@@ -2140,6 +2780,26 @@ function UDPConn:WriteMsgUDPAddrPort(b, oob, addr) end
 local UnixAddr = {}
 net.UnixAddr = UnixAddr
 
+---create Go net.UnixAddr
+---@param value? any
+---@return net.UnixAddr "UnixAddr" 
+function UnixAddr.New(value) end
+
+---create Go net.UnixAddr
+---@param value? table
+---@return net.UnixAddr "UnixAddr" 
+function UnixAddr.NewFromTable(value) end
+
+---create Go net.UnixAddr
+---@param value? string
+---@return net.UnixAddr "UnixAddr" 
+function UnixAddr.NewFromJson(value) end
+
+---create Go net.UnixAddr
+---@param value? userdata
+---@return net.UnixAddr "UnixAddr" 
+function UnixAddr.NewFromUserData(value) end
+
 ---Name
 ---string
 ---@type string
@@ -2170,6 +2830,26 @@ function UnixAddr:String() end
 ---@class net.UnixConn
 local UnixConn = {}
 net.UnixConn = UnixConn
+
+---create Go net.UnixConn
+---@param value? any
+---@return net.UnixConn "UnixConn" 
+function UnixConn.New(value) end
+
+---create Go net.UnixConn
+---@param value? table
+---@return net.UnixConn "UnixConn" 
+function UnixConn.NewFromTable(value) end
+
+---create Go net.UnixConn
+---@param value? string
+---@return net.UnixConn "UnixConn" 
+function UnixConn.NewFromJson(value) end
+
+---create Go net.UnixConn
+---@param value? userdata
+---@return net.UnixConn "UnixConn" 
+function UnixConn.NewFromUserData(value) end
 
 ---conn
 ---net.conn
@@ -2285,6 +2965,26 @@ function UnixConn:WriteMsgUnix(b, oob, addr) end
 local UnixListener = {}
 net.UnixListener = UnixListener
 
+---create Go net.UnixListener
+---@param value? any
+---@return net.UnixListener "UnixListener" 
+function UnixListener.New(value) end
+
+---create Go net.UnixListener
+---@param value? table
+---@return net.UnixListener "UnixListener" 
+function UnixListener.NewFromTable(value) end
+
+---create Go net.UnixListener
+---@param value? string
+---@return net.UnixListener "UnixListener" 
+function UnixListener.NewFromJson(value) end
+
+---create Go net.UnixListener
+---@param value? userdata
+---@return net.UnixListener "UnixListener" 
+function UnixListener.NewFromUserData(value) end
+
 
 ---SyscallConn
 ---func() (syscall.RawConn, error)
@@ -2356,10 +3056,44 @@ function UnixListener:SetDeadline(t) end
 function UnixListener:File() end
 
 
+---SetUnlinkOnClose
+---func(bool)
+-- SetUnlinkOnClose sets whether the underlying socket file should be removed
+-- from the file system when the listener is closed.
+-- 
+-- The default behavior is to unlink the socket file only when package net created it.
+-- That is, when the listener and the underlying socket file were created by a call to
+-- Listen or ListenUnix, then by default closing the listener will remove the socket file.
+-- but if the listener was created by a call to FileListener to use an already existing
+-- socket file, then by default closing the listener will not remove the socket file.
+---@param unlink boolean "bool"
+function UnixListener:SetUnlinkOnClose(unlink) end
+
+
 
 ---@class net.UnknownNetworkError
 local UnknownNetworkError = {}
 net.UnknownNetworkError = UnknownNetworkError
+
+---create Go net.UnknownNetworkError
+---@param value? any
+---@return net.UnknownNetworkError "UnknownNetworkError" 
+function UnknownNetworkError.New(value) end
+
+---create Go net.UnknownNetworkError
+---@param value? table
+---@return net.UnknownNetworkError "UnknownNetworkError" 
+function UnknownNetworkError.NewFromTable(value) end
+
+---create Go net.UnknownNetworkError
+---@param value? string
+---@return net.UnknownNetworkError "UnknownNetworkError" 
+function UnknownNetworkError.NewFromJson(value) end
+
+---create Go net.UnknownNetworkError
+---@param value? userdata
+---@return net.UnknownNetworkError "UnknownNetworkError" 
+function UnknownNetworkError.NewFromUserData(value) end
 
 
 ---Error
@@ -3722,190 +4456,41 @@ net.IPv6len = nil
 
 
 
----@class net.GoTypeCreator
-local GoTypeCreator = {}
-net.GoTypeCreator = GoTypeCreator
 
 
----create Go net.Addr
----@param value? table|string|net.Addr|userdata|nil
----@return net.Addr "Addr" 
-function GoTypeCreator.NewAddr(value) end
 
----create Go net.AddrError
----@param value? table|string|net.AddrError|userdata|nil
----@return net.AddrError "AddrError" 
-function GoTypeCreator.NewAddrError(value) end
 
----create Go net.Buffers
----@param value? table|string|net.Buffers|userdata|nil
----@return net.Buffers "Buffers" 
-function GoTypeCreator.NewBuffers(value) end
 
----create Go net.Conn
----@param value? table|string|net.Conn|userdata|nil
----@return net.Conn "Conn" 
-function GoTypeCreator.NewConn(value) end
 
----create Go net.DNSConfigError
----@param value? table|string|net.DNSConfigError|userdata|nil
----@return net.DNSConfigError "DNSConfigError" 
-function GoTypeCreator.NewDNSConfigError(value) end
 
----create Go net.DNSError
----@param value? table|string|net.DNSError|userdata|nil
----@return net.DNSError "DNSError" 
-function GoTypeCreator.NewDNSError(value) end
 
----create Go net.Dialer
----@param value? table|string|net.Dialer|userdata|nil
----@return net.Dialer "Dialer" 
-function GoTypeCreator.NewDialer(value) end
 
----create Go net.Error
----@param value? table|string|net.Error|userdata|nil
----@return net.Error "Error" 
-function GoTypeCreator.NewError(value) end
 
----create Go net.Flags
----@param value? table|string|net.Flags|userdata|nil
----@return net.Flags "Flags" 
-function GoTypeCreator.NewFlags(value) end
 
----create Go net.HardwareAddr
----@param value? table|string|net.HardwareAddr|userdata|nil
----@return net.HardwareAddr "HardwareAddr" 
-function GoTypeCreator.NewHardwareAddr(value) end
 
----create Go net.IP
----@param value? table|string|net.IP|userdata|nil
----@return net.IP "IP" 
-function GoTypeCreator.NewIP(value) end
 
----create Go net.IPAddr
----@param value? table|string|net.IPAddr|userdata|nil
----@return net.IPAddr "IPAddr" 
-function GoTypeCreator.NewIPAddr(value) end
 
----create Go net.IPConn
----@param value? table|string|net.IPConn|userdata|nil
----@return net.IPConn "IPConn" 
-function GoTypeCreator.NewIPConn(value) end
 
----create Go net.IPMask
----@param value? table|string|net.IPMask|userdata|nil
----@return net.IPMask "IPMask" 
-function GoTypeCreator.NewIPMask(value) end
 
----create Go net.IPNet
----@param value? table|string|net.IPNet|userdata|nil
----@return net.IPNet "IPNet" 
-function GoTypeCreator.NewIPNet(value) end
 
----create Go net.Interface
----@param value? table|string|net.Interface|userdata|nil
----@return net.Interface "Interface" 
-function GoTypeCreator.NewInterface(value) end
 
----create Go net.InvalidAddrError
----@param value? table|string|net.InvalidAddrError|userdata|nil
----@return net.InvalidAddrError "InvalidAddrError" 
-function GoTypeCreator.NewInvalidAddrError(value) end
 
----create Go net.KeepAliveConfig
----@param value? table|string|net.KeepAliveConfig|userdata|nil
----@return net.KeepAliveConfig "KeepAliveConfig" 
-function GoTypeCreator.NewKeepAliveConfig(value) end
 
----create Go net.ListenConfig
----@param value? table|string|net.ListenConfig|userdata|nil
----@return net.ListenConfig "ListenConfig" 
-function GoTypeCreator.NewListenConfig(value) end
 
----create Go net.Listener
----@param value? table|string|net.Listener|userdata|nil
----@return net.Listener "Listener" 
-function GoTypeCreator.NewListener(value) end
 
----create Go net.MX
----@param value? table|string|net.MX|userdata|nil
----@return net.MX "MX" 
-function GoTypeCreator.NewMX(value) end
 
----create Go net.NS
----@param value? table|string|net.NS|userdata|nil
----@return net.NS "NS" 
-function GoTypeCreator.NewNS(value) end
 
----create Go net.OpError
----@param value? table|string|net.OpError|userdata|nil
----@return net.OpError "OpError" 
-function GoTypeCreator.NewOpError(value) end
 
----create Go net.PacketConn
----@param value? table|string|net.PacketConn|userdata|nil
----@return net.PacketConn "PacketConn" 
-function GoTypeCreator.NewPacketConn(value) end
 
----create Go net.ParseError
----@param value? table|string|net.ParseError|userdata|nil
----@return net.ParseError "ParseError" 
-function GoTypeCreator.NewParseError(value) end
 
----create Go net.Resolver
----@param value? table|string|net.Resolver|userdata|nil
----@return net.Resolver "Resolver" 
-function GoTypeCreator.NewResolver(value) end
 
----create Go net.SRV
----@param value? table|string|net.SRV|userdata|nil
----@return net.SRV "SRV" 
-function GoTypeCreator.NewSRV(value) end
 
----create Go net.TCPAddr
----@param value? table|string|net.TCPAddr|userdata|nil
----@return net.TCPAddr "TCPAddr" 
-function GoTypeCreator.NewTCPAddr(value) end
 
----create Go net.TCPConn
----@param value? table|string|net.TCPConn|userdata|nil
----@return net.TCPConn "TCPConn" 
-function GoTypeCreator.NewTCPConn(value) end
 
----create Go net.TCPListener
----@param value? table|string|net.TCPListener|userdata|nil
----@return net.TCPListener "TCPListener" 
-function GoTypeCreator.NewTCPListener(value) end
 
----create Go net.UDPAddr
----@param value? table|string|net.UDPAddr|userdata|nil
----@return net.UDPAddr "UDPAddr" 
-function GoTypeCreator.NewUDPAddr(value) end
 
----create Go net.UDPConn
----@param value? table|string|net.UDPConn|userdata|nil
----@return net.UDPConn "UDPConn" 
-function GoTypeCreator.NewUDPConn(value) end
 
----create Go net.UnixAddr
----@param value? table|string|net.UnixAddr|userdata|nil
----@return net.UnixAddr "UnixAddr" 
-function GoTypeCreator.NewUnixAddr(value) end
 
----create Go net.UnixConn
----@param value? table|string|net.UnixConn|userdata|nil
----@return net.UnixConn "UnixConn" 
-function GoTypeCreator.NewUnixConn(value) end
-
----create Go net.UnixListener
----@param value? table|string|net.UnixListener|userdata|nil
----@return net.UnixListener "UnixListener" 
-function GoTypeCreator.NewUnixListener(value) end
-
----create Go net.UnknownNetworkError
----@param value? table|string|net.UnknownNetworkError|userdata|nil
----@return net.UnknownNetworkError "UnknownNetworkError" 
-function GoTypeCreator.NewUnknownNetworkError(value) end
 
 
 return net

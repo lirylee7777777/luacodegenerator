@@ -117,7 +117,7 @@ func lua_{{$typeName}}_{{$fieldName}}_setter(L *lua.LState, obj {{$oriTypeName}}
 
 // register{{$typeName}} 注册 {{$typeName}} 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func register{{$typeName}}(L *lua.LState) {
+func register{{$typeName}}(L *lua.LState, module *lua.LTable) {
     mt := L.NewTypeMetatable("{{$metatableName}}")
     // __index 元方法: 用于读取字段
     L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -162,6 +162,22 @@ func register{{$typeName}}(L *lua.LState) {
         }
         return 0
     }))
+
+    {{$oriTypeName := print .CommonInfo.PackageName "." .CommonInfo.Name}}
+    // 注册构造方法
+    {{- if eq .VarType "struct"}}
+    creatorFunc := func() *{{$oriTypeName}} { return new({{$oriTypeName}}) }
+    {{else if eq .VarType "interface"}}
+    creatorFunc := func() {{$oriTypeName}} { return nil }
+    {{end -}}
+    convertFunc := {{.CommonInfo.Name}}ToLuaValue
+    tb := L.NewTable()
+    tb.RawSetString("name", lua.LString("{{$typeName}}"))
+    tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+    tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+    tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+    tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+    module.RawSetString("{{$typeName}}", tb)
 }
 
 {{end}}

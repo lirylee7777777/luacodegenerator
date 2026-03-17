@@ -21,6 +21,26 @@ context = {}
 local CancelCauseFunc = {}
 context.CancelCauseFunc = CancelCauseFunc
 
+---create Go context.CancelCauseFunc
+---@param value? any
+---@return context.CancelCauseFunc "CancelCauseFunc" 
+function CancelCauseFunc.New(value) end
+
+---create Go context.CancelCauseFunc
+---@param value? table
+---@return context.CancelCauseFunc "CancelCauseFunc" 
+function CancelCauseFunc.NewFromTable(value) end
+
+---create Go context.CancelCauseFunc
+---@param value? string
+---@return context.CancelCauseFunc "CancelCauseFunc" 
+function CancelCauseFunc.NewFromJson(value) end
+
+---create Go context.CancelCauseFunc
+---@param value? userdata
+---@return context.CancelCauseFunc "CancelCauseFunc" 
+function CancelCauseFunc.NewFromUserData(value) end
+
 
 -- A CancelFunc tells an operation to abandon its work.
 -- A CancelFunc does not wait for the work to stop.
@@ -30,6 +50,26 @@ context.CancelCauseFunc = CancelCauseFunc
 local CancelFunc = {}
 context.CancelFunc = CancelFunc
 
+---create Go context.CancelFunc
+---@param value? any
+---@return context.CancelFunc "CancelFunc" 
+function CancelFunc.New(value) end
+
+---create Go context.CancelFunc
+---@param value? table
+---@return context.CancelFunc "CancelFunc" 
+function CancelFunc.NewFromTable(value) end
+
+---create Go context.CancelFunc
+---@param value? string
+---@return context.CancelFunc "CancelFunc" 
+function CancelFunc.NewFromJson(value) end
+
+---create Go context.CancelFunc
+---@param value? userdata
+---@return context.CancelFunc "CancelFunc" 
+function CancelFunc.NewFromUserData(value) end
+
 
 -- A Context carries a deadline, a cancellation signal, and other values across
 -- API boundaries.
@@ -38,6 +78,26 @@ context.CancelFunc = CancelFunc
 ---@class context.Context
 local Context = {}
 context.Context = Context
+
+---create Go context.Context
+---@param value? any
+---@return context.Context "Context" 
+function Context.New(value) end
+
+---create Go context.Context
+---@param value? table
+---@return context.Context "Context" 
+function Context.NewFromTable(value) end
+
+---create Go context.Context
+---@param value? string
+---@return context.Context "Context" 
+function Context.NewFromJson(value) end
+
+---create Go context.Context
+---@param value? userdata
+---@return context.Context "Context" 
+function Context.NewFromUserData(value) end
 
 
 ---Deadline
@@ -457,25 +517,8 @@ context.DeadlineExceeded = nil
 
 
 
----@class context.GoTypeCreator
-local GoTypeCreator = {}
-context.GoTypeCreator = GoTypeCreator
 
 
----create Go context.CancelCauseFunc
----@param value? table|string|context.CancelCauseFunc|userdata|nil
----@return context.CancelCauseFunc "CancelCauseFunc" 
-function GoTypeCreator.NewCancelCauseFunc(value) end
-
----create Go context.CancelFunc
----@param value? table|string|context.CancelFunc|userdata|nil
----@return context.CancelFunc "CancelFunc" 
-function GoTypeCreator.NewCancelFunc(value) end
-
----create Go context.Context
----@param value? table|string|context.Context|userdata|nil
----@return context.Context "Context" 
-function GoTypeCreator.NewContext(value) end
 
 
 return context

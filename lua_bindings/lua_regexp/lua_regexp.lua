@@ -14,6 +14,26 @@ regexp = {}
 local Regexp = {}
 regexp.Regexp = Regexp
 
+---create Go regexp.Regexp
+---@param value? any
+---@return regexp.Regexp "Regexp" 
+function Regexp.New(value) end
+
+---create Go regexp.Regexp
+---@param value? table
+---@return regexp.Regexp "Regexp" 
+function Regexp.NewFromTable(value) end
+
+---create Go regexp.Regexp
+---@param value? string
+---@return regexp.Regexp "Regexp" 
+function Regexp.NewFromJson(value) end
+
+---create Go regexp.Regexp
+---@param value? userdata
+---@return regexp.Regexp "Regexp" 
+function Regexp.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -662,15 +682,6 @@ function regexp.QuoteMeta(s) end
 
 
 
----@class regexp.GoTypeCreator
-local GoTypeCreator = {}
-regexp.GoTypeCreator = GoTypeCreator
-
-
----create Go regexp.Regexp
----@param value? table|string|regexp.Regexp|userdata|nil
----@return regexp.Regexp "Regexp" 
-function GoTypeCreator.NewRegexp(value) end
 
 
 return regexp

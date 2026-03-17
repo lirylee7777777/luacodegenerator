@@ -53,7 +53,7 @@ func ErrorHandlingToLuaValue(L *lua.LState, obj *flag.ErrorHandling) lua.LValue 
 	return converter.GoAnyToLuaValueWithMetatable(L, obj, "flag.ErrorHandling")
 } // registerErrorHandling 注册 ErrorHandling 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerErrorHandling(L *lua.LState) {
+func registerErrorHandling(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("flag.ErrorHandling")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -79,6 +79,17 @@ func registerErrorHandling(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *flag.ErrorHandling { return new(flag.ErrorHandling) }
+	convertFunc := ErrorHandlingToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ErrorHandling"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ErrorHandling", tb)
 }
 
 // ============================================================
@@ -191,7 +202,7 @@ func lua_Flag_DefValue_setter(L *lua.LState, obj *flag.Flag, index int) int {
 
 // registerFlag 注册 Flag 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerFlag(L *lua.LState) {
+func registerFlag(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("flag.Flag")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -233,6 +244,17 @@ func registerFlag(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *flag.Flag { return new(flag.Flag) }
+	convertFunc := FlagToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Flag"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Flag", tb)
 }
 
 // ============================================================
@@ -892,7 +914,7 @@ func lua_FlagSet_Init(L *lua.LState) int {
 
 // registerFlagSet 注册 FlagSet 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerFlagSet(L *lua.LState) {
+func registerFlagSet(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("flag.FlagSet")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1030,6 +1052,17 @@ func registerFlagSet(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *flag.FlagSet { return new(flag.FlagSet) }
+	convertFunc := FlagSetToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("FlagSet"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("FlagSet", tb)
 }
 
 // ============================================================
@@ -1088,7 +1121,7 @@ func lua_Getter_Get(L *lua.LState) int {
 
 // registerGetter 注册 Getter 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerGetter(L *lua.LState) {
+func registerGetter(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("flag.Getter")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1117,6 +1150,17 @@ func registerGetter(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() flag.Getter { return nil }
+	convertFunc := GetterToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Getter"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Getter", tb)
 }
 
 // ============================================================
@@ -1189,7 +1233,7 @@ func lua_Value_Set(L *lua.LState) int {
 
 // registerValue 注册 Value 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerValue(L *lua.LState) {
+func registerValue(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("flag.Value")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1221,6 +1265,17 @@ func registerValue(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() flag.Value { return nil }
+	convertFunc := ValueToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Value"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Value", tb)
 }
 
 func lua_Arg(L *lua.LState) int {
@@ -1732,12 +1787,6 @@ func lua_PanicOnError_getter(L *lua.LState) int {
 // 当 Lua 调用 require("flag") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
-	registerErrorHandling(L)
-	registerFlag(L)
-	registerFlagSet(L)
-	registerGetter(L)
-	registerValue(L)
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -1823,24 +1872,12 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("Visit", L.NewFunction(lua_Visit))
 	tb.RawSetString("VisitAll", L.NewFunction(lua_VisitAll))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	creator.RawSetString("NewErrorHandling", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *flag.ErrorHandling { return new(flag.ErrorHandling) }, ErrorHandlingToLuaValue)
-	}))
-	creator.RawSetString("NewFlag", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *flag.Flag { return new(flag.Flag) }, FlagToLuaValue)
-	}))
-	creator.RawSetString("NewFlagSet", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *flag.FlagSet { return new(flag.FlagSet) }, FlagSetToLuaValue)
-	}))
-	creator.RawSetString("NewGetter", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() flag.Getter { return nil }, GetterToLuaValue)
-	}))
-	creator.RawSetString("NewValue", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() flag.Value { return nil }, ValueToLuaValue)
-	}))
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
+	registerErrorHandling(L, tb)
+	registerFlag(L, tb)
+	registerFlagSet(L, tb)
+	registerGetter(L, tb)
+	registerValue(L, tb)
 
 	return 1
 }

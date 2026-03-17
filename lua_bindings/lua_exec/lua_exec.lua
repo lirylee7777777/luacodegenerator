@@ -15,6 +15,26 @@ exec = {}
 local Cmd = {}
 exec.Cmd = Cmd
 
+---create Go exec.Cmd
+---@param value? any
+---@return exec.Cmd "Cmd" 
+function Cmd.New(value) end
+
+---create Go exec.Cmd
+---@param value? table
+---@return exec.Cmd "Cmd" 
+function Cmd.NewFromTable(value) end
+
+---create Go exec.Cmd
+---@param value? string
+---@return exec.Cmd "Cmd" 
+function Cmd.NewFromJson(value) end
+
+---create Go exec.Cmd
+---@param value? userdata
+---@return exec.Cmd "Cmd" 
+function Cmd.NewFromUserData(value) end
+
 ---Path
 ---string
 -- Path is the path of the command to run.
@@ -355,6 +375,26 @@ function Cmd:Environ() end
 local Error = {}
 exec.Error = Error
 
+---create Go exec.Error
+---@param value? any
+---@return exec.Error "Error" 
+function Error.New(value) end
+
+---create Go exec.Error
+---@param value? table
+---@return exec.Error "Error" 
+function Error.NewFromTable(value) end
+
+---create Go exec.Error
+---@param value? string
+---@return exec.Error "Error" 
+function Error.NewFromJson(value) end
+
+---create Go exec.Error
+---@param value? userdata
+---@return exec.Error "Error" 
+function Error.NewFromUserData(value) end
+
 ---Name
 ---string
 -- Name is the file name for which the error occurred.
@@ -384,6 +424,26 @@ function Error:Unwrap() end
 ---@class exec.ExitError
 local ExitError = {}
 exec.ExitError = ExitError
+
+---create Go exec.ExitError
+---@param value? any
+---@return exec.ExitError "ExitError" 
+function ExitError.New(value) end
+
+---create Go exec.ExitError
+---@param value? table
+---@return exec.ExitError "ExitError" 
+function ExitError.NewFromTable(value) end
+
+---create Go exec.ExitError
+---@param value? string
+---@return exec.ExitError "ExitError" 
+function ExitError.NewFromJson(value) end
+
+---create Go exec.ExitError
+---@param value? userdata
+---@return exec.ExitError "ExitError" 
+function ExitError.NewFromUserData(value) end
 
 ---ProcessState
 ---*os.ProcessState
@@ -496,14 +556,22 @@ function exec.CommandContext(ctx, name, ...) end
 -- LookPath searches for an executable named file in the
 -- directories named by the PATH environment variable.
 -- If file contains a slash, it is tried directly and the PATH is not consulted.
--- The result may be an absolute path or a path relative to the current directory.
+-- Otherwise, on success, the result is an absolute path.
+-- 
+-- In older versions of Go, LookPath could return a path relative to the current directory.
+-- As of Go 1.19, LookPath will instead return that path along with an error satisfying
+-- [errors.Is](err, [ErrDot]). See the package documentation for more details.
 
 ---LookPath
 ---func(string) (string, error)
 -- LookPath searches for an executable named file in the
 -- directories named by the PATH environment variable.
 -- If file contains a slash, it is tried directly and the PATH is not consulted.
--- The result may be an absolute path or a path relative to the current directory.
+-- Otherwise, on success, the result is an absolute path.
+-- 
+-- In older versions of Go, LookPath could return a path relative to the current directory.
+-- As of Go 1.19, LookPath will instead return that path along with an error satisfying
+-- [errors.Is](err, [ErrDot]). See the package documentation for more details.
 ---@param file string "string"
 ---@return string r1 "string"
 ---@return string|nil r2 "error"
@@ -538,25 +606,8 @@ exec.ErrWaitDelay = nil
 
 
 
----@class exec.GoTypeCreator
-local GoTypeCreator = {}
-exec.GoTypeCreator = GoTypeCreator
 
 
----create Go exec.Cmd
----@param value? table|string|exec.Cmd|userdata|nil
----@return exec.Cmd "Cmd" 
-function GoTypeCreator.NewCmd(value) end
-
----create Go exec.Error
----@param value? table|string|exec.Error|userdata|nil
----@return exec.Error "Error" 
-function GoTypeCreator.NewError(value) end
-
----create Go exec.ExitError
----@param value? table|string|exec.ExitError|userdata|nil
----@return exec.ExitError "ExitError" 
-function GoTypeCreator.NewExitError(value) end
 
 
 return exec

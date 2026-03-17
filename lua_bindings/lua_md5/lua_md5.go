@@ -50,7 +50,6 @@ func lua_Size_getter(L *lua.LState) int {
 // 当 Lua 调用 require("md5") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -91,9 +90,7 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("New", L.NewFunction(lua_New))
 	tb.RawSetString("Sum", L.NewFunction(lua_Sum))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
 
 	return 1
 }

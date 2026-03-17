@@ -12,6 +12,26 @@ json = {}
 local Decoder = {}
 json.Decoder = Decoder
 
+---create Go json.Decoder
+---@param value? any
+---@return json.Decoder "Decoder" 
+function Decoder.New(value) end
+
+---create Go json.Decoder
+---@param value? table
+---@return json.Decoder "Decoder" 
+function Decoder.NewFromTable(value) end
+
+---create Go json.Decoder
+---@param value? string
+---@return json.Decoder "Decoder" 
+function Decoder.NewFromJson(value) end
+
+---create Go json.Decoder
+---@param value? userdata
+---@return json.Decoder "Decoder" 
+function Decoder.NewFromUserData(value) end
+
 
 ---UseNumber
 ---func()
@@ -88,6 +108,26 @@ function Decoder:InputOffset() end
 local Delim = {}
 json.Delim = Delim
 
+---create Go json.Delim
+---@param value? any
+---@return json.Delim "Delim" 
+function Delim.New(value) end
+
+---create Go json.Delim
+---@param value? table
+---@return json.Delim "Delim" 
+function Delim.NewFromTable(value) end
+
+---create Go json.Delim
+---@param value? string
+---@return json.Delim "Delim" 
+function Delim.NewFromJson(value) end
+
+---create Go json.Delim
+---@param value? userdata
+---@return json.Delim "Delim" 
+function Delim.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -99,6 +139,26 @@ function Delim:String() end
 ---@class json.Encoder
 local Encoder = {}
 json.Encoder = Encoder
+
+---create Go json.Encoder
+---@param value? any
+---@return json.Encoder "Encoder" 
+function Encoder.New(value) end
+
+---create Go json.Encoder
+---@param value? table
+---@return json.Encoder "Encoder" 
+function Encoder.NewFromTable(value) end
+
+---create Go json.Encoder
+---@param value? string
+---@return json.Encoder "Encoder" 
+function Encoder.NewFromJson(value) end
+
+---create Go json.Encoder
+---@param value? userdata
+---@return json.Encoder "Encoder" 
+function Encoder.NewFromUserData(value) end
 
 
 ---Encode
@@ -147,6 +207,26 @@ function Encoder:SetEscapeHTML(on) end
 local InvalidUTF8Error = {}
 json.InvalidUTF8Error = InvalidUTF8Error
 
+---create Go json.InvalidUTF8Error
+---@param value? any
+---@return json.InvalidUTF8Error "InvalidUTF8Error" 
+function InvalidUTF8Error.New(value) end
+
+---create Go json.InvalidUTF8Error
+---@param value? table
+---@return json.InvalidUTF8Error "InvalidUTF8Error" 
+function InvalidUTF8Error.NewFromTable(value) end
+
+---create Go json.InvalidUTF8Error
+---@param value? string
+---@return json.InvalidUTF8Error "InvalidUTF8Error" 
+function InvalidUTF8Error.NewFromJson(value) end
+
+---create Go json.InvalidUTF8Error
+---@param value? userdata
+---@return json.InvalidUTF8Error "InvalidUTF8Error" 
+function InvalidUTF8Error.NewFromUserData(value) end
+
 ---S
 ---string
 -- the whole string value that caused the error
@@ -166,6 +246,26 @@ function InvalidUTF8Error:Error() end
 local InvalidUnmarshalError = {}
 json.InvalidUnmarshalError = InvalidUnmarshalError
 
+---create Go json.InvalidUnmarshalError
+---@param value? any
+---@return json.InvalidUnmarshalError "InvalidUnmarshalError" 
+function InvalidUnmarshalError.New(value) end
+
+---create Go json.InvalidUnmarshalError
+---@param value? table
+---@return json.InvalidUnmarshalError "InvalidUnmarshalError" 
+function InvalidUnmarshalError.NewFromTable(value) end
+
+---create Go json.InvalidUnmarshalError
+---@param value? string
+---@return json.InvalidUnmarshalError "InvalidUnmarshalError" 
+function InvalidUnmarshalError.NewFromJson(value) end
+
+---create Go json.InvalidUnmarshalError
+---@param value? userdata
+---@return json.InvalidUnmarshalError "InvalidUnmarshalError" 
+function InvalidUnmarshalError.NewFromUserData(value) end
+
 ---Type
 ---reflect.Type
 ---@type reflect.Type
@@ -184,6 +284,26 @@ function InvalidUnmarshalError:Error() end
 local Marshaler = {}
 json.Marshaler = Marshaler
 
+---create Go json.Marshaler
+---@param value? any
+---@return json.Marshaler "Marshaler" 
+function Marshaler.New(value) end
+
+---create Go json.Marshaler
+---@param value? table
+---@return json.Marshaler "Marshaler" 
+function Marshaler.NewFromTable(value) end
+
+---create Go json.Marshaler
+---@param value? string
+---@return json.Marshaler "Marshaler" 
+function Marshaler.NewFromJson(value) end
+
+---create Go json.Marshaler
+---@param value? userdata
+---@return json.Marshaler "Marshaler" 
+function Marshaler.NewFromUserData(value) end
+
 
 ---MarshalJSON
 ---func() ([]byte, error)
@@ -197,6 +317,26 @@ function Marshaler:MarshalJSON() end
 ---@class json.MarshalerError
 local MarshalerError = {}
 json.MarshalerError = MarshalerError
+
+---create Go json.MarshalerError
+---@param value? any
+---@return json.MarshalerError "MarshalerError" 
+function MarshalerError.New(value) end
+
+---create Go json.MarshalerError
+---@param value? table
+---@return json.MarshalerError "MarshalerError" 
+function MarshalerError.NewFromTable(value) end
+
+---create Go json.MarshalerError
+---@param value? string
+---@return json.MarshalerError "MarshalerError" 
+function MarshalerError.NewFromJson(value) end
+
+---create Go json.MarshalerError
+---@param value? userdata
+---@return json.MarshalerError "MarshalerError" 
+function MarshalerError.NewFromUserData(value) end
 
 ---Type
 ---reflect.Type
@@ -226,6 +366,26 @@ function MarshalerError:Unwrap() end
 ---@class json.Number
 local Number = {}
 json.Number = Number
+
+---create Go json.Number
+---@param value? any
+---@return json.Number "Number" 
+function Number.New(value) end
+
+---create Go json.Number
+---@param value? table
+---@return json.Number "Number" 
+function Number.NewFromTable(value) end
+
+---create Go json.Number
+---@param value? string
+---@return json.Number "Number" 
+function Number.NewFromJson(value) end
+
+---create Go json.Number
+---@param value? userdata
+---@return json.Number "Number" 
+function Number.NewFromUserData(value) end
 
 
 ---String
@@ -258,6 +418,26 @@ function Number:Int64() end
 local RawMessage = {}
 json.RawMessage = RawMessage
 
+---create Go json.RawMessage
+---@param value? any
+---@return json.RawMessage "RawMessage" 
+function RawMessage.New(value) end
+
+---create Go json.RawMessage
+---@param value? table
+---@return json.RawMessage "RawMessage" 
+function RawMessage.NewFromTable(value) end
+
+---create Go json.RawMessage
+---@param value? string
+---@return json.RawMessage "RawMessage" 
+function RawMessage.NewFromJson(value) end
+
+---create Go json.RawMessage
+---@param value? userdata
+---@return json.RawMessage "RawMessage" 
+function RawMessage.NewFromUserData(value) end
+
 
 ---MarshalJSON
 ---func() ([]byte, error)
@@ -280,6 +460,26 @@ function RawMessage:UnmarshalJSON(data) end
 ---@class json.SyntaxError
 local SyntaxError = {}
 json.SyntaxError = SyntaxError
+
+---create Go json.SyntaxError
+---@param value? any
+---@return json.SyntaxError "SyntaxError" 
+function SyntaxError.New(value) end
+
+---create Go json.SyntaxError
+---@param value? table
+---@return json.SyntaxError "SyntaxError" 
+function SyntaxError.NewFromTable(value) end
+
+---create Go json.SyntaxError
+---@param value? string
+---@return json.SyntaxError "SyntaxError" 
+function SyntaxError.NewFromJson(value) end
+
+---create Go json.SyntaxError
+---@param value? userdata
+---@return json.SyntaxError "SyntaxError" 
+function SyntaxError.NewFromUserData(value) end
 
 ---Offset
 ---int64
@@ -306,6 +506,26 @@ function SyntaxError:Error() end
 local Token = {}
 json.Token = Token
 
+---create Go json.Token
+---@param value? any
+---@return json.Token "Token" 
+function Token.New(value) end
+
+---create Go json.Token
+---@param value? table
+---@return json.Token "Token" 
+function Token.NewFromTable(value) end
+
+---create Go json.Token
+---@param value? string
+---@return json.Token "Token" 
+function Token.NewFromJson(value) end
+
+---create Go json.Token
+---@param value? userdata
+---@return json.Token "Token" 
+function Token.NewFromUserData(value) end
+
 
 -- An UnmarshalFieldError describes a JSON object key that
 -- led to an unexported (and therefore unwritable) struct field.
@@ -314,6 +534,26 @@ json.Token = Token
 ---@class json.UnmarshalFieldError
 local UnmarshalFieldError = {}
 json.UnmarshalFieldError = UnmarshalFieldError
+
+---create Go json.UnmarshalFieldError
+---@param value? any
+---@return json.UnmarshalFieldError "UnmarshalFieldError" 
+function UnmarshalFieldError.New(value) end
+
+---create Go json.UnmarshalFieldError
+---@param value? table
+---@return json.UnmarshalFieldError "UnmarshalFieldError" 
+function UnmarshalFieldError.NewFromTable(value) end
+
+---create Go json.UnmarshalFieldError
+---@param value? string
+---@return json.UnmarshalFieldError "UnmarshalFieldError" 
+function UnmarshalFieldError.NewFromJson(value) end
+
+---create Go json.UnmarshalFieldError
+---@param value? userdata
+---@return json.UnmarshalFieldError "UnmarshalFieldError" 
+function UnmarshalFieldError.NewFromUserData(value) end
 
 ---Key
 ---string
@@ -342,6 +582,26 @@ function UnmarshalFieldError:Error() end
 ---@class json.UnmarshalTypeError
 local UnmarshalTypeError = {}
 json.UnmarshalTypeError = UnmarshalTypeError
+
+---create Go json.UnmarshalTypeError
+---@param value? any
+---@return json.UnmarshalTypeError "UnmarshalTypeError" 
+function UnmarshalTypeError.New(value) end
+
+---create Go json.UnmarshalTypeError
+---@param value? table
+---@return json.UnmarshalTypeError "UnmarshalTypeError" 
+function UnmarshalTypeError.NewFromTable(value) end
+
+---create Go json.UnmarshalTypeError
+---@param value? string
+---@return json.UnmarshalTypeError "UnmarshalTypeError" 
+function UnmarshalTypeError.NewFromJson(value) end
+
+---create Go json.UnmarshalTypeError
+---@param value? userdata
+---@return json.UnmarshalTypeError "UnmarshalTypeError" 
+function UnmarshalTypeError.NewFromUserData(value) end
 
 ---Value
 ---string
@@ -389,6 +649,26 @@ function UnmarshalTypeError:Error() end
 local Unmarshaler = {}
 json.Unmarshaler = Unmarshaler
 
+---create Go json.Unmarshaler
+---@param value? any
+---@return json.Unmarshaler "Unmarshaler" 
+function Unmarshaler.New(value) end
+
+---create Go json.Unmarshaler
+---@param value? table
+---@return json.Unmarshaler "Unmarshaler" 
+function Unmarshaler.NewFromTable(value) end
+
+---create Go json.Unmarshaler
+---@param value? string
+---@return json.Unmarshaler "Unmarshaler" 
+function Unmarshaler.NewFromJson(value) end
+
+---create Go json.Unmarshaler
+---@param value? userdata
+---@return json.Unmarshaler "Unmarshaler" 
+function Unmarshaler.NewFromUserData(value) end
+
 
 ---UnmarshalJSON
 ---func([]byte) error
@@ -402,6 +682,26 @@ function Unmarshaler:UnmarshalJSON(a1) end
 ---@class json.UnsupportedTypeError
 local UnsupportedTypeError = {}
 json.UnsupportedTypeError = UnsupportedTypeError
+
+---create Go json.UnsupportedTypeError
+---@param value? any
+---@return json.UnsupportedTypeError "UnsupportedTypeError" 
+function UnsupportedTypeError.New(value) end
+
+---create Go json.UnsupportedTypeError
+---@param value? table
+---@return json.UnsupportedTypeError "UnsupportedTypeError" 
+function UnsupportedTypeError.NewFromTable(value) end
+
+---create Go json.UnsupportedTypeError
+---@param value? string
+---@return json.UnsupportedTypeError "UnsupportedTypeError" 
+function UnsupportedTypeError.NewFromJson(value) end
+
+---create Go json.UnsupportedTypeError
+---@param value? userdata
+---@return json.UnsupportedTypeError "UnsupportedTypeError" 
+function UnsupportedTypeError.NewFromUserData(value) end
 
 ---Type
 ---reflect.Type
@@ -420,6 +720,26 @@ function UnsupportedTypeError:Error() end
 ---@class json.UnsupportedValueError
 local UnsupportedValueError = {}
 json.UnsupportedValueError = UnsupportedValueError
+
+---create Go json.UnsupportedValueError
+---@param value? any
+---@return json.UnsupportedValueError "UnsupportedValueError" 
+function UnsupportedValueError.New(value) end
+
+---create Go json.UnsupportedValueError
+---@param value? table
+---@return json.UnsupportedValueError "UnsupportedValueError" 
+function UnsupportedValueError.NewFromTable(value) end
+
+---create Go json.UnsupportedValueError
+---@param value? string
+---@return json.UnsupportedValueError "UnsupportedValueError" 
+function UnsupportedValueError.NewFromJson(value) end
+
+---create Go json.UnsupportedValueError
+---@param value? userdata
+---@return json.UnsupportedValueError "UnsupportedValueError" 
+function UnsupportedValueError.NewFromUserData(value) end
 
 ---Value
 ---reflect.Value
@@ -1005,90 +1325,21 @@ function json.Valid(data) end
 
 
 
----@class json.GoTypeCreator
-local GoTypeCreator = {}
-json.GoTypeCreator = GoTypeCreator
 
 
----create Go json.Decoder
----@param value? table|string|json.Decoder|userdata|nil
----@return json.Decoder "Decoder" 
-function GoTypeCreator.NewDecoder(value) end
 
----create Go json.Delim
----@param value? table|string|json.Delim|userdata|nil
----@return json.Delim "Delim" 
-function GoTypeCreator.NewDelim(value) end
 
----create Go json.Encoder
----@param value? table|string|json.Encoder|userdata|nil
----@return json.Encoder "Encoder" 
-function GoTypeCreator.NewEncoder(value) end
 
----create Go json.InvalidUTF8Error
----@param value? table|string|json.InvalidUTF8Error|userdata|nil
----@return json.InvalidUTF8Error "InvalidUTF8Error" 
-function GoTypeCreator.NewInvalidUTF8Error(value) end
 
----create Go json.InvalidUnmarshalError
----@param value? table|string|json.InvalidUnmarshalError|userdata|nil
----@return json.InvalidUnmarshalError "InvalidUnmarshalError" 
-function GoTypeCreator.NewInvalidUnmarshalError(value) end
 
----create Go json.Marshaler
----@param value? table|string|json.Marshaler|userdata|nil
----@return json.Marshaler "Marshaler" 
-function GoTypeCreator.NewMarshaler(value) end
 
----create Go json.MarshalerError
----@param value? table|string|json.MarshalerError|userdata|nil
----@return json.MarshalerError "MarshalerError" 
-function GoTypeCreator.NewMarshalerError(value) end
 
----create Go json.Number
----@param value? table|string|json.Number|userdata|nil
----@return json.Number "Number" 
-function GoTypeCreator.NewNumber(value) end
 
----create Go json.RawMessage
----@param value? table|string|json.RawMessage|userdata|nil
----@return json.RawMessage "RawMessage" 
-function GoTypeCreator.NewRawMessage(value) end
 
----create Go json.SyntaxError
----@param value? table|string|json.SyntaxError|userdata|nil
----@return json.SyntaxError "SyntaxError" 
-function GoTypeCreator.NewSyntaxError(value) end
 
----create Go json.Token
----@param value? table|string|json.Token|userdata|nil
----@return json.Token "Token" 
-function GoTypeCreator.NewToken(value) end
 
----create Go json.UnmarshalFieldError
----@param value? table|string|json.UnmarshalFieldError|userdata|nil
----@return json.UnmarshalFieldError "UnmarshalFieldError" 
-function GoTypeCreator.NewUnmarshalFieldError(value) end
 
----create Go json.UnmarshalTypeError
----@param value? table|string|json.UnmarshalTypeError|userdata|nil
----@return json.UnmarshalTypeError "UnmarshalTypeError" 
-function GoTypeCreator.NewUnmarshalTypeError(value) end
 
----create Go json.Unmarshaler
----@param value? table|string|json.Unmarshaler|userdata|nil
----@return json.Unmarshaler "Unmarshaler" 
-function GoTypeCreator.NewUnmarshaler(value) end
-
----create Go json.UnsupportedTypeError
----@param value? table|string|json.UnsupportedTypeError|userdata|nil
----@return json.UnsupportedTypeError "UnsupportedTypeError" 
-function GoTypeCreator.NewUnsupportedTypeError(value) end
-
----create Go json.UnsupportedValueError
----@param value? table|string|json.UnsupportedValueError|userdata|nil
----@return json.UnsupportedValueError "UnsupportedValueError" 
-function GoTypeCreator.NewUnsupportedValueError(value) end
 
 
 return json

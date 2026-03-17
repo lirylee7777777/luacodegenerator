@@ -14,6 +14,26 @@ strings = {}
 local Builder = {}
 strings.Builder = Builder
 
+---create Go strings.Builder
+---@param value? any
+---@return strings.Builder "Builder" 
+function Builder.New(value) end
+
+---create Go strings.Builder
+---@param value? table
+---@return strings.Builder "Builder" 
+function Builder.NewFromTable(value) end
+
+---create Go strings.Builder
+---@param value? string
+---@return strings.Builder "Builder" 
+function Builder.NewFromJson(value) end
+
+---create Go strings.Builder
+---@param value? userdata
+---@return strings.Builder "Builder" 
+function Builder.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -99,6 +119,26 @@ function Builder:WriteString(s) end
 ---@class strings.Reader
 local Reader = {}
 strings.Reader = Reader
+
+---create Go strings.Reader
+---@param value? any
+---@return strings.Reader "Reader" 
+function Reader.New(value) end
+
+---create Go strings.Reader
+---@param value? table
+---@return strings.Reader "Reader" 
+function Reader.NewFromTable(value) end
+
+---create Go strings.Reader
+---@param value? string
+---@return strings.Reader "Reader" 
+function Reader.NewFromJson(value) end
+
+---create Go strings.Reader
+---@param value? userdata
+---@return strings.Reader "Reader" 
+function Reader.NewFromUserData(value) end
 
 
 ---Len
@@ -200,6 +240,26 @@ function Reader:Reset(s) end
 ---@class strings.Replacer
 local Replacer = {}
 strings.Replacer = Replacer
+
+---create Go strings.Replacer
+---@param value? any
+---@return strings.Replacer "Replacer" 
+function Replacer.New(value) end
+
+---create Go strings.Replacer
+---@param value? table
+---@return strings.Replacer "Replacer" 
+function Replacer.NewFromTable(value) end
+
+---create Go strings.Replacer
+---@param value? string
+---@return strings.Replacer "Replacer" 
+function Replacer.NewFromJson(value) end
+
+---create Go strings.Replacer
+---@param value? userdata
+---@return strings.Replacer "Replacer" 
+function Replacer.NewFromUserData(value) end
 
 
 ---Replace
@@ -1127,25 +1187,8 @@ function strings.TrimSuffix(s, suffix) end
 
 
 
----@class strings.GoTypeCreator
-local GoTypeCreator = {}
-strings.GoTypeCreator = GoTypeCreator
 
 
----create Go strings.Builder
----@param value? table|string|strings.Builder|userdata|nil
----@return strings.Builder "Builder" 
-function GoTypeCreator.NewBuilder(value) end
-
----create Go strings.Reader
----@param value? table|string|strings.Reader|userdata|nil
----@return strings.Reader "Reader" 
-function GoTypeCreator.NewReader(value) end
-
----create Go strings.Replacer
----@param value? table|string|strings.Replacer|userdata|nil
----@return strings.Replacer "Replacer" 
-function GoTypeCreator.NewReplacer(value) end
 
 
 return strings

@@ -20,6 +20,26 @@ io = {}
 local ByteReader = {}
 io.ByteReader = ByteReader
 
+---create Go io.ByteReader
+---@param value? any
+---@return io.ByteReader "ByteReader" 
+function ByteReader.New(value) end
+
+---create Go io.ByteReader
+---@param value? table
+---@return io.ByteReader "ByteReader" 
+function ByteReader.NewFromTable(value) end
+
+---create Go io.ByteReader
+---@param value? string
+---@return io.ByteReader "ByteReader" 
+function ByteReader.NewFromJson(value) end
+
+---create Go io.ByteReader
+---@param value? userdata
+---@return io.ByteReader "ByteReader" 
+function ByteReader.NewFromUserData(value) end
+
 
 ---ReadByte
 ---func() (byte, error)
@@ -40,6 +60,26 @@ function ByteReader:ReadByte() end
 local ByteScanner = {}
 io.ByteScanner = ByteScanner
 
+---create Go io.ByteScanner
+---@param value? any
+---@return io.ByteScanner "ByteScanner" 
+function ByteScanner.New(value) end
+
+---create Go io.ByteScanner
+---@param value? table
+---@return io.ByteScanner "ByteScanner" 
+function ByteScanner.NewFromTable(value) end
+
+---create Go io.ByteScanner
+---@param value? string
+---@return io.ByteScanner "ByteScanner" 
+function ByteScanner.NewFromJson(value) end
+
+---create Go io.ByteScanner
+---@param value? userdata
+---@return io.ByteScanner "ByteScanner" 
+function ByteScanner.NewFromUserData(value) end
+
 
 ---UnreadByte
 ---func() error
@@ -51,6 +91,26 @@ function ByteScanner:UnreadByte() end
 ---@class io.ByteWriter
 local ByteWriter = {}
 io.ByteWriter = ByteWriter
+
+---create Go io.ByteWriter
+---@param value? any
+---@return io.ByteWriter "ByteWriter" 
+function ByteWriter.New(value) end
+
+---create Go io.ByteWriter
+---@param value? table
+---@return io.ByteWriter "ByteWriter" 
+function ByteWriter.NewFromTable(value) end
+
+---create Go io.ByteWriter
+---@param value? string
+---@return io.ByteWriter "ByteWriter" 
+function ByteWriter.NewFromJson(value) end
+
+---create Go io.ByteWriter
+---@param value? userdata
+---@return io.ByteWriter "ByteWriter" 
+function ByteWriter.NewFromUserData(value) end
 
 
 ---WriteByte
@@ -68,6 +128,26 @@ function ByteWriter:WriteByte(c) end
 local Closer = {}
 io.Closer = Closer
 
+---create Go io.Closer
+---@param value? any
+---@return io.Closer "Closer" 
+function Closer.New(value) end
+
+---create Go io.Closer
+---@param value? table
+---@return io.Closer "Closer" 
+function Closer.NewFromTable(value) end
+
+---create Go io.Closer
+---@param value? string
+---@return io.Closer "Closer" 
+function Closer.NewFromJson(value) end
+
+---create Go io.Closer
+---@param value? userdata
+---@return io.Closer "Closer" 
+function Closer.NewFromUserData(value) end
+
 
 ---Close
 ---func() error
@@ -82,6 +162,26 @@ function Closer:Close() end
 ---@class io.LimitedReader
 local LimitedReader = {}
 io.LimitedReader = LimitedReader
+
+---create Go io.LimitedReader
+---@param value? any
+---@return io.LimitedReader "LimitedReader" 
+function LimitedReader.New(value) end
+
+---create Go io.LimitedReader
+---@param value? table
+---@return io.LimitedReader "LimitedReader" 
+function LimitedReader.NewFromTable(value) end
+
+---create Go io.LimitedReader
+---@param value? string
+---@return io.LimitedReader "LimitedReader" 
+function LimitedReader.NewFromJson(value) end
+
+---create Go io.LimitedReader
+---@param value? userdata
+---@return io.LimitedReader "LimitedReader" 
+function LimitedReader.NewFromUserData(value) end
 
 ---R
 ---io.Reader
@@ -108,6 +208,26 @@ function LimitedReader:Read(p) end
 ---@class io.OffsetWriter
 local OffsetWriter = {}
 io.OffsetWriter = OffsetWriter
+
+---create Go io.OffsetWriter
+---@param value? any
+---@return io.OffsetWriter "OffsetWriter" 
+function OffsetWriter.New(value) end
+
+---create Go io.OffsetWriter
+---@param value? table
+---@return io.OffsetWriter "OffsetWriter" 
+function OffsetWriter.NewFromTable(value) end
+
+---create Go io.OffsetWriter
+---@param value? string
+---@return io.OffsetWriter "OffsetWriter" 
+function OffsetWriter.NewFromJson(value) end
+
+---create Go io.OffsetWriter
+---@param value? userdata
+---@return io.OffsetWriter "OffsetWriter" 
+function OffsetWriter.NewFromUserData(value) end
 
 
 ---Write
@@ -140,6 +260,26 @@ function OffsetWriter:Seek(offset, whence) end
 ---@class io.PipeReader
 local PipeReader = {}
 io.PipeReader = PipeReader
+
+---create Go io.PipeReader
+---@param value? any
+---@return io.PipeReader "PipeReader" 
+function PipeReader.New(value) end
+
+---create Go io.PipeReader
+---@param value? table
+---@return io.PipeReader "PipeReader" 
+function PipeReader.NewFromTable(value) end
+
+---create Go io.PipeReader
+---@param value? string
+---@return io.PipeReader "PipeReader" 
+function PipeReader.NewFromJson(value) end
+
+---create Go io.PipeReader
+---@param value? userdata
+---@return io.PipeReader "PipeReader" 
+function PipeReader.NewFromUserData(value) end
 
 ---pipe
 ---io.pipe
@@ -185,6 +325,26 @@ function PipeReader:CloseWithError(err) end
 local PipeWriter = {}
 io.PipeWriter = PipeWriter
 
+---create Go io.PipeWriter
+---@param value? any
+---@return io.PipeWriter "PipeWriter" 
+function PipeWriter.New(value) end
+
+---create Go io.PipeWriter
+---@param value? table
+---@return io.PipeWriter "PipeWriter" 
+function PipeWriter.NewFromTable(value) end
+
+---create Go io.PipeWriter
+---@param value? string
+---@return io.PipeWriter "PipeWriter" 
+function PipeWriter.NewFromJson(value) end
+
+---create Go io.PipeWriter
+---@param value? userdata
+---@return io.PipeWriter "PipeWriter" 
+function PipeWriter.NewFromUserData(value) end
+
 
 ---Write
 ---func([]byte) (int, error)
@@ -225,6 +385,26 @@ function PipeWriter:CloseWithError(err) end
 local ReadCloser = {}
 io.ReadCloser = ReadCloser
 
+---create Go io.ReadCloser
+---@param value? any
+---@return io.ReadCloser "ReadCloser" 
+function ReadCloser.New(value) end
+
+---create Go io.ReadCloser
+---@param value? table
+---@return io.ReadCloser "ReadCloser" 
+function ReadCloser.NewFromTable(value) end
+
+---create Go io.ReadCloser
+---@param value? string
+---@return io.ReadCloser "ReadCloser" 
+function ReadCloser.NewFromJson(value) end
+
+---create Go io.ReadCloser
+---@param value? userdata
+---@return io.ReadCloser "ReadCloser" 
+function ReadCloser.NewFromUserData(value) end
+
 
 -- ReadSeekCloser is the interface that groups the basic Read, Seek and Close
 -- methods.
@@ -232,11 +412,51 @@ io.ReadCloser = ReadCloser
 local ReadSeekCloser = {}
 io.ReadSeekCloser = ReadSeekCloser
 
+---create Go io.ReadSeekCloser
+---@param value? any
+---@return io.ReadSeekCloser "ReadSeekCloser" 
+function ReadSeekCloser.New(value) end
+
+---create Go io.ReadSeekCloser
+---@param value? table
+---@return io.ReadSeekCloser "ReadSeekCloser" 
+function ReadSeekCloser.NewFromTable(value) end
+
+---create Go io.ReadSeekCloser
+---@param value? string
+---@return io.ReadSeekCloser "ReadSeekCloser" 
+function ReadSeekCloser.NewFromJson(value) end
+
+---create Go io.ReadSeekCloser
+---@param value? userdata
+---@return io.ReadSeekCloser "ReadSeekCloser" 
+function ReadSeekCloser.NewFromUserData(value) end
+
 
 -- ReadSeeker is the interface that groups the basic Read and Seek methods.
 ---@class io.ReadSeeker
 local ReadSeeker = {}
 io.ReadSeeker = ReadSeeker
+
+---create Go io.ReadSeeker
+---@param value? any
+---@return io.ReadSeeker "ReadSeeker" 
+function ReadSeeker.New(value) end
+
+---create Go io.ReadSeeker
+---@param value? table
+---@return io.ReadSeeker "ReadSeeker" 
+function ReadSeeker.NewFromTable(value) end
+
+---create Go io.ReadSeeker
+---@param value? string
+---@return io.ReadSeeker "ReadSeeker" 
+function ReadSeeker.NewFromJson(value) end
+
+---create Go io.ReadSeeker
+---@param value? userdata
+---@return io.ReadSeeker "ReadSeeker" 
+function ReadSeeker.NewFromUserData(value) end
 
 
 -- ReadWriteCloser is the interface that groups the basic Read, Write and Close methods.
@@ -244,17 +464,77 @@ io.ReadSeeker = ReadSeeker
 local ReadWriteCloser = {}
 io.ReadWriteCloser = ReadWriteCloser
 
+---create Go io.ReadWriteCloser
+---@param value? any
+---@return io.ReadWriteCloser "ReadWriteCloser" 
+function ReadWriteCloser.New(value) end
+
+---create Go io.ReadWriteCloser
+---@param value? table
+---@return io.ReadWriteCloser "ReadWriteCloser" 
+function ReadWriteCloser.NewFromTable(value) end
+
+---create Go io.ReadWriteCloser
+---@param value? string
+---@return io.ReadWriteCloser "ReadWriteCloser" 
+function ReadWriteCloser.NewFromJson(value) end
+
+---create Go io.ReadWriteCloser
+---@param value? userdata
+---@return io.ReadWriteCloser "ReadWriteCloser" 
+function ReadWriteCloser.NewFromUserData(value) end
+
 
 -- ReadWriteSeeker is the interface that groups the basic Read, Write and Seek methods.
 ---@class io.ReadWriteSeeker
 local ReadWriteSeeker = {}
 io.ReadWriteSeeker = ReadWriteSeeker
 
+---create Go io.ReadWriteSeeker
+---@param value? any
+---@return io.ReadWriteSeeker "ReadWriteSeeker" 
+function ReadWriteSeeker.New(value) end
+
+---create Go io.ReadWriteSeeker
+---@param value? table
+---@return io.ReadWriteSeeker "ReadWriteSeeker" 
+function ReadWriteSeeker.NewFromTable(value) end
+
+---create Go io.ReadWriteSeeker
+---@param value? string
+---@return io.ReadWriteSeeker "ReadWriteSeeker" 
+function ReadWriteSeeker.NewFromJson(value) end
+
+---create Go io.ReadWriteSeeker
+---@param value? userdata
+---@return io.ReadWriteSeeker "ReadWriteSeeker" 
+function ReadWriteSeeker.NewFromUserData(value) end
+
 
 -- ReadWriter is the interface that groups the basic Read and Write methods.
 ---@class io.ReadWriter
 local ReadWriter = {}
 io.ReadWriter = ReadWriter
+
+---create Go io.ReadWriter
+---@param value? any
+---@return io.ReadWriter "ReadWriter" 
+function ReadWriter.New(value) end
+
+---create Go io.ReadWriter
+---@param value? table
+---@return io.ReadWriter "ReadWriter" 
+function ReadWriter.NewFromTable(value) end
+
+---create Go io.ReadWriter
+---@param value? string
+---@return io.ReadWriter "ReadWriter" 
+function ReadWriter.NewFromJson(value) end
+
+---create Go io.ReadWriter
+---@param value? userdata
+---@return io.ReadWriter "ReadWriter" 
+function ReadWriter.NewFromUserData(value) end
 
 
 -- Reader is the interface that wraps the basic Read method.
@@ -291,6 +571,26 @@ io.ReadWriter = ReadWriter
 ---@class io.Reader
 local Reader = {}
 io.Reader = Reader
+
+---create Go io.Reader
+---@param value? any
+---@return io.Reader "Reader" 
+function Reader.New(value) end
+
+---create Go io.Reader
+---@param value? table
+---@return io.Reader "Reader" 
+function Reader.NewFromTable(value) end
+
+---create Go io.Reader
+---@param value? string
+---@return io.Reader "Reader" 
+function Reader.NewFromJson(value) end
+
+---create Go io.Reader
+---@param value? userdata
+---@return io.Reader "Reader" 
+function Reader.NewFromUserData(value) end
 
 
 ---Read
@@ -331,6 +631,26 @@ function Reader:Read(p) end
 local ReaderAt = {}
 io.ReaderAt = ReaderAt
 
+---create Go io.ReaderAt
+---@param value? any
+---@return io.ReaderAt "ReaderAt" 
+function ReaderAt.New(value) end
+
+---create Go io.ReaderAt
+---@param value? table
+---@return io.ReaderAt "ReaderAt" 
+function ReaderAt.NewFromTable(value) end
+
+---create Go io.ReaderAt
+---@param value? string
+---@return io.ReaderAt "ReaderAt" 
+function ReaderAt.NewFromJson(value) end
+
+---create Go io.ReaderAt
+---@param value? userdata
+---@return io.ReaderAt "ReaderAt" 
+function ReaderAt.NewFromUserData(value) end
+
 
 ---ReadAt
 ---func([]byte, int64) (int, error)
@@ -352,6 +672,26 @@ function ReaderAt:ReadAt(p, off) end
 local ReaderFrom = {}
 io.ReaderFrom = ReaderFrom
 
+---create Go io.ReaderFrom
+---@param value? any
+---@return io.ReaderFrom "ReaderFrom" 
+function ReaderFrom.New(value) end
+
+---create Go io.ReaderFrom
+---@param value? table
+---@return io.ReaderFrom "ReaderFrom" 
+function ReaderFrom.NewFromTable(value) end
+
+---create Go io.ReaderFrom
+---@param value? string
+---@return io.ReaderFrom "ReaderFrom" 
+function ReaderFrom.NewFromJson(value) end
+
+---create Go io.ReaderFrom
+---@param value? userdata
+---@return io.ReaderFrom "ReaderFrom" 
+function ReaderFrom.NewFromUserData(value) end
+
 
 ---ReadFrom
 ---func(io.Reader) (int64, error)
@@ -369,6 +709,26 @@ function ReaderFrom:ReadFrom(r) end
 ---@class io.RuneReader
 local RuneReader = {}
 io.RuneReader = RuneReader
+
+---create Go io.RuneReader
+---@param value? any
+---@return io.RuneReader "RuneReader" 
+function RuneReader.New(value) end
+
+---create Go io.RuneReader
+---@param value? table
+---@return io.RuneReader "RuneReader" 
+function RuneReader.NewFromTable(value) end
+
+---create Go io.RuneReader
+---@param value? string
+---@return io.RuneReader "RuneReader" 
+function RuneReader.NewFromJson(value) end
+
+---create Go io.RuneReader
+---@param value? userdata
+---@return io.RuneReader "RuneReader" 
+function RuneReader.NewFromUserData(value) end
 
 
 ---ReadRune
@@ -391,6 +751,26 @@ function RuneReader:ReadRune() end
 local RuneScanner = {}
 io.RuneScanner = RuneScanner
 
+---create Go io.RuneScanner
+---@param value? any
+---@return io.RuneScanner "RuneScanner" 
+function RuneScanner.New(value) end
+
+---create Go io.RuneScanner
+---@param value? table
+---@return io.RuneScanner "RuneScanner" 
+function RuneScanner.NewFromTable(value) end
+
+---create Go io.RuneScanner
+---@param value? string
+---@return io.RuneScanner "RuneScanner" 
+function RuneScanner.NewFromJson(value) end
+
+---create Go io.RuneScanner
+---@param value? userdata
+---@return io.RuneScanner "RuneScanner" 
+function RuneScanner.NewFromUserData(value) end
+
 
 ---UnreadRune
 ---func() error
@@ -403,6 +783,26 @@ function RuneScanner:UnreadRune() end
 ---@class io.SectionReader
 local SectionReader = {}
 io.SectionReader = SectionReader
+
+---create Go io.SectionReader
+---@param value? any
+---@return io.SectionReader "SectionReader" 
+function SectionReader.New(value) end
+
+---create Go io.SectionReader
+---@param value? table
+---@return io.SectionReader "SectionReader" 
+function SectionReader.NewFromTable(value) end
+
+---create Go io.SectionReader
+---@param value? string
+---@return io.SectionReader "SectionReader" 
+function SectionReader.NewFromJson(value) end
+
+---create Go io.SectionReader
+---@param value? userdata
+---@return io.SectionReader "SectionReader" 
+function SectionReader.NewFromUserData(value) end
 
 
 ---Read
@@ -469,6 +869,26 @@ function SectionReader:Outer() end
 local Seeker = {}
 io.Seeker = Seeker
 
+---create Go io.Seeker
+---@param value? any
+---@return io.Seeker "Seeker" 
+function Seeker.New(value) end
+
+---create Go io.Seeker
+---@param value? table
+---@return io.Seeker "Seeker" 
+function Seeker.NewFromTable(value) end
+
+---create Go io.Seeker
+---@param value? string
+---@return io.Seeker "Seeker" 
+function Seeker.NewFromJson(value) end
+
+---create Go io.Seeker
+---@param value? userdata
+---@return io.Seeker "Seeker" 
+function Seeker.NewFromUserData(value) end
+
 
 ---Seek
 ---func(int64, int) (int64, error)
@@ -484,6 +904,26 @@ function Seeker:Seek(offset, whence) end
 local StringWriter = {}
 io.StringWriter = StringWriter
 
+---create Go io.StringWriter
+---@param value? any
+---@return io.StringWriter "StringWriter" 
+function StringWriter.New(value) end
+
+---create Go io.StringWriter
+---@param value? table
+---@return io.StringWriter "StringWriter" 
+function StringWriter.NewFromTable(value) end
+
+---create Go io.StringWriter
+---@param value? string
+---@return io.StringWriter "StringWriter" 
+function StringWriter.NewFromJson(value) end
+
+---create Go io.StringWriter
+---@param value? userdata
+---@return io.StringWriter "StringWriter" 
+function StringWriter.NewFromUserData(value) end
+
 
 ---WriteString
 ---func(string) (int, error)
@@ -498,11 +938,51 @@ function StringWriter:WriteString(s) end
 local WriteCloser = {}
 io.WriteCloser = WriteCloser
 
+---create Go io.WriteCloser
+---@param value? any
+---@return io.WriteCloser "WriteCloser" 
+function WriteCloser.New(value) end
+
+---create Go io.WriteCloser
+---@param value? table
+---@return io.WriteCloser "WriteCloser" 
+function WriteCloser.NewFromTable(value) end
+
+---create Go io.WriteCloser
+---@param value? string
+---@return io.WriteCloser "WriteCloser" 
+function WriteCloser.NewFromJson(value) end
+
+---create Go io.WriteCloser
+---@param value? userdata
+---@return io.WriteCloser "WriteCloser" 
+function WriteCloser.NewFromUserData(value) end
+
 
 -- WriteSeeker is the interface that groups the basic Write and Seek methods.
 ---@class io.WriteSeeker
 local WriteSeeker = {}
 io.WriteSeeker = WriteSeeker
+
+---create Go io.WriteSeeker
+---@param value? any
+---@return io.WriteSeeker "WriteSeeker" 
+function WriteSeeker.New(value) end
+
+---create Go io.WriteSeeker
+---@param value? table
+---@return io.WriteSeeker "WriteSeeker" 
+function WriteSeeker.NewFromTable(value) end
+
+---create Go io.WriteSeeker
+---@param value? string
+---@return io.WriteSeeker "WriteSeeker" 
+function WriteSeeker.NewFromJson(value) end
+
+---create Go io.WriteSeeker
+---@param value? userdata
+---@return io.WriteSeeker "WriteSeeker" 
+function WriteSeeker.NewFromUserData(value) end
 
 
 -- Writer is the interface that wraps the basic Write method.
@@ -517,6 +997,26 @@ io.WriteSeeker = WriteSeeker
 ---@class io.Writer
 local Writer = {}
 io.Writer = Writer
+
+---create Go io.Writer
+---@param value? any
+---@return io.Writer "Writer" 
+function Writer.New(value) end
+
+---create Go io.Writer
+---@param value? table
+---@return io.Writer "Writer" 
+function Writer.NewFromTable(value) end
+
+---create Go io.Writer
+---@param value? string
+---@return io.Writer "Writer" 
+function Writer.NewFromJson(value) end
+
+---create Go io.Writer
+---@param value? userdata
+---@return io.Writer "Writer" 
+function Writer.NewFromUserData(value) end
 
 
 ---Write
@@ -546,6 +1046,26 @@ function Writer:Write(p) end
 local WriterAt = {}
 io.WriterAt = WriterAt
 
+---create Go io.WriterAt
+---@param value? any
+---@return io.WriterAt "WriterAt" 
+function WriterAt.New(value) end
+
+---create Go io.WriterAt
+---@param value? table
+---@return io.WriterAt "WriterAt" 
+function WriterAt.NewFromTable(value) end
+
+---create Go io.WriterAt
+---@param value? string
+---@return io.WriterAt "WriterAt" 
+function WriterAt.NewFromJson(value) end
+
+---create Go io.WriterAt
+---@param value? userdata
+---@return io.WriterAt "WriterAt" 
+function WriterAt.NewFromUserData(value) end
+
 
 ---WriteAt
 ---func([]byte, int64) (int, error)
@@ -566,6 +1086,26 @@ function WriterAt:WriteAt(p, off) end
 ---@class io.WriterTo
 local WriterTo = {}
 io.WriterTo = WriterTo
+
+---create Go io.WriterTo
+---@param value? any
+---@return io.WriterTo "WriterTo" 
+function WriterTo.New(value) end
+
+---create Go io.WriterTo
+---@param value? table
+---@return io.WriterTo "WriterTo" 
+function WriterTo.NewFromTable(value) end
+
+---create Go io.WriterTo
+---@param value? string
+---@return io.WriterTo "WriterTo" 
+function WriterTo.NewFromJson(value) end
+
+---create Go io.WriterTo
+---@param value? userdata
+---@return io.WriterTo "WriterTo" 
+function WriterTo.NewFromUserData(value) end
 
 
 ---WriteTo
@@ -966,145 +1506,32 @@ io.SeekStart = nil
 
 
 
----@class io.GoTypeCreator
-local GoTypeCreator = {}
-io.GoTypeCreator = GoTypeCreator
 
 
----create Go io.ByteReader
----@param value? table|string|io.ByteReader|userdata|nil
----@return io.ByteReader "ByteReader" 
-function GoTypeCreator.NewByteReader(value) end
 
----create Go io.ByteScanner
----@param value? table|string|io.ByteScanner|userdata|nil
----@return io.ByteScanner "ByteScanner" 
-function GoTypeCreator.NewByteScanner(value) end
 
----create Go io.ByteWriter
----@param value? table|string|io.ByteWriter|userdata|nil
----@return io.ByteWriter "ByteWriter" 
-function GoTypeCreator.NewByteWriter(value) end
 
----create Go io.Closer
----@param value? table|string|io.Closer|userdata|nil
----@return io.Closer "Closer" 
-function GoTypeCreator.NewCloser(value) end
 
----create Go io.LimitedReader
----@param value? table|string|io.LimitedReader|userdata|nil
----@return io.LimitedReader "LimitedReader" 
-function GoTypeCreator.NewLimitedReader(value) end
 
----create Go io.OffsetWriter
----@param value? table|string|io.OffsetWriter|userdata|nil
----@return io.OffsetWriter "OffsetWriter" 
-function GoTypeCreator.NewOffsetWriter(value) end
 
----create Go io.PipeReader
----@param value? table|string|io.PipeReader|userdata|nil
----@return io.PipeReader "PipeReader" 
-function GoTypeCreator.NewPipeReader(value) end
 
----create Go io.PipeWriter
----@param value? table|string|io.PipeWriter|userdata|nil
----@return io.PipeWriter "PipeWriter" 
-function GoTypeCreator.NewPipeWriter(value) end
 
----create Go io.ReadCloser
----@param value? table|string|io.ReadCloser|userdata|nil
----@return io.ReadCloser "ReadCloser" 
-function GoTypeCreator.NewReadCloser(value) end
 
----create Go io.ReadSeekCloser
----@param value? table|string|io.ReadSeekCloser|userdata|nil
----@return io.ReadSeekCloser "ReadSeekCloser" 
-function GoTypeCreator.NewReadSeekCloser(value) end
 
----create Go io.ReadSeeker
----@param value? table|string|io.ReadSeeker|userdata|nil
----@return io.ReadSeeker "ReadSeeker" 
-function GoTypeCreator.NewReadSeeker(value) end
 
----create Go io.ReadWriteCloser
----@param value? table|string|io.ReadWriteCloser|userdata|nil
----@return io.ReadWriteCloser "ReadWriteCloser" 
-function GoTypeCreator.NewReadWriteCloser(value) end
 
----create Go io.ReadWriteSeeker
----@param value? table|string|io.ReadWriteSeeker|userdata|nil
----@return io.ReadWriteSeeker "ReadWriteSeeker" 
-function GoTypeCreator.NewReadWriteSeeker(value) end
 
----create Go io.ReadWriter
----@param value? table|string|io.ReadWriter|userdata|nil
----@return io.ReadWriter "ReadWriter" 
-function GoTypeCreator.NewReadWriter(value) end
 
----create Go io.Reader
----@param value? table|string|io.Reader|userdata|nil
----@return io.Reader "Reader" 
-function GoTypeCreator.NewReader(value) end
 
----create Go io.ReaderAt
----@param value? table|string|io.ReaderAt|userdata|nil
----@return io.ReaderAt "ReaderAt" 
-function GoTypeCreator.NewReaderAt(value) end
 
----create Go io.ReaderFrom
----@param value? table|string|io.ReaderFrom|userdata|nil
----@return io.ReaderFrom "ReaderFrom" 
-function GoTypeCreator.NewReaderFrom(value) end
 
----create Go io.RuneReader
----@param value? table|string|io.RuneReader|userdata|nil
----@return io.RuneReader "RuneReader" 
-function GoTypeCreator.NewRuneReader(value) end
 
----create Go io.RuneScanner
----@param value? table|string|io.RuneScanner|userdata|nil
----@return io.RuneScanner "RuneScanner" 
-function GoTypeCreator.NewRuneScanner(value) end
 
----create Go io.SectionReader
----@param value? table|string|io.SectionReader|userdata|nil
----@return io.SectionReader "SectionReader" 
-function GoTypeCreator.NewSectionReader(value) end
 
----create Go io.Seeker
----@param value? table|string|io.Seeker|userdata|nil
----@return io.Seeker "Seeker" 
-function GoTypeCreator.NewSeeker(value) end
 
----create Go io.StringWriter
----@param value? table|string|io.StringWriter|userdata|nil
----@return io.StringWriter "StringWriter" 
-function GoTypeCreator.NewStringWriter(value) end
 
----create Go io.WriteCloser
----@param value? table|string|io.WriteCloser|userdata|nil
----@return io.WriteCloser "WriteCloser" 
-function GoTypeCreator.NewWriteCloser(value) end
 
----create Go io.WriteSeeker
----@param value? table|string|io.WriteSeeker|userdata|nil
----@return io.WriteSeeker "WriteSeeker" 
-function GoTypeCreator.NewWriteSeeker(value) end
 
----create Go io.Writer
----@param value? table|string|io.Writer|userdata|nil
----@return io.Writer "Writer" 
-function GoTypeCreator.NewWriter(value) end
-
----create Go io.WriterAt
----@param value? table|string|io.WriterAt|userdata|nil
----@return io.WriterAt "WriterAt" 
-function GoTypeCreator.NewWriterAt(value) end
-
----create Go io.WriterTo
----@param value? table|string|io.WriterTo|userdata|nil
----@return io.WriterTo "WriterTo" 
-function GoTypeCreator.NewWriterTo(value) end
 
 
 return io

@@ -361,7 +361,6 @@ func lua_Separator_getter(L *lua.LState) int {
 // 当 Lua 调用 require("filepath") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -433,9 +432,7 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("Walk", L.NewFunction(lua_Walk))
 	tb.RawSetString("WalkDir", L.NewFunction(lua_WalkDir))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
 
 	return 1
 }

@@ -482,7 +482,7 @@ func lua_Cmd_Environ(L *lua.LState) int {
 
 // registerCmd 注册 Cmd 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerCmd(L *lua.LState) {
+func registerCmd(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("exec.Cmd")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -594,6 +594,17 @@ func registerCmd(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *exec.Cmd { return new(exec.Cmd) }
+	convertFunc := CmdToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Cmd"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Cmd", tb)
 }
 
 // ============================================================
@@ -697,7 +708,7 @@ func lua_Error_Unwrap(L *lua.LState) int {
 
 // registerError 注册 Error 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerError(L *lua.LState) {
+func registerError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("exec.Error")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -737,6 +748,17 @@ func registerError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *exec.Error { return new(exec.Error) }
+	convertFunc := ErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Error"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Error", tb)
 }
 
 // ============================================================
@@ -827,7 +849,7 @@ func lua_ExitError_Error(L *lua.LState) int {
 
 // registerExitError 注册 ExitError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerExitError(L *lua.LState) {
+func registerExitError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("exec.ExitError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -864,6 +886,17 @@ func registerExitError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *exec.ExitError { return new(exec.ExitError) }
+	convertFunc := ExitErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ExitError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ExitError", tb)
 }
 
 func lua_Command(L *lua.LState) int {
@@ -961,10 +994,6 @@ func lua_ErrWaitDelay_setter(L *lua.LState, index int) int {
 // 当 Lua 调用 require("exec") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
-	registerCmd(L)
-	registerError(L)
-	registerExitError(L)
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -1014,18 +1043,10 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("CommandContext", L.NewFunction(lua_CommandContext))
 	tb.RawSetString("LookPath", L.NewFunction(lua_LookPath))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	creator.RawSetString("NewCmd", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *exec.Cmd { return new(exec.Cmd) }, CmdToLuaValue)
-	}))
-	creator.RawSetString("NewError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *exec.Error { return new(exec.Error) }, ErrorToLuaValue)
-	}))
-	creator.RawSetString("NewExitError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *exec.ExitError { return new(exec.ExitError) }, ExitErrorToLuaValue)
-	}))
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
+	registerCmd(L, tb)
+	registerError(L, tb)
+	registerExitError(L, tb)
 
 	return 1
 }

@@ -67,7 +67,7 @@ func lua_ByteReader_ReadByte(L *lua.LState) int {
 
 // registerByteReader 注册 ByteReader 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerByteReader(L *lua.LState) {
+func registerByteReader(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.ByteReader")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -96,6 +96,17 @@ func registerByteReader(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.ByteReader { return nil }
+	convertFunc := ByteReaderToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ByteReader"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ByteReader", tb)
 }
 
 // ============================================================
@@ -154,7 +165,7 @@ func lua_ByteScanner_UnreadByte(L *lua.LState) int {
 
 // registerByteScanner 注册 ByteScanner 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerByteScanner(L *lua.LState) {
+func registerByteScanner(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.ByteScanner")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -183,6 +194,17 @@ func registerByteScanner(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.ByteScanner { return nil }
+	convertFunc := ByteScannerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ByteScanner"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ByteScanner", tb)
 }
 
 // ============================================================
@@ -242,7 +264,7 @@ func lua_ByteWriter_WriteByte(L *lua.LState) int {
 
 // registerByteWriter 注册 ByteWriter 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerByteWriter(L *lua.LState) {
+func registerByteWriter(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.ByteWriter")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -271,6 +293,17 @@ func registerByteWriter(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.ByteWriter { return nil }
+	convertFunc := ByteWriterToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ByteWriter"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ByteWriter", tb)
 }
 
 // ============================================================
@@ -329,7 +362,7 @@ func lua_Closer_Close(L *lua.LState) int {
 
 // registerCloser 注册 Closer 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerCloser(L *lua.LState) {
+func registerCloser(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.Closer")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -358,6 +391,17 @@ func registerCloser(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.Closer { return nil }
+	convertFunc := CloserToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Closer"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Closer", tb)
 }
 
 // ============================================================
@@ -454,7 +498,7 @@ func lua_LimitedReader_Read(L *lua.LState) int {
 
 // registerLimitedReader 注册 LimitedReader 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerLimitedReader(L *lua.LState) {
+func registerLimitedReader(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.LimitedReader")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -491,6 +535,17 @@ func registerLimitedReader(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *io.LimitedReader { return new(io.LimitedReader) }
+	convertFunc := LimitedReaderToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("LimitedReader"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("LimitedReader", tb)
 }
 
 // ============================================================
@@ -586,7 +641,7 @@ func lua_OffsetWriter_Seek(L *lua.LState) int {
 
 // registerOffsetWriter 注册 OffsetWriter 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerOffsetWriter(L *lua.LState) {
+func registerOffsetWriter(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.OffsetWriter")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -621,6 +676,17 @@ func registerOffsetWriter(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *io.OffsetWriter { return new(io.OffsetWriter) }
+	convertFunc := OffsetWriterToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("OffsetWriter"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("OffsetWriter", tb)
 }
 
 // ============================================================
@@ -709,7 +775,7 @@ func lua_PipeReader_CloseWithError(L *lua.LState) int {
 
 // registerPipeReader 注册 PipeReader 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerPipeReader(L *lua.LState) {
+func registerPipeReader(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.PipeReader")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -744,6 +810,17 @@ func registerPipeReader(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *io.PipeReader { return new(io.PipeReader) }
+	convertFunc := PipeReaderToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("PipeReader"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("PipeReader", tb)
 }
 
 // ============================================================
@@ -832,7 +909,7 @@ func lua_PipeWriter_CloseWithError(L *lua.LState) int {
 
 // registerPipeWriter 注册 PipeWriter 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerPipeWriter(L *lua.LState) {
+func registerPipeWriter(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.PipeWriter")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -867,6 +944,17 @@ func registerPipeWriter(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *io.PipeWriter { return new(io.PipeWriter) }
+	convertFunc := PipeWriterToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("PipeWriter"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("PipeWriter", tb)
 }
 
 // ============================================================
@@ -912,7 +1000,7 @@ func ReadCloserToLuaValue(L *lua.LState, obj io.ReadCloser) lua.LValue {
 
 // registerReadCloser 注册 ReadCloser 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerReadCloser(L *lua.LState) {
+func registerReadCloser(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.ReadCloser")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -938,6 +1026,17 @@ func registerReadCloser(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.ReadCloser { return nil }
+	convertFunc := ReadCloserToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ReadCloser"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ReadCloser", tb)
 }
 
 // ============================================================
@@ -983,7 +1082,7 @@ func ReadSeekCloserToLuaValue(L *lua.LState, obj io.ReadSeekCloser) lua.LValue {
 
 // registerReadSeekCloser 注册 ReadSeekCloser 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerReadSeekCloser(L *lua.LState) {
+func registerReadSeekCloser(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.ReadSeekCloser")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1009,6 +1108,17 @@ func registerReadSeekCloser(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.ReadSeekCloser { return nil }
+	convertFunc := ReadSeekCloserToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ReadSeekCloser"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ReadSeekCloser", tb)
 }
 
 // ============================================================
@@ -1054,7 +1164,7 @@ func ReadSeekerToLuaValue(L *lua.LState, obj io.ReadSeeker) lua.LValue {
 
 // registerReadSeeker 注册 ReadSeeker 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerReadSeeker(L *lua.LState) {
+func registerReadSeeker(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.ReadSeeker")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1080,6 +1190,17 @@ func registerReadSeeker(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.ReadSeeker { return nil }
+	convertFunc := ReadSeekerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ReadSeeker"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ReadSeeker", tb)
 }
 
 // ============================================================
@@ -1125,7 +1246,7 @@ func ReadWriteCloserToLuaValue(L *lua.LState, obj io.ReadWriteCloser) lua.LValue
 
 // registerReadWriteCloser 注册 ReadWriteCloser 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerReadWriteCloser(L *lua.LState) {
+func registerReadWriteCloser(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.ReadWriteCloser")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1151,6 +1272,17 @@ func registerReadWriteCloser(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.ReadWriteCloser { return nil }
+	convertFunc := ReadWriteCloserToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ReadWriteCloser"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ReadWriteCloser", tb)
 }
 
 // ============================================================
@@ -1196,7 +1328,7 @@ func ReadWriteSeekerToLuaValue(L *lua.LState, obj io.ReadWriteSeeker) lua.LValue
 
 // registerReadWriteSeeker 注册 ReadWriteSeeker 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerReadWriteSeeker(L *lua.LState) {
+func registerReadWriteSeeker(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.ReadWriteSeeker")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1222,6 +1354,17 @@ func registerReadWriteSeeker(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.ReadWriteSeeker { return nil }
+	convertFunc := ReadWriteSeekerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ReadWriteSeeker"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ReadWriteSeeker", tb)
 }
 
 // ============================================================
@@ -1267,7 +1410,7 @@ func ReadWriterToLuaValue(L *lua.LState, obj io.ReadWriter) lua.LValue {
 
 // registerReadWriter 注册 ReadWriter 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerReadWriter(L *lua.LState) {
+func registerReadWriter(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.ReadWriter")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1293,6 +1436,17 @@ func registerReadWriter(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.ReadWriter { return nil }
+	convertFunc := ReadWriterToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ReadWriter"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ReadWriter", tb)
 }
 
 // ============================================================
@@ -1354,7 +1508,7 @@ func lua_Reader_Read(L *lua.LState) int {
 
 // registerReader 注册 Reader 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerReader(L *lua.LState) {
+func registerReader(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.Reader")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1383,6 +1537,17 @@ func registerReader(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.Reader { return nil }
+	convertFunc := ReaderToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Reader"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Reader", tb)
 }
 
 // ============================================================
@@ -1445,7 +1610,7 @@ func lua_ReaderAt_ReadAt(L *lua.LState) int {
 
 // registerReaderAt 注册 ReaderAt 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerReaderAt(L *lua.LState) {
+func registerReaderAt(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.ReaderAt")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1474,6 +1639,17 @@ func registerReaderAt(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.ReaderAt { return nil }
+	convertFunc := ReaderAtToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ReaderAt"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ReaderAt", tb)
 }
 
 // ============================================================
@@ -1538,7 +1714,7 @@ func lua_ReaderFrom_ReadFrom(L *lua.LState) int {
 
 // registerReaderFrom 注册 ReaderFrom 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerReaderFrom(L *lua.LState) {
+func registerReaderFrom(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.ReaderFrom")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1567,6 +1743,17 @@ func registerReaderFrom(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.ReaderFrom { return nil }
+	convertFunc := ReaderFromToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ReaderFrom"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ReaderFrom", tb)
 }
 
 // ============================================================
@@ -1629,7 +1816,7 @@ func lua_RuneReader_ReadRune(L *lua.LState) int {
 
 // registerRuneReader 注册 RuneReader 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerRuneReader(L *lua.LState) {
+func registerRuneReader(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.RuneReader")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1658,6 +1845,17 @@ func registerRuneReader(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.RuneReader { return nil }
+	convertFunc := RuneReaderToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("RuneReader"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("RuneReader", tb)
 }
 
 // ============================================================
@@ -1716,7 +1914,7 @@ func lua_RuneScanner_UnreadRune(L *lua.LState) int {
 
 // registerRuneScanner 注册 RuneScanner 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerRuneScanner(L *lua.LState) {
+func registerRuneScanner(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.RuneScanner")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1745,6 +1943,17 @@ func registerRuneScanner(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.RuneScanner { return nil }
+	convertFunc := RuneScannerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("RuneScanner"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("RuneScanner", tb)
 }
 
 // ============================================================
@@ -1870,7 +2079,7 @@ func lua_SectionReader_Outer(L *lua.LState) int {
 
 // registerSectionReader 注册 SectionReader 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerSectionReader(L *lua.LState) {
+func registerSectionReader(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.SectionReader")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1911,6 +2120,17 @@ func registerSectionReader(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *io.SectionReader { return new(io.SectionReader) }
+	convertFunc := SectionReaderToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("SectionReader"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("SectionReader", tb)
 }
 
 // ============================================================
@@ -1973,7 +2193,7 @@ func lua_Seeker_Seek(L *lua.LState) int {
 
 // registerSeeker 注册 Seeker 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerSeeker(L *lua.LState) {
+func registerSeeker(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.Seeker")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2002,6 +2222,17 @@ func registerSeeker(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.Seeker { return nil }
+	convertFunc := SeekerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Seeker"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Seeker", tb)
 }
 
 // ============================================================
@@ -2063,7 +2294,7 @@ func lua_StringWriter_WriteString(L *lua.LState) int {
 
 // registerStringWriter 注册 StringWriter 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerStringWriter(L *lua.LState) {
+func registerStringWriter(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.StringWriter")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2092,6 +2323,17 @@ func registerStringWriter(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.StringWriter { return nil }
+	convertFunc := StringWriterToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("StringWriter"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("StringWriter", tb)
 }
 
 // ============================================================
@@ -2137,7 +2379,7 @@ func WriteCloserToLuaValue(L *lua.LState, obj io.WriteCloser) lua.LValue {
 
 // registerWriteCloser 注册 WriteCloser 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerWriteCloser(L *lua.LState) {
+func registerWriteCloser(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.WriteCloser")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2163,6 +2405,17 @@ func registerWriteCloser(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.WriteCloser { return nil }
+	convertFunc := WriteCloserToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("WriteCloser"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("WriteCloser", tb)
 }
 
 // ============================================================
@@ -2208,7 +2461,7 @@ func WriteSeekerToLuaValue(L *lua.LState, obj io.WriteSeeker) lua.LValue {
 
 // registerWriteSeeker 注册 WriteSeeker 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerWriteSeeker(L *lua.LState) {
+func registerWriteSeeker(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.WriteSeeker")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2234,6 +2487,17 @@ func registerWriteSeeker(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.WriteSeeker { return nil }
+	convertFunc := WriteSeekerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("WriteSeeker"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("WriteSeeker", tb)
 }
 
 // ============================================================
@@ -2295,7 +2559,7 @@ func lua_Writer_Write(L *lua.LState) int {
 
 // registerWriter 注册 Writer 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerWriter(L *lua.LState) {
+func registerWriter(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.Writer")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2324,6 +2588,17 @@ func registerWriter(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.Writer { return nil }
+	convertFunc := WriterToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Writer"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Writer", tb)
 }
 
 // ============================================================
@@ -2386,7 +2661,7 @@ func lua_WriterAt_WriteAt(L *lua.LState) int {
 
 // registerWriterAt 注册 WriterAt 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerWriterAt(L *lua.LState) {
+func registerWriterAt(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.WriterAt")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2415,6 +2690,17 @@ func registerWriterAt(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.WriterAt { return nil }
+	convertFunc := WriterAtToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("WriterAt"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("WriterAt", tb)
 }
 
 // ============================================================
@@ -2479,7 +2765,7 @@ func lua_WriterTo_WriteTo(L *lua.LState) int {
 
 // registerWriterTo 注册 WriterTo 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerWriterTo(L *lua.LState) {
+func registerWriterTo(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("io.WriterTo")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2508,6 +2794,17 @@ func registerWriterTo(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() io.WriterTo { return nil }
+	convertFunc := WriterToToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("WriterTo"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("WriterTo", tb)
 }
 
 func lua_Copy(L *lua.LState) int {
@@ -2897,34 +3194,6 @@ func lua_SeekStart_getter(L *lua.LState) int {
 // 当 Lua 调用 require("io") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
-	registerByteReader(L)
-	registerByteScanner(L)
-	registerByteWriter(L)
-	registerCloser(L)
-	registerLimitedReader(L)
-	registerOffsetWriter(L)
-	registerPipeReader(L)
-	registerPipeWriter(L)
-	registerReadCloser(L)
-	registerReadSeekCloser(L)
-	registerReadSeeker(L)
-	registerReadWriteCloser(L)
-	registerReadWriteSeeker(L)
-	registerReadWriter(L)
-	registerReader(L)
-	registerReaderAt(L)
-	registerReaderFrom(L)
-	registerRuneReader(L)
-	registerRuneScanner(L)
-	registerSectionReader(L)
-	registerSeeker(L)
-	registerStringWriter(L)
-	registerWriteCloser(L)
-	registerWriteSeeker(L)
-	registerWriter(L)
-	registerWriterAt(L)
-	registerWriterTo(L)
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -3008,90 +3277,34 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("TeeReader", L.NewFunction(lua_TeeReader))
 	tb.RawSetString("WriteString", L.NewFunction(lua_WriteString))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	creator.RawSetString("NewByteReader", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.ByteReader { return nil }, ByteReaderToLuaValue)
-	}))
-	creator.RawSetString("NewByteScanner", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.ByteScanner { return nil }, ByteScannerToLuaValue)
-	}))
-	creator.RawSetString("NewByteWriter", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.ByteWriter { return nil }, ByteWriterToLuaValue)
-	}))
-	creator.RawSetString("NewCloser", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.Closer { return nil }, CloserToLuaValue)
-	}))
-	creator.RawSetString("NewLimitedReader", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *io.LimitedReader { return new(io.LimitedReader) }, LimitedReaderToLuaValue)
-	}))
-	creator.RawSetString("NewOffsetWriter", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *io.OffsetWriter { return new(io.OffsetWriter) }, OffsetWriterToLuaValue)
-	}))
-	creator.RawSetString("NewPipeReader", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *io.PipeReader { return new(io.PipeReader) }, PipeReaderToLuaValue)
-	}))
-	creator.RawSetString("NewPipeWriter", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *io.PipeWriter { return new(io.PipeWriter) }, PipeWriterToLuaValue)
-	}))
-	creator.RawSetString("NewReadCloser", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.ReadCloser { return nil }, ReadCloserToLuaValue)
-	}))
-	creator.RawSetString("NewReadSeekCloser", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.ReadSeekCloser { return nil }, ReadSeekCloserToLuaValue)
-	}))
-	creator.RawSetString("NewReadSeeker", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.ReadSeeker { return nil }, ReadSeekerToLuaValue)
-	}))
-	creator.RawSetString("NewReadWriteCloser", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.ReadWriteCloser { return nil }, ReadWriteCloserToLuaValue)
-	}))
-	creator.RawSetString("NewReadWriteSeeker", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.ReadWriteSeeker { return nil }, ReadWriteSeekerToLuaValue)
-	}))
-	creator.RawSetString("NewReadWriter", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.ReadWriter { return nil }, ReadWriterToLuaValue)
-	}))
-	creator.RawSetString("NewReader", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.Reader { return nil }, ReaderToLuaValue)
-	}))
-	creator.RawSetString("NewReaderAt", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.ReaderAt { return nil }, ReaderAtToLuaValue)
-	}))
-	creator.RawSetString("NewReaderFrom", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.ReaderFrom { return nil }, ReaderFromToLuaValue)
-	}))
-	creator.RawSetString("NewRuneReader", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.RuneReader { return nil }, RuneReaderToLuaValue)
-	}))
-	creator.RawSetString("NewRuneScanner", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.RuneScanner { return nil }, RuneScannerToLuaValue)
-	}))
-	creator.RawSetString("NewSectionReader", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *io.SectionReader { return new(io.SectionReader) }, SectionReaderToLuaValue)
-	}))
-	creator.RawSetString("NewSeeker", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.Seeker { return nil }, SeekerToLuaValue)
-	}))
-	creator.RawSetString("NewStringWriter", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.StringWriter { return nil }, StringWriterToLuaValue)
-	}))
-	creator.RawSetString("NewWriteCloser", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.WriteCloser { return nil }, WriteCloserToLuaValue)
-	}))
-	creator.RawSetString("NewWriteSeeker", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.WriteSeeker { return nil }, WriteSeekerToLuaValue)
-	}))
-	creator.RawSetString("NewWriter", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.Writer { return nil }, WriterToLuaValue)
-	}))
-	creator.RawSetString("NewWriterAt", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.WriterAt { return nil }, WriterAtToLuaValue)
-	}))
-	creator.RawSetString("NewWriterTo", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() io.WriterTo { return nil }, WriterToToLuaValue)
-	}))
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
+	registerByteReader(L, tb)
+	registerByteScanner(L, tb)
+	registerByteWriter(L, tb)
+	registerCloser(L, tb)
+	registerLimitedReader(L, tb)
+	registerOffsetWriter(L, tb)
+	registerPipeReader(L, tb)
+	registerPipeWriter(L, tb)
+	registerReadCloser(L, tb)
+	registerReadSeekCloser(L, tb)
+	registerReadSeeker(L, tb)
+	registerReadWriteCloser(L, tb)
+	registerReadWriteSeeker(L, tb)
+	registerReadWriter(L, tb)
+	registerReader(L, tb)
+	registerReaderAt(L, tb)
+	registerReaderFrom(L, tb)
+	registerRuneReader(L, tb)
+	registerRuneScanner(L, tb)
+	registerSectionReader(L, tb)
+	registerSeeker(L, tb)
+	registerStringWriter(L, tb)
+	registerWriteCloser(L, tb)
+	registerWriteSeeker(L, tb)
+	registerWriter(L, tb)
+	registerWriterAt(L, tb)
+	registerWriterTo(L, tb)
 
 	return 1
 }

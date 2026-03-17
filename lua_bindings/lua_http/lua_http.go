@@ -270,7 +270,7 @@ func lua_Client_CloseIdleConnections(L *lua.LState) int {
 
 // registerClient 注册 Client 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerClient(L *lua.LState) {
+func registerClient(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Client")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -330,6 +330,17 @@ func registerClient(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.Client { return new(http.Client) }
+	convertFunc := ClientToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Client"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Client", tb)
 }
 
 // ============================================================
@@ -388,7 +399,7 @@ func lua_CloseNotifier_CloseNotify(L *lua.LState) int {
 
 // registerCloseNotifier 注册 CloseNotifier 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerCloseNotifier(L *lua.LState) {
+func registerCloseNotifier(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.CloseNotifier")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -417,6 +428,17 @@ func registerCloseNotifier(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() http.CloseNotifier { return nil }
+	convertFunc := CloseNotifierToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("CloseNotifier"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("CloseNotifier", tb)
 }
 
 // ============================================================
@@ -475,7 +497,7 @@ func lua_ConnState_String(L *lua.LState) int {
 
 // registerConnState 注册 ConnState 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerConnState(L *lua.LState) {
+func registerConnState(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.ConnState")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -504,6 +526,17 @@ func registerConnState(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.ConnState { return new(http.ConnState) }
+	convertFunc := ConnStateToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ConnState"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ConnState", tb)
 }
 
 // ============================================================
@@ -814,7 +847,7 @@ func lua_Cookie_Valid(L *lua.LState) int {
 
 // registerCookie 注册 Cookie 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerCookie(L *lua.LState) {
+func registerCookie(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Cookie")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -902,6 +935,17 @@ func registerCookie(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.Cookie { return new(http.Cookie) }
+	convertFunc := CookieToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Cookie"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Cookie", tb)
 }
 
 // ============================================================
@@ -989,7 +1033,7 @@ func lua_CookieJar_Cookies(L *lua.LState) int {
 
 // registerCookieJar 注册 CookieJar 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerCookieJar(L *lua.LState) {
+func registerCookieJar(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.CookieJar")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1021,6 +1065,17 @@ func registerCookieJar(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() http.CookieJar { return nil }
+	convertFunc := CookieJarToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("CookieJar"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("CookieJar", tb)
 }
 
 // ============================================================
@@ -1082,7 +1137,7 @@ func lua_Dir_Open(L *lua.LState) int {
 
 // registerDir 注册 Dir 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerDir(L *lua.LState) {
+func registerDir(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Dir")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1111,6 +1166,17 @@ func registerDir(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.Dir { return new(http.Dir) }
+	convertFunc := DirToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Dir"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Dir", tb)
 }
 
 // ============================================================
@@ -1193,7 +1259,7 @@ func lua_File_Stat(L *lua.LState) int {
 
 // registerFile 注册 File 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerFile(L *lua.LState) {
+func registerFile(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.File")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1225,6 +1291,17 @@ func registerFile(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() http.File { return nil }
+	convertFunc := FileToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("File"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("File", tb)
 }
 
 // ============================================================
@@ -1286,7 +1363,7 @@ func lua_FileSystem_Open(L *lua.LState) int {
 
 // registerFileSystem 注册 FileSystem 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerFileSystem(L *lua.LState) {
+func registerFileSystem(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.FileSystem")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1315,6 +1392,17 @@ func registerFileSystem(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() http.FileSystem { return nil }
+	convertFunc := FileSystemToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("FileSystem"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("FileSystem", tb)
 }
 
 // ============================================================
@@ -1371,7 +1459,7 @@ func lua_Flusher_Flush(L *lua.LState) int {
 
 // registerFlusher 注册 Flusher 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerFlusher(L *lua.LState) {
+func registerFlusher(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Flusher")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1400,6 +1488,17 @@ func registerFlusher(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() http.Flusher { return nil }
+	convertFunc := FlusherToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Flusher"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Flusher", tb)
 }
 
 // ============================================================
@@ -1640,7 +1739,7 @@ func lua_HTTP2Config_CountError_setter(L *lua.LState, obj *http.HTTP2Config, ind
 
 // registerHTTP2Config 注册 HTTP2Config 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerHTTP2Config(L *lua.LState) {
+func registerHTTP2Config(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.HTTP2Config")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1710,6 +1809,17 @@ func registerHTTP2Config(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.HTTP2Config { return new(http.HTTP2Config) }
+	convertFunc := HTTP2ConfigToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("HTTP2Config"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("HTTP2Config", tb)
 }
 
 // ============================================================
@@ -1774,7 +1884,7 @@ func lua_Handler_ServeHTTP(L *lua.LState) int {
 
 // registerHandler 注册 Handler 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerHandler(L *lua.LState) {
+func registerHandler(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Handler")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1803,6 +1913,17 @@ func registerHandler(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() http.Handler { return nil }
+	convertFunc := HandlerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Handler"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Handler", tb)
 }
 
 // ============================================================
@@ -1962,7 +2083,7 @@ func lua_Header_WriteSubset(L *lua.LState) int {
 
 // registerHeader 注册 Header 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerHeader(L *lua.LState) {
+func registerHeader(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Header")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2012,6 +2133,17 @@ func registerHeader(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.Header { return new(http.Header) }
+	convertFunc := HeaderToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Header"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Header", tb)
 }
 
 // ============================================================
@@ -2074,7 +2206,7 @@ func lua_Hijacker_Hijack(L *lua.LState) int {
 
 // registerHijacker 注册 Hijacker 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerHijacker(L *lua.LState) {
+func registerHijacker(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Hijacker")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2103,6 +2235,17 @@ func registerHijacker(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() http.Hijacker { return nil }
+	convertFunc := HijackerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Hijacker"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Hijacker", tb)
 }
 
 // ============================================================
@@ -2177,7 +2320,7 @@ func lua_MaxBytesError_Error(L *lua.LState) int {
 
 // registerMaxBytesError 注册 MaxBytesError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerMaxBytesError(L *lua.LState) {
+func registerMaxBytesError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.MaxBytesError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2210,6 +2353,17 @@ func registerMaxBytesError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.MaxBytesError { return new(http.MaxBytesError) }
+	convertFunc := MaxBytesErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("MaxBytesError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("MaxBytesError", tb)
 }
 
 // ============================================================
@@ -2298,7 +2452,7 @@ func lua_ProtocolError_Is(L *lua.LState) int {
 
 // registerProtocolError 注册 ProtocolError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerProtocolError(L *lua.LState) {
+func registerProtocolError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.ProtocolError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2334,6 +2488,17 @@ func registerProtocolError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.ProtocolError { return new(http.ProtocolError) }
+	convertFunc := ProtocolErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ProtocolError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ProtocolError", tb)
 }
 
 // ============================================================
@@ -2467,7 +2632,7 @@ func lua_Protocols_String(L *lua.LState) int {
 
 // registerProtocols 注册 Protocols 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerProtocols(L *lua.LState) {
+func registerProtocols(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Protocols")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2514,6 +2679,17 @@ func registerProtocols(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.Protocols { return new(http.Protocols) }
+	convertFunc := ProtocolsToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Protocols"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Protocols", tb)
 }
 
 // ============================================================
@@ -2591,7 +2767,7 @@ func lua_PushOptions_Header_setter(L *lua.LState, obj *http.PushOptions, index i
 
 // registerPushOptions 注册 PushOptions 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerPushOptions(L *lua.LState) {
+func registerPushOptions(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.PushOptions")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2625,6 +2801,17 @@ func registerPushOptions(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.PushOptions { return new(http.PushOptions) }
+	convertFunc := PushOptionsToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("PushOptions"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("PushOptions", tb)
 }
 
 // ============================================================
@@ -2688,7 +2875,7 @@ func lua_Pusher_Push(L *lua.LState) int {
 
 // registerPusher 注册 Pusher 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerPusher(L *lua.LState) {
+func registerPusher(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Pusher")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2717,6 +2904,17 @@ func registerPusher(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() http.Pusher { return nil }
+	convertFunc := PusherToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Pusher"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Pusher", tb)
 }
 
 // ============================================================
@@ -3460,7 +3658,7 @@ func lua_Request_SetPathValue(L *lua.LState) int {
 
 // registerRequest 注册 Request 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerRequest(L *lua.LState) {
+func registerRequest(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Request")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -3636,6 +3834,17 @@ func registerRequest(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.Request { return new(http.Request) }
+	convertFunc := RequestToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Request"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Request", tb)
 }
 
 // ============================================================
@@ -3983,7 +4192,7 @@ func lua_Response_Write(L *lua.LState) int {
 
 // registerResponse 注册 Response 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerResponse(L *lua.LState) {
+func registerResponse(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Response")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -4077,6 +4286,17 @@ func registerResponse(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.Response { return new(http.Response) }
+	convertFunc := ResponseToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Response"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Response", tb)
 }
 
 // ============================================================
@@ -4199,7 +4419,7 @@ func lua_ResponseController_EnableFullDuplex(L *lua.LState) int {
 
 // registerResponseController 注册 ResponseController 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerResponseController(L *lua.LState) {
+func registerResponseController(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.ResponseController")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -4240,6 +4460,17 @@ func registerResponseController(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.ResponseController { return new(http.ResponseController) }
+	convertFunc := ResponseControllerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ResponseController"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ResponseController", tb)
 }
 
 // ============================================================
@@ -4326,7 +4557,7 @@ func lua_ResponseWriter_WriteHeader(L *lua.LState) int {
 
 // registerResponseWriter 注册 ResponseWriter 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerResponseWriter(L *lua.LState) {
+func registerResponseWriter(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.ResponseWriter")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -4361,6 +4592,17 @@ func registerResponseWriter(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() http.ResponseWriter { return nil }
+	convertFunc := ResponseWriterToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ResponseWriter"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ResponseWriter", tb)
 }
 
 // ============================================================
@@ -4425,7 +4667,7 @@ func lua_RoundTripper_RoundTrip(L *lua.LState) int {
 
 // registerRoundTripper 注册 RoundTripper 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerRoundTripper(L *lua.LState) {
+func registerRoundTripper(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.RoundTripper")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -4454,6 +4696,17 @@ func registerRoundTripper(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() http.RoundTripper { return nil }
+	convertFunc := RoundTripperToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("RoundTripper"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("RoundTripper", tb)
 }
 
 // ============================================================
@@ -4497,7 +4750,7 @@ func SameSiteToLuaValue(L *lua.LState, obj *http.SameSite) lua.LValue {
 	return converter.GoAnyToLuaValueWithMetatable(L, obj, "http.SameSite")
 } // registerSameSite 注册 SameSite 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerSameSite(L *lua.LState) {
+func registerSameSite(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.SameSite")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -4523,6 +4776,17 @@ func registerSameSite(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.SameSite { return new(http.SameSite) }
+	convertFunc := SameSiteToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("SameSite"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("SameSite", tb)
 }
 
 // ============================================================
@@ -4650,7 +4914,7 @@ func lua_ServeMux_HandleFunc(L *lua.LState) int {
 
 // registerServeMux 注册 ServeMux 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerServeMux(L *lua.LState) {
+func registerServeMux(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.ServeMux")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -4688,6 +4952,17 @@ func registerServeMux(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.ServeMux { return new(http.ServeMux) }
+	convertFunc := ServeMuxToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ServeMux"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ServeMux", tb)
 }
 
 // ============================================================
@@ -5187,7 +5462,7 @@ func lua_Server_ListenAndServeTLS(L *lua.LState) int {
 
 // registerServer 注册 Server 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerServer(L *lua.LState) {
+func registerServer(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Server")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -5301,6 +5576,17 @@ func registerServer(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.Server { return new(http.Server) }
+	convertFunc := ServerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Server"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Server", tb)
 }
 
 // ============================================================
@@ -6019,28 +6305,9 @@ func lua_Transport_CancelRequest(L *lua.LState) int {
 	return 0
 }
 
-func lua_Transport_RoundTrip(L *lua.LState) int {
-	if obj := LuaValueToTransport(L, L.Get(1)); obj != nil {
-		var arg1 *http.Request
-		if value := LuaValueToRequest(L, L.Get(2)); value != nil {
-			arg1 = value
-		}
-
-		result1, result2 := obj.RoundTrip(arg1)
-
-		var lresult1 = ResponseToLuaValue(L, result1)
-		L.Push(lresult1)
-		var lresult2 = converter.GoErrorToLuaValue(result2)
-		L.Push(lresult2)
-		return 2
-	}
-	L.ArgError(1, "does not 'RoundTrip'")
-	return 0
-}
-
 // registerTransport 注册 Transport 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerTransport(L *lua.LState) {
+func registerTransport(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("http.Transport")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -6059,9 +6326,6 @@ func registerTransport(L *lua.LState) {
 				return 1
 			case "CancelRequest":
 				L.Push(L.NewFunction(lua_Transport_CancelRequest))
-				return 1
-			case "RoundTrip":
-				L.Push(L.NewFunction(lua_Transport_RoundTrip))
 				return 1
 			case "Proxy":
 				return lua_Transport_Proxy_getter(L, obj)
@@ -6181,6 +6445,17 @@ func registerTransport(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *http.Transport { return new(http.Transport) }
+	convertFunc := TransportToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Transport"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Transport", tb)
 }
 
 func lua_AllowQuerySemicolons(L *lua.LState) int {
@@ -7984,34 +8259,6 @@ func lua_TrailerPrefix_getter(L *lua.LState) int {
 // 当 Lua 调用 require("http") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
-	registerClient(L)
-	registerCloseNotifier(L)
-	registerConnState(L)
-	registerCookie(L)
-	registerCookieJar(L)
-	registerDir(L)
-	registerFile(L)
-	registerFileSystem(L)
-	registerFlusher(L)
-	registerHTTP2Config(L)
-	registerHandler(L)
-	registerHeader(L)
-	registerHijacker(L)
-	registerMaxBytesError(L)
-	registerProtocolError(L)
-	registerProtocols(L)
-	registerPushOptions(L)
-	registerPusher(L)
-	registerRequest(L)
-	registerResponse(L)
-	registerResponseController(L)
-	registerResponseWriter(L)
-	registerRoundTripper(L)
-	registerSameSite(L)
-	registerServeMux(L)
-	registerServer(L)
-	registerTransport(L)
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -8358,90 +8605,34 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("StripPrefix", L.NewFunction(lua_StripPrefix))
 	tb.RawSetString("TimeoutHandler", L.NewFunction(lua_TimeoutHandler))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	creator.RawSetString("NewClient", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.Client { return new(http.Client) }, ClientToLuaValue)
-	}))
-	creator.RawSetString("NewCloseNotifier", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() http.CloseNotifier { return nil }, CloseNotifierToLuaValue)
-	}))
-	creator.RawSetString("NewConnState", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.ConnState { return new(http.ConnState) }, ConnStateToLuaValue)
-	}))
-	creator.RawSetString("NewCookie", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.Cookie { return new(http.Cookie) }, CookieToLuaValue)
-	}))
-	creator.RawSetString("NewCookieJar", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() http.CookieJar { return nil }, CookieJarToLuaValue)
-	}))
-	creator.RawSetString("NewDir", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.Dir { return new(http.Dir) }, DirToLuaValue)
-	}))
-	creator.RawSetString("NewFile", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() http.File { return nil }, FileToLuaValue)
-	}))
-	creator.RawSetString("NewFileSystem", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() http.FileSystem { return nil }, FileSystemToLuaValue)
-	}))
-	creator.RawSetString("NewFlusher", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() http.Flusher { return nil }, FlusherToLuaValue)
-	}))
-	creator.RawSetString("NewHTTP2Config", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.HTTP2Config { return new(http.HTTP2Config) }, HTTP2ConfigToLuaValue)
-	}))
-	creator.RawSetString("NewHandler", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() http.Handler { return nil }, HandlerToLuaValue)
-	}))
-	creator.RawSetString("NewHeader", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.Header { return new(http.Header) }, HeaderToLuaValue)
-	}))
-	creator.RawSetString("NewHijacker", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() http.Hijacker { return nil }, HijackerToLuaValue)
-	}))
-	creator.RawSetString("NewMaxBytesError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.MaxBytesError { return new(http.MaxBytesError) }, MaxBytesErrorToLuaValue)
-	}))
-	creator.RawSetString("NewProtocolError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.ProtocolError { return new(http.ProtocolError) }, ProtocolErrorToLuaValue)
-	}))
-	creator.RawSetString("NewProtocols", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.Protocols { return new(http.Protocols) }, ProtocolsToLuaValue)
-	}))
-	creator.RawSetString("NewPushOptions", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.PushOptions { return new(http.PushOptions) }, PushOptionsToLuaValue)
-	}))
-	creator.RawSetString("NewPusher", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() http.Pusher { return nil }, PusherToLuaValue)
-	}))
-	creator.RawSetString("NewRequest", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.Request { return new(http.Request) }, RequestToLuaValue)
-	}))
-	creator.RawSetString("NewResponse", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.Response { return new(http.Response) }, ResponseToLuaValue)
-	}))
-	creator.RawSetString("NewResponseController", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.ResponseController { return new(http.ResponseController) }, ResponseControllerToLuaValue)
-	}))
-	creator.RawSetString("NewResponseWriter", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() http.ResponseWriter { return nil }, ResponseWriterToLuaValue)
-	}))
-	creator.RawSetString("NewRoundTripper", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() http.RoundTripper { return nil }, RoundTripperToLuaValue)
-	}))
-	creator.RawSetString("NewSameSite", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.SameSite { return new(http.SameSite) }, SameSiteToLuaValue)
-	}))
-	creator.RawSetString("NewServeMux", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.ServeMux { return new(http.ServeMux) }, ServeMuxToLuaValue)
-	}))
-	creator.RawSetString("NewServer", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.Server { return new(http.Server) }, ServerToLuaValue)
-	}))
-	creator.RawSetString("NewTransport", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *http.Transport { return new(http.Transport) }, TransportToLuaValue)
-	}))
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
+	registerClient(L, tb)
+	registerCloseNotifier(L, tb)
+	registerConnState(L, tb)
+	registerCookie(L, tb)
+	registerCookieJar(L, tb)
+	registerDir(L, tb)
+	registerFile(L, tb)
+	registerFileSystem(L, tb)
+	registerFlusher(L, tb)
+	registerHTTP2Config(L, tb)
+	registerHandler(L, tb)
+	registerHeader(L, tb)
+	registerHijacker(L, tb)
+	registerMaxBytesError(L, tb)
+	registerProtocolError(L, tb)
+	registerProtocols(L, tb)
+	registerPushOptions(L, tb)
+	registerPusher(L, tb)
+	registerRequest(L, tb)
+	registerResponse(L, tb)
+	registerResponseController(L, tb)
+	registerResponseWriter(L, tb)
+	registerRoundTripper(L, tb)
+	registerSameSite(L, tb)
+	registerServeMux(L, tb)
+	registerServer(L, tb)
+	registerTransport(L, tb)
 
 	return 1
 }

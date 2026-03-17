@@ -14,6 +14,26 @@ time = {}
 local Duration = {}
 time.Duration = Duration
 
+---create Go time.Duration
+---@param value? any
+---@return time.Duration "Duration" 
+function Duration.New(value) end
+
+---create Go time.Duration
+---@param value? table
+---@return time.Duration "Duration" 
+function Duration.NewFromTable(value) end
+
+---create Go time.Duration
+---@param value? string
+---@return time.Duration "Duration" 
+function Duration.NewFromJson(value) end
+
+---create Go time.Duration
+---@param value? userdata
+---@return time.Duration "Duration" 
+function Duration.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -110,6 +130,26 @@ function Duration:Abs() end
 local Location = {}
 time.Location = Location
 
+---create Go time.Location
+---@param value? any
+---@return time.Location "Location" 
+function Location.New(value) end
+
+---create Go time.Location
+---@param value? table
+---@return time.Location "Location" 
+function Location.NewFromTable(value) end
+
+---create Go time.Location
+---@param value? string
+---@return time.Location "Location" 
+function Location.NewFromJson(value) end
+
+---create Go time.Location
+---@param value? userdata
+---@return time.Location "Location" 
+function Location.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -124,6 +164,26 @@ function Location:String() end
 local Month = {}
 time.Month = Month
 
+---create Go time.Month
+---@param value? any
+---@return time.Month "Month" 
+function Month.New(value) end
+
+---create Go time.Month
+---@param value? table
+---@return time.Month "Month" 
+function Month.NewFromTable(value) end
+
+---create Go time.Month
+---@param value? string
+---@return time.Month "Month" 
+function Month.NewFromJson(value) end
+
+---create Go time.Month
+---@param value? userdata
+---@return time.Month "Month" 
+function Month.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -136,6 +196,26 @@ function Month:String() end
 ---@class time.ParseError
 local ParseError = {}
 time.ParseError = ParseError
+
+---create Go time.ParseError
+---@param value? any
+---@return time.ParseError "ParseError" 
+function ParseError.New(value) end
+
+---create Go time.ParseError
+---@param value? table
+---@return time.ParseError "ParseError" 
+function ParseError.NewFromTable(value) end
+
+---create Go time.ParseError
+---@param value? string
+---@return time.ParseError "ParseError" 
+function ParseError.NewFromJson(value) end
+
+---create Go time.ParseError
+---@param value? userdata
+---@return time.ParseError "ParseError" 
+function ParseError.NewFromUserData(value) end
 
 ---Layout
 ---string
@@ -175,6 +255,26 @@ function ParseError:Error() end
 ---@class time.Ticker
 local Ticker = {}
 time.Ticker = Ticker
+
+---create Go time.Ticker
+---@param value? any
+---@return time.Ticker "Ticker" 
+function Ticker.New(value) end
+
+---create Go time.Ticker
+---@param value? table
+---@return time.Ticker "Ticker" 
+function Ticker.NewFromTable(value) end
+
+---create Go time.Ticker
+---@param value? string
+---@return time.Ticker "Ticker" 
+function Ticker.NewFromJson(value) end
+
+---create Go time.Ticker
+---@param value? userdata
+---@return time.Ticker "Ticker" 
+function Ticker.NewFromUserData(value) end
 
 ---C
 ---<-chan time.Time
@@ -244,6 +344,26 @@ function Ticker:Reset(d) end
 ---@class time.Time
 local Time = {}
 time.Time = Time
+
+---create Go time.Time
+---@param value? any
+---@return time.Time "Time" 
+function Time.New(value) end
+
+---create Go time.Time
+---@param value? table
+---@return time.Time "Time" 
+function Time.NewFromTable(value) end
+
+---create Go time.Time
+---@param value? string
+---@return time.Time "Time" 
+function Time.NewFromJson(value) end
+
+---create Go time.Time
+---@param value? userdata
+---@return time.Time "Time" 
+function Time.NewFromUserData(value) end
 
 
 ---IsZero
@@ -715,6 +835,26 @@ function Time:AppendFormat(b, layout) end
 local Timer = {}
 time.Timer = Timer
 
+---create Go time.Timer
+---@param value? any
+---@return time.Timer "Timer" 
+function Timer.New(value) end
+
+---create Go time.Timer
+---@param value? table
+---@return time.Timer "Timer" 
+function Timer.NewFromTable(value) end
+
+---create Go time.Timer
+---@param value? string
+---@return time.Timer "Timer" 
+function Timer.NewFromJson(value) end
+
+---create Go time.Timer
+---@param value? userdata
+---@return time.Timer "Timer" 
+function Timer.NewFromUserData(value) end
+
 ---C
 ---<-chan time.Time
 ---@type chan
@@ -778,6 +918,26 @@ function Timer:Reset(d) end
 ---@class time.Weekday
 local Weekday = {}
 time.Weekday = Weekday
+
+---create Go time.Weekday
+---@param value? any
+---@return time.Weekday "Weekday" 
+function Weekday.New(value) end
+
+---create Go time.Weekday
+---@param value? table
+---@return time.Weekday "Weekday" 
+function Weekday.NewFromTable(value) end
+
+---create Go time.Weekday
+---@param value? string
+---@return time.Weekday "Weekday" 
+function Weekday.NewFromJson(value) end
+
+---create Go time.Weekday
+---@param value? userdata
+---@return time.Weekday "Weekday" 
+function Weekday.NewFromUserData(value) end
 
 
 ---String
@@ -3336,50 +3496,13 @@ time.Wednesday = nil
 
 
 
----@class time.GoTypeCreator
-local GoTypeCreator = {}
-time.GoTypeCreator = GoTypeCreator
 
 
----create Go time.Duration
----@param value? table|string|time.Duration|userdata|nil
----@return time.Duration "Duration" 
-function GoTypeCreator.NewDuration(value) end
 
----create Go time.Location
----@param value? table|string|time.Location|userdata|nil
----@return time.Location "Location" 
-function GoTypeCreator.NewLocation(value) end
 
----create Go time.Month
----@param value? table|string|time.Month|userdata|nil
----@return time.Month "Month" 
-function GoTypeCreator.NewMonth(value) end
 
----create Go time.ParseError
----@param value? table|string|time.ParseError|userdata|nil
----@return time.ParseError "ParseError" 
-function GoTypeCreator.NewParseError(value) end
 
----create Go time.Ticker
----@param value? table|string|time.Ticker|userdata|nil
----@return time.Ticker "Ticker" 
-function GoTypeCreator.NewTicker(value) end
 
----create Go time.Time
----@param value? table|string|time.Time|userdata|nil
----@return time.Time "Time" 
-function GoTypeCreator.NewTime(value) end
-
----create Go time.Timer
----@param value? table|string|time.Timer|userdata|nil
----@return time.Timer "Timer" 
-function GoTypeCreator.NewTimer(value) end
-
----create Go time.Weekday
----@param value? table|string|time.Weekday|userdata|nil
----@return time.Weekday "Weekday" 
-function GoTypeCreator.NewWeekday(value) end
 
 
 return time

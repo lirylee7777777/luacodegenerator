@@ -71,7 +71,7 @@ end
 ---@param r http.Request
 local function helloHandler(w, r)
     local url0 = r.URL                          -- 这里实际取到的userdata，其原表是luar。因为url.URL类并不在http包中
-    local url1 = url.GoTypeCreator.NewURL(url0) -- 这里借助url包。获取一个原表为url.URL的新userdata
+    local url1 = url.URL.NewFromUserData(url0) -- 这里借助url包。获取一个原表为url.URL的新userdata
     local name = url1:Query():Get("name")
     if name == "" then
         name = "访客"
@@ -145,13 +145,13 @@ local function main()
     http.HandleFunc("/time", timeHandler)
     http.HandleFunc("/health", healthHandler)
 
-    local httpDir = http.GoTypeCreator.NewDir("\"./static\"") -- 底层通过json.Unmarshal将字符串解析到*http.Dir指针上，最终获取一个持有*http.Dir指针的userdata
+    local httpDir = http.Dir.NewFromJson("\"./static\"") -- 底层通过json.Unmarshal将字符串解析到*http.Dir指针上，最终获取一个持有*http.Dir指针的userdata
     -- 静态文件服务
     local fs = http.FileServer(httpDir)
     http.Handle("/static/", http.StripPrefix("/static/", fs))
 
     -- 服务器配置
-    local server = http.GoTypeCreator.NewServer({
+    local server = http.Server.NewFromTable({
         Addr = ":8080",
         Handler = nil,
         ReadTimeout = 10 * time.Second,

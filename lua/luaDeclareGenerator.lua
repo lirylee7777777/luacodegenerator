@@ -1,4 +1,3 @@
-
 --lua声明代码生成
 ---@class LuaDeclareGenerator
 local LuaDeclareGenerator = {}
@@ -13,6 +12,18 @@ function LuaDeclareGenerator.gLuaType(varInfo)
     text = text .. string.format("local %s = {}\n", name)
     text = text .. string.format("%s.%s = %s\n", packageName, name, name)
     text = text .. "\n"
+
+    local createName = { "New", "NewFromTable", "NewFromJson", "NewFromUserData" }
+    local createType = { "any", "table", "string", "userdata" }
+    for i = 1, #createName, 1 do
+        local name = createName[i]
+        local typ = createType[i]
+        text = text .. string.format("---create Go %s.%s\n", varInfo.CommonInfo.PackageName, varInfo.CommonInfo.Name)
+        text = text .. string.format("---@param value? %s\n", typ)
+        text = text .. string.format("---@return %s.%s \"%s\" \n", varInfo.CommonInfo.PackageName,
+            varInfo.CommonInfo.Name, varInfo.CommonInfo.Name)
+        text = text .. string.format("function %s.%s(value) end\n\n", varInfo.CommonInfo.Name, name)
+    end
 
     local fields = nil
     local methods = nil
@@ -137,13 +148,7 @@ end
 ---@param varInfo parser.VarInfo
 function LuaDeclareGenerator.gTypeCreate(varInfo)
     local text = ""
-    text = text .. string.format("---create Go %s.%s\n", varInfo.CommonInfo.PackageName, varInfo.CommonInfo.Name)
-    text = text ..
-        string.format("---@param value? table|string|%s.%s|userdata|nil\n", varInfo.CommonInfo.PackageName,
-            varInfo.CommonInfo.Name)
-    text = text .. string.format("---@return %s.%s \"%s\" \n", varInfo.CommonInfo.PackageName,
-        varInfo.CommonInfo.Name, varInfo.CommonInfo.Name)
-    text = text .. string.format("function GoTypeCreator.New%s(value) end\n", varInfo.CommonInfo.Name)
+
     return text
 end
 

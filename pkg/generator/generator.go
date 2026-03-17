@@ -153,7 +153,7 @@ func (g *Generator) LoadTemplates(customTemplateDir string) error {
 func (g *Generator) GenerateGoBindingFile(files []string) error {
 	// 创建输出目录
 	if err := os.MkdirAll(g.outputDir, 0755); err != nil {
-		return fmt.Errorf("failed to create output directory: %w", err)
+		return fmt.Errorf("failed to create output directory: %v %v", g.outputDir, err)
 	}
 
 	outputName := "lua_" + g.pkg.Name + ".go"

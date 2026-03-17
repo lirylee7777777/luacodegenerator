@@ -214,7 +214,7 @@ func lua_Config_IncludeFuncs_setter(L *lua.LState, obj *generator.Config, index 
 
 // registerConfig 注册 Config 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerConfig(L *lua.LState) {
+func registerConfig(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("generator.Config")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -268,6 +268,17 @@ func registerConfig(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *generator.Config { return new(generator.Config) }
+	convertFunc := ConfigToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Config"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Config", tb)
 }
 
 // ============================================================
@@ -400,7 +411,7 @@ func lua_Generator_GenerateLuaBindingFile(L *lua.LState) int {
 
 // registerGenerator 注册 Generator 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerGenerator(L *lua.LState) {
+func registerGenerator(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("generator.Generator")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -438,6 +449,17 @@ func registerGenerator(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *generator.Generator { return new(generator.Generator) }
+	convertFunc := GeneratorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Generator"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Generator", tb)
 }
 
 // ============================================================
@@ -671,7 +693,7 @@ func lua_TemplateData_Constants_setter(L *lua.LState, obj *generator.TemplateDat
 
 // registerTemplateData 注册 TemplateData 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerTemplateData(L *lua.LState) {
+func registerTemplateData(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("generator.TemplateData")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -729,6 +751,17 @@ func registerTemplateData(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *generator.TemplateData { return new(generator.TemplateData) }
+	convertFunc := TemplateDataToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("TemplateData"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("TemplateData", tb)
 }
 
 func lua_At(L *lua.LState) int {
@@ -831,10 +864,6 @@ func lua_Qualifier(L *lua.LState) int {
 // 当 Lua 调用 require("generator") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
-	registerConfig(L)
-	registerGenerator(L)
-	registerTemplateData(L)
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -876,18 +905,10 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("ParseList", L.NewFunction(lua_ParseList))
 	tb.RawSetString("Qualifier", L.NewFunction(lua_Qualifier))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	creator.RawSetString("NewConfig", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *generator.Config { return new(generator.Config) }, ConfigToLuaValue)
-	}))
-	creator.RawSetString("NewGenerator", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *generator.Generator { return new(generator.Generator) }, GeneratorToLuaValue)
-	}))
-	creator.RawSetString("NewTemplateData", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *generator.TemplateData { return new(generator.TemplateData) }, TemplateDataToLuaValue)
-	}))
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
+	registerConfig(L, tb)
+	registerGenerator(L, tb)
+	registerTemplateData(L, tb)
 
 	return 1
 }

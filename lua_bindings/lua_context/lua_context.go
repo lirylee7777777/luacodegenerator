@@ -108,7 +108,7 @@ func lua_Context_Value(L *lua.LState) int {
 
 // registerContext 注册 Context 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerContext(L *lua.LState) {
+func registerContext(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("context.Context")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -146,6 +146,17 @@ func registerContext(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() context.Context { return nil }
+	convertFunc := ContextToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Context"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Context", tb)
 }
 
 func lua_AfterFunc(L *lua.LState) int {
@@ -408,8 +419,6 @@ func lua_DeadlineExceeded_setter(L *lua.LState, index int) int {
 // 当 Lua 调用 require("context") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
-	registerContext(L)
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -464,12 +473,8 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("WithValue", L.NewFunction(lua_WithValue))
 	tb.RawSetString("WithoutCancel", L.NewFunction(lua_WithoutCancel))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	creator.RawSetString("NewContext", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() context.Context { return nil }, ContextToLuaValue)
-	}))
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
+	registerContext(L, tb)
 
 	return 1
 }

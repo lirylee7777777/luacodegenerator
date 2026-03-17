@@ -71,3 +71,19 @@ func LuaTableToGoMap(L *lua.LState, tb *lua.LTable) map[any]any {
 	})
 	return mp
 }
+
+func LuaValueTo[T any](L *lua.LState, lv lua.LValue) (T, bool) {
+	ud, ok := lv.(*lua.LUserData)
+	if !ok {
+		L.ArgError(1, "not 'userdata'")
+		var zero T
+		return zero, false
+	}
+	obj, ok := ud.Value.(T)
+	if !ok {
+		L.ArgError(1, "is not 'net.Addr'")
+		var zero T
+		return zero, false
+	}
+	return obj, true
+}

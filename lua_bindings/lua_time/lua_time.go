@@ -184,7 +184,7 @@ func lua_Duration_Abs(L *lua.LState) int {
 
 // registerDuration 注册 Duration 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerDuration(L *lua.LState) {
+func registerDuration(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("time.Duration")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -240,6 +240,17 @@ func registerDuration(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *time.Duration { return new(time.Duration) }
+	convertFunc := DurationToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Duration"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Duration", tb)
 }
 
 // ============================================================
@@ -298,7 +309,7 @@ func lua_Location_String(L *lua.LState) int {
 
 // registerLocation 注册 Location 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerLocation(L *lua.LState) {
+func registerLocation(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("time.Location")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -327,6 +338,17 @@ func registerLocation(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *time.Location { return new(time.Location) }
+	convertFunc := LocationToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Location"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Location", tb)
 }
 
 // ============================================================
@@ -385,7 +407,7 @@ func lua_Month_String(L *lua.LState) int {
 
 // registerMonth 注册 Month 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerMonth(L *lua.LState) {
+func registerMonth(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("time.Month")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -414,6 +436,17 @@ func registerMonth(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *time.Month { return new(time.Month) }
+	convertFunc := MonthToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Month"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Month", tb)
 }
 
 // ============================================================
@@ -552,7 +585,7 @@ func lua_ParseError_Error(L *lua.LState) int {
 
 // registerParseError 注册 ParseError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerParseError(L *lua.LState) {
+func registerParseError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("time.ParseError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -601,6 +634,17 @@ func registerParseError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *time.ParseError { return new(time.ParseError) }
+	convertFunc := ParseErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ParseError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ParseError", tb)
 }
 
 // ============================================================
@@ -669,7 +713,7 @@ func lua_Ticker_Reset(L *lua.LState) int {
 
 // registerTicker 注册 Ticker 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerTicker(L *lua.LState) {
+func registerTicker(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("time.Ticker")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -701,6 +745,17 @@ func registerTicker(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *time.Ticker { return new(time.Ticker) }
+	convertFunc := TickerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Ticker"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Ticker", tb)
 }
 
 // ============================================================
@@ -1422,7 +1477,7 @@ func lua_Time_AppendFormat(L *lua.LState) int {
 
 // registerTime 注册 Time 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerTime(L *lua.LState) {
+func registerTime(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("time.Time")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1589,6 +1644,17 @@ func registerTime(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *time.Time { return new(time.Time) }
+	convertFunc := TimeToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Time"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Time", tb)
 }
 
 // ============================================================
@@ -1661,7 +1727,7 @@ func lua_Timer_Reset(L *lua.LState) int {
 
 // registerTimer 注册 Timer 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerTimer(L *lua.LState) {
+func registerTimer(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("time.Timer")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1693,6 +1759,17 @@ func registerTimer(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *time.Timer { return new(time.Timer) }
+	convertFunc := TimerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Timer"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Timer", tb)
 }
 
 // ============================================================
@@ -1751,7 +1828,7 @@ func lua_Weekday_String(L *lua.LState) int {
 
 // registerWeekday 注册 Weekday 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerWeekday(L *lua.LState) {
+func registerWeekday(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("time.Weekday")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1780,6 +1857,17 @@ func registerWeekday(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *time.Weekday { return new(time.Weekday) }
+	convertFunc := WeekdayToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Weekday"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Weekday", tb)
 }
 
 func lua_After(L *lua.LState) int {
@@ -2454,15 +2542,6 @@ func lua_Wednesday_getter(L *lua.LState) int {
 // 当 Lua 调用 require("time") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
-	registerDuration(L)
-	registerLocation(L)
-	registerMonth(L)
-	registerParseError(L)
-	registerTicker(L)
-	registerTime(L)
-	registerTimer(L)
-	registerWeekday(L)
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -2612,33 +2691,15 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("UnixMilli", L.NewFunction(lua_UnixMilli))
 	tb.RawSetString("Until", L.NewFunction(lua_Until))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	creator.RawSetString("NewDuration", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *time.Duration { return new(time.Duration) }, DurationToLuaValue)
-	}))
-	creator.RawSetString("NewLocation", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *time.Location { return new(time.Location) }, LocationToLuaValue)
-	}))
-	creator.RawSetString("NewMonth", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *time.Month { return new(time.Month) }, MonthToLuaValue)
-	}))
-	creator.RawSetString("NewParseError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *time.ParseError { return new(time.ParseError) }, ParseErrorToLuaValue)
-	}))
-	creator.RawSetString("NewTicker", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *time.Ticker { return new(time.Ticker) }, TickerToLuaValue)
-	}))
-	creator.RawSetString("NewTime", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *time.Time { return new(time.Time) }, TimeToLuaValue)
-	}))
-	creator.RawSetString("NewTimer", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *time.Timer { return new(time.Timer) }, TimerToLuaValue)
-	}))
-	creator.RawSetString("NewWeekday", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *time.Weekday { return new(time.Weekday) }, WeekdayToLuaValue)
-	}))
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
+	registerDuration(L, tb)
+	registerLocation(L, tb)
+	registerMonth(L, tb)
+	registerParseError(L, tb)
+	registerTicker(L, tb)
+	registerTime(L, tb)
+	registerTimer(L, tb)
+	registerWeekday(L, tb)
 
 	return 1
 }

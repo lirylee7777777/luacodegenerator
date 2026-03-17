@@ -72,7 +72,7 @@ func lua_ArrayInfo_ItemInfo_setter(L *lua.LState, obj *parser.ArrayInfo, index i
 
 // registerArrayInfo 注册 ArrayInfo 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerArrayInfo(L *lua.LState) {
+func registerArrayInfo(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("parser.ArrayInfo")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -102,6 +102,17 @@ func registerArrayInfo(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *parser.ArrayInfo { return new(parser.ArrayInfo) }
+	convertFunc := ArrayInfoToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ArrayInfo"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ArrayInfo", tb)
 }
 
 // ============================================================
@@ -307,7 +318,7 @@ func lua_CommonInfo_LuaTypeName_setter(L *lua.LState, obj *parser.CommonInfo, in
 
 // registerCommonInfo 注册 CommonInfo 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerCommonInfo(L *lua.LState) {
+func registerCommonInfo(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("parser.CommonInfo")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -373,6 +384,17 @@ func registerCommonInfo(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *parser.CommonInfo { return new(parser.CommonInfo) }
+	convertFunc := CommonInfoToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("CommonInfo"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("CommonInfo", tb)
 }
 
 // ============================================================
@@ -496,7 +518,7 @@ func lua_FuncInfo_IsVariadic_setter(L *lua.LState, obj *parser.FuncInfo, index i
 
 // registerFuncInfo 注册 FuncInfo 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerFuncInfo(L *lua.LState) {
+func registerFuncInfo(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("parser.FuncInfo")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -534,6 +556,17 @@ func registerFuncInfo(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *parser.FuncInfo { return new(parser.FuncInfo) }
+	convertFunc := FuncInfoToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("FuncInfo"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("FuncInfo", tb)
 }
 
 // ============================================================
@@ -610,7 +643,7 @@ func lua_InterfaceInfo_Methods_setter(L *lua.LState, obj *parser.InterfaceInfo, 
 
 // registerInterfaceInfo 注册 InterfaceInfo 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerInterfaceInfo(L *lua.LState) {
+func registerInterfaceInfo(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("parser.InterfaceInfo")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -640,6 +673,17 @@ func registerInterfaceInfo(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *parser.InterfaceInfo { return new(parser.InterfaceInfo) }
+	convertFunc := InterfaceInfoToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("InterfaceInfo"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("InterfaceInfo", tb)
 }
 
 // ============================================================
@@ -885,7 +929,7 @@ func lua_PackageInfo_Files_setter(L *lua.LState, obj *parser.PackageInfo, index 
 
 // registerPackageInfo 注册 PackageInfo 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerPackageInfo(L *lua.LState) {
+func registerPackageInfo(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("parser.PackageInfo")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -943,6 +987,17 @@ func registerPackageInfo(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *parser.PackageInfo { return new(parser.PackageInfo) }
+	convertFunc := PackageInfoToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("PackageInfo"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("PackageInfo", tb)
 }
 
 // ============================================================
@@ -1035,7 +1090,7 @@ func lua_ParseResult_Errors_setter(L *lua.LState, obj *parser.ParseResult, index
 
 // registerParseResult 注册 ParseResult 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerParseResult(L *lua.LState) {
+func registerParseResult(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("parser.ParseResult")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1069,6 +1124,17 @@ func registerParseResult(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *parser.ParseResult { return new(parser.ParseResult) }
+	convertFunc := ParseResultToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ParseResult"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ParseResult", tb)
 }
 
 // ============================================================
@@ -1164,7 +1230,7 @@ func lua_Parser_GetLuaTypeName(L *lua.LState) int {
 
 // registerParser 注册 Parser 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerParser(L *lua.LState) {
+func registerParser(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("parser.Parser")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1199,6 +1265,17 @@ func registerParser(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *parser.Parser { return new(parser.Parser) }
+	convertFunc := ParserToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Parser"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Parser", tb)
 }
 
 // ============================================================
@@ -1263,7 +1340,7 @@ func lua_PointerInfo_ElemInfo_setter(L *lua.LState, obj *parser.PointerInfo, ind
 
 // registerPointerInfo 注册 PointerInfo 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerPointerInfo(L *lua.LState) {
+func registerPointerInfo(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("parser.PointerInfo")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1293,6 +1370,17 @@ func registerPointerInfo(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *parser.PointerInfo { return new(parser.PointerInfo) }
+	convertFunc := PointerInfoToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("PointerInfo"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("PointerInfo", tb)
 }
 
 // ============================================================
@@ -1400,7 +1488,7 @@ func lua_StructInfo_Methods_setter(L *lua.LState, obj *parser.StructInfo, index 
 
 // registerStructInfo 注册 StructInfo 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerStructInfo(L *lua.LState) {
+func registerStructInfo(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("parser.StructInfo")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1434,6 +1522,17 @@ func registerStructInfo(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *parser.StructInfo { return new(parser.StructInfo) }
+	convertFunc := StructInfoToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("StructInfo"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("StructInfo", tb)
 }
 
 // ============================================================
@@ -1609,7 +1708,7 @@ func lua_VarInfo_PointerInfo_setter(L *lua.LState, obj *parser.VarInfo, index in
 
 // registerVarInfo 注册 VarInfo 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerVarInfo(L *lua.LState) {
+func registerVarInfo(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("parser.VarInfo")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1663,6 +1762,17 @@ func registerVarInfo(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *parser.VarInfo { return new(parser.VarInfo) }
+	convertFunc := VarInfoToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("VarInfo"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("VarInfo", tb)
 }
 
 // ============================================================
@@ -1706,7 +1816,7 @@ func VarTypeToLuaValue(L *lua.LState, obj *parser.VarType) lua.LValue {
 	return converter.GoAnyToLuaValueWithMetatable(L, obj, "parser.VarType")
 } // registerVarType 注册 VarType 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerVarType(L *lua.LState) {
+func registerVarType(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("parser.VarType")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1732,6 +1842,17 @@ func registerVarType(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *parser.VarType { return new(parser.VarType) }
+	convertFunc := VarTypeToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("VarType"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("VarType", tb)
 }
 
 func lua_GoQualifier(L *lua.LState) int {
@@ -1821,18 +1942,6 @@ func lua_VarTypeVar_getter(L *lua.LState) int {
 // 当 Lua 调用 require("parser") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
-	registerArrayInfo(L)
-	registerCommonInfo(L)
-	registerFuncInfo(L)
-	registerInterfaceInfo(L)
-	registerPackageInfo(L)
-	registerParseResult(L)
-	registerParser(L)
-	registerPointerInfo(L)
-	registerStructInfo(L)
-	registerVarInfo(L)
-	registerVarType(L)
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -1882,42 +1991,18 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("LuaQualifier", L.NewFunction(lua_LuaQualifier))
 	tb.RawSetString("NewParser", L.NewFunction(lua_NewParser))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	creator.RawSetString("NewArrayInfo", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *parser.ArrayInfo { return new(parser.ArrayInfo) }, ArrayInfoToLuaValue)
-	}))
-	creator.RawSetString("NewCommonInfo", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *parser.CommonInfo { return new(parser.CommonInfo) }, CommonInfoToLuaValue)
-	}))
-	creator.RawSetString("NewFuncInfo", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *parser.FuncInfo { return new(parser.FuncInfo) }, FuncInfoToLuaValue)
-	}))
-	creator.RawSetString("NewInterfaceInfo", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *parser.InterfaceInfo { return new(parser.InterfaceInfo) }, InterfaceInfoToLuaValue)
-	}))
-	creator.RawSetString("NewPackageInfo", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *parser.PackageInfo { return new(parser.PackageInfo) }, PackageInfoToLuaValue)
-	}))
-	creator.RawSetString("NewParseResult", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *parser.ParseResult { return new(parser.ParseResult) }, ParseResultToLuaValue)
-	}))
-	creator.RawSetString("NewParser", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *parser.Parser { return new(parser.Parser) }, ParserToLuaValue)
-	}))
-	creator.RawSetString("NewPointerInfo", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *parser.PointerInfo { return new(parser.PointerInfo) }, PointerInfoToLuaValue)
-	}))
-	creator.RawSetString("NewStructInfo", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *parser.StructInfo { return new(parser.StructInfo) }, StructInfoToLuaValue)
-	}))
-	creator.RawSetString("NewVarInfo", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *parser.VarInfo { return new(parser.VarInfo) }, VarInfoToLuaValue)
-	}))
-	creator.RawSetString("NewVarType", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *parser.VarType { return new(parser.VarType) }, VarTypeToLuaValue)
-	}))
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
+	registerArrayInfo(L, tb)
+	registerCommonInfo(L, tb)
+	registerFuncInfo(L, tb)
+	registerInterfaceInfo(L, tb)
+	registerPackageInfo(L, tb)
+	registerParseResult(L, tb)
+	registerParser(L, tb)
+	registerPointerInfo(L, tb)
+	registerStructInfo(L, tb)
+	registerVarInfo(L, tb)
+	registerVarType(L, tb)
 
 	return 1
 }

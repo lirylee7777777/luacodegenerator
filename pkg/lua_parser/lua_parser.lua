@@ -12,6 +12,26 @@ parser = {}
 local ArrayInfo = {}
 parser.ArrayInfo = ArrayInfo
 
+---create Go parser.ArrayInfo
+---@param value? any
+---@return parser.ArrayInfo "ArrayInfo" 
+function ArrayInfo.New(value) end
+
+---create Go parser.ArrayInfo
+---@param value? table
+---@return parser.ArrayInfo "ArrayInfo" 
+function ArrayInfo.NewFromTable(value) end
+
+---create Go parser.ArrayInfo
+---@param value? string
+---@return parser.ArrayInfo "ArrayInfo" 
+function ArrayInfo.NewFromJson(value) end
+
+---create Go parser.ArrayInfo
+---@param value? userdata
+---@return parser.ArrayInfo "ArrayInfo" 
+function ArrayInfo.NewFromUserData(value) end
+
 ---ItemInfo
 ---*parser.VarInfo
 ---@type parser.VarInfo
@@ -22,6 +42,26 @@ ArrayInfo.ItemInfo = nil
 ---@class parser.CommonInfo
 local CommonInfo = {}
 parser.CommonInfo = CommonInfo
+
+---create Go parser.CommonInfo
+---@param value? any
+---@return parser.CommonInfo "CommonInfo" 
+function CommonInfo.New(value) end
+
+---create Go parser.CommonInfo
+---@param value? table
+---@return parser.CommonInfo "CommonInfo" 
+function CommonInfo.NewFromTable(value) end
+
+---create Go parser.CommonInfo
+---@param value? string
+---@return parser.CommonInfo "CommonInfo" 
+function CommonInfo.NewFromJson(value) end
+
+---create Go parser.CommonInfo
+---@param value? userdata
+---@return parser.CommonInfo "CommonInfo" 
+function CommonInfo.NewFromUserData(value) end
 
 ---Name
 ---string
@@ -79,6 +119,26 @@ CommonInfo.LuaTypeName = nil
 local FuncInfo = {}
 parser.FuncInfo = FuncInfo
 
+---create Go parser.FuncInfo
+---@param value? any
+---@return parser.FuncInfo "FuncInfo" 
+function FuncInfo.New(value) end
+
+---create Go parser.FuncInfo
+---@param value? table
+---@return parser.FuncInfo "FuncInfo" 
+function FuncInfo.NewFromTable(value) end
+
+---create Go parser.FuncInfo
+---@param value? string
+---@return parser.FuncInfo "FuncInfo" 
+function FuncInfo.NewFromJson(value) end
+
+---create Go parser.FuncInfo
+---@param value? userdata
+---@return parser.FuncInfo "FuncInfo" 
+function FuncInfo.NewFromUserData(value) end
+
 ---ParamsInfo
 ---[]*parser.VarInfo
 ---@type parser.VarInfo[]
@@ -100,6 +160,26 @@ FuncInfo.IsVariadic = nil
 local InterfaceInfo = {}
 parser.InterfaceInfo = InterfaceInfo
 
+---create Go parser.InterfaceInfo
+---@param value? any
+---@return parser.InterfaceInfo "InterfaceInfo" 
+function InterfaceInfo.New(value) end
+
+---create Go parser.InterfaceInfo
+---@param value? table
+---@return parser.InterfaceInfo "InterfaceInfo" 
+function InterfaceInfo.NewFromTable(value) end
+
+---create Go parser.InterfaceInfo
+---@param value? string
+---@return parser.InterfaceInfo "InterfaceInfo" 
+function InterfaceInfo.NewFromJson(value) end
+
+---create Go parser.InterfaceInfo
+---@param value? userdata
+---@return parser.InterfaceInfo "InterfaceInfo" 
+function InterfaceInfo.NewFromUserData(value) end
+
 ---Methods
 ---[]*parser.VarInfo
 ---@type parser.VarInfo[]
@@ -110,6 +190,26 @@ InterfaceInfo.Methods = nil
 ---@class parser.PackageInfo
 local PackageInfo = {}
 parser.PackageInfo = PackageInfo
+
+---create Go parser.PackageInfo
+---@param value? any
+---@return parser.PackageInfo "PackageInfo" 
+function PackageInfo.New(value) end
+
+---create Go parser.PackageInfo
+---@param value? table
+---@return parser.PackageInfo "PackageInfo" 
+function PackageInfo.NewFromTable(value) end
+
+---create Go parser.PackageInfo
+---@param value? string
+---@return parser.PackageInfo "PackageInfo" 
+function PackageInfo.NewFromJson(value) end
+
+---create Go parser.PackageInfo
+---@param value? userdata
+---@return parser.PackageInfo "PackageInfo" 
+function PackageInfo.NewFromUserData(value) end
 
 ---Name
 ---string
@@ -157,6 +257,26 @@ PackageInfo.Files = nil
 local ParseResult = {}
 parser.ParseResult = ParseResult
 
+---create Go parser.ParseResult
+---@param value? any
+---@return parser.ParseResult "ParseResult" 
+function ParseResult.New(value) end
+
+---create Go parser.ParseResult
+---@param value? table
+---@return parser.ParseResult "ParseResult" 
+function ParseResult.NewFromTable(value) end
+
+---create Go parser.ParseResult
+---@param value? string
+---@return parser.ParseResult "ParseResult" 
+function ParseResult.NewFromJson(value) end
+
+---create Go parser.ParseResult
+---@param value? userdata
+---@return parser.ParseResult "ParseResult" 
+function ParseResult.NewFromUserData(value) end
+
 ---Package
 ---*parser.PackageInfo
 ---@type parser.PackageInfo
@@ -172,6 +292,26 @@ ParseResult.Errors = nil
 ---@class parser.Parser
 local Parser = {}
 parser.Parser = Parser
+
+---create Go parser.Parser
+---@param value? any
+---@return parser.Parser "Parser" 
+function Parser.New(value) end
+
+---create Go parser.Parser
+---@param value? table
+---@return parser.Parser "Parser" 
+function Parser.NewFromTable(value) end
+
+---create Go parser.Parser
+---@param value? string
+---@return parser.Parser "Parser" 
+function Parser.NewFromJson(value) end
+
+---create Go parser.Parser
+---@param value? userdata
+---@return parser.Parser "Parser" 
+function Parser.NewFromUserData(value) end
 
 
 ---ParsePackage
@@ -201,6 +341,26 @@ function Parser:GetLuaTypeName(varInfo) end
 local PointerInfo = {}
 parser.PointerInfo = PointerInfo
 
+---create Go parser.PointerInfo
+---@param value? any
+---@return parser.PointerInfo "PointerInfo" 
+function PointerInfo.New(value) end
+
+---create Go parser.PointerInfo
+---@param value? table
+---@return parser.PointerInfo "PointerInfo" 
+function PointerInfo.NewFromTable(value) end
+
+---create Go parser.PointerInfo
+---@param value? string
+---@return parser.PointerInfo "PointerInfo" 
+function PointerInfo.NewFromJson(value) end
+
+---create Go parser.PointerInfo
+---@param value? userdata
+---@return parser.PointerInfo "PointerInfo" 
+function PointerInfo.NewFromUserData(value) end
+
 ---ElemInfo
 ---*parser.VarInfo
 ---@type parser.VarInfo
@@ -211,6 +371,26 @@ PointerInfo.ElemInfo = nil
 ---@class parser.StructInfo
 local StructInfo = {}
 parser.StructInfo = StructInfo
+
+---create Go parser.StructInfo
+---@param value? any
+---@return parser.StructInfo "StructInfo" 
+function StructInfo.New(value) end
+
+---create Go parser.StructInfo
+---@param value? table
+---@return parser.StructInfo "StructInfo" 
+function StructInfo.NewFromTable(value) end
+
+---create Go parser.StructInfo
+---@param value? string
+---@return parser.StructInfo "StructInfo" 
+function StructInfo.NewFromJson(value) end
+
+---create Go parser.StructInfo
+---@param value? userdata
+---@return parser.StructInfo "StructInfo" 
+function StructInfo.NewFromUserData(value) end
 
 ---Fields
 ---[]*parser.VarInfo
@@ -227,6 +407,26 @@ StructInfo.Methods = nil
 ---@class parser.VarInfo
 local VarInfo = {}
 parser.VarInfo = VarInfo
+
+---create Go parser.VarInfo
+---@param value? any
+---@return parser.VarInfo "VarInfo" 
+function VarInfo.New(value) end
+
+---create Go parser.VarInfo
+---@param value? table
+---@return parser.VarInfo "VarInfo" 
+function VarInfo.NewFromTable(value) end
+
+---create Go parser.VarInfo
+---@param value? string
+---@return parser.VarInfo "VarInfo" 
+function VarInfo.NewFromJson(value) end
+
+---create Go parser.VarInfo
+---@param value? userdata
+---@return parser.VarInfo "VarInfo" 
+function VarInfo.NewFromUserData(value) end
 
 ---VarType
 ---parser.VarType
@@ -268,6 +468,26 @@ VarInfo.PointerInfo = nil
 ---@class parser.VarType
 local VarType = {}
 parser.VarType = VarType
+
+---create Go parser.VarType
+---@param value? any
+---@return parser.VarType "VarType" 
+function VarType.New(value) end
+
+---create Go parser.VarType
+---@param value? table
+---@return parser.VarType "VarType" 
+function VarType.NewFromTable(value) end
+
+---create Go parser.VarType
+---@param value? string
+---@return parser.VarType "VarType" 
+function VarType.NewFromJson(value) end
+
+---create Go parser.VarType
+---@param value? userdata
+---@return parser.VarType "VarType" 
+function VarType.NewFromUserData(value) end
 
 
 
@@ -329,65 +549,16 @@ parser.VarTypeVar = nil
 
 
 
----@class parser.GoTypeCreator
-local GoTypeCreator = {}
-parser.GoTypeCreator = GoTypeCreator
 
 
----create Go parser.ArrayInfo
----@param value? table|string|parser.ArrayInfo|userdata|nil
----@return parser.ArrayInfo "ArrayInfo" 
-function GoTypeCreator.NewArrayInfo(value) end
 
----create Go parser.CommonInfo
----@param value? table|string|parser.CommonInfo|userdata|nil
----@return parser.CommonInfo "CommonInfo" 
-function GoTypeCreator.NewCommonInfo(value) end
 
----create Go parser.FuncInfo
----@param value? table|string|parser.FuncInfo|userdata|nil
----@return parser.FuncInfo "FuncInfo" 
-function GoTypeCreator.NewFuncInfo(value) end
 
----create Go parser.InterfaceInfo
----@param value? table|string|parser.InterfaceInfo|userdata|nil
----@return parser.InterfaceInfo "InterfaceInfo" 
-function GoTypeCreator.NewInterfaceInfo(value) end
 
----create Go parser.PackageInfo
----@param value? table|string|parser.PackageInfo|userdata|nil
----@return parser.PackageInfo "PackageInfo" 
-function GoTypeCreator.NewPackageInfo(value) end
 
----create Go parser.ParseResult
----@param value? table|string|parser.ParseResult|userdata|nil
----@return parser.ParseResult "ParseResult" 
-function GoTypeCreator.NewParseResult(value) end
 
----create Go parser.Parser
----@param value? table|string|parser.Parser|userdata|nil
----@return parser.Parser "Parser" 
-function GoTypeCreator.NewParser(value) end
 
----create Go parser.PointerInfo
----@param value? table|string|parser.PointerInfo|userdata|nil
----@return parser.PointerInfo "PointerInfo" 
-function GoTypeCreator.NewPointerInfo(value) end
 
----create Go parser.StructInfo
----@param value? table|string|parser.StructInfo|userdata|nil
----@return parser.StructInfo "StructInfo" 
-function GoTypeCreator.NewStructInfo(value) end
-
----create Go parser.VarInfo
----@param value? table|string|parser.VarInfo|userdata|nil
----@return parser.VarInfo "VarInfo" 
-function GoTypeCreator.NewVarInfo(value) end
-
----create Go parser.VarType
----@param value? table|string|parser.VarType|userdata|nil
----@return parser.VarType "VarType" 
-function GoTypeCreator.NewVarType(value) end
 
 
 return parser

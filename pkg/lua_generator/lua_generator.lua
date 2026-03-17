@@ -12,6 +12,26 @@ generator = {}
 local Config = {}
 generator.Config = Config
 
+---create Go generator.Config
+---@param value? any
+---@return generator.Config "Config" 
+function Config.New(value) end
+
+---create Go generator.Config
+---@param value? table
+---@return generator.Config "Config" 
+function Config.NewFromTable(value) end
+
+---create Go generator.Config
+---@param value? string
+---@return generator.Config "Config" 
+function Config.NewFromJson(value) end
+
+---create Go generator.Config
+---@param value? userdata
+---@return generator.Config "Config" 
+function Config.NewFromUserData(value) end
+
 ---OutputDir
 ---string
 ---@type string
@@ -53,6 +73,26 @@ Config.IncludeFuncs = nil
 local Generator = {}
 generator.Generator = Generator
 
+---create Go generator.Generator
+---@param value? any
+---@return generator.Generator "Generator" 
+function Generator.New(value) end
+
+---create Go generator.Generator
+---@param value? table
+---@return generator.Generator "Generator" 
+function Generator.NewFromTable(value) end
+
+---create Go generator.Generator
+---@param value? string
+---@return generator.Generator "Generator" 
+function Generator.NewFromJson(value) end
+
+---create Go generator.Generator
+---@param value? userdata
+---@return generator.Generator "Generator" 
+function Generator.NewFromUserData(value) end
+
 
 ---RegistTemplateFun
 ---func(string, generator.TemplateFun)
@@ -87,6 +127,26 @@ function Generator:GenerateLuaBindingFile(files) end
 ---@class generator.TemplateData
 local TemplateData = {}
 generator.TemplateData = TemplateData
+
+---create Go generator.TemplateData
+---@param value? any
+---@return generator.TemplateData "TemplateData" 
+function TemplateData.New(value) end
+
+---create Go generator.TemplateData
+---@param value? table
+---@return generator.TemplateData "TemplateData" 
+function TemplateData.NewFromTable(value) end
+
+---create Go generator.TemplateData
+---@param value? string
+---@return generator.TemplateData "TemplateData" 
+function TemplateData.NewFromJson(value) end
+
+---create Go generator.TemplateData
+---@param value? userdata
+---@return generator.TemplateData "TemplateData" 
+function TemplateData.NewFromUserData(value) end
 
 ---PackageName
 ---string
@@ -133,6 +193,26 @@ TemplateData.Constants = nil
 ---@class generator.TemplateFun
 local TemplateFun = {}
 generator.TemplateFun = TemplateFun
+
+---create Go generator.TemplateFun
+---@param value? any
+---@return generator.TemplateFun "TemplateFun" 
+function TemplateFun.New(value) end
+
+---create Go generator.TemplateFun
+---@param value? table
+---@return generator.TemplateFun "TemplateFun" 
+function TemplateFun.NewFromTable(value) end
+
+---create Go generator.TemplateFun
+---@param value? string
+---@return generator.TemplateFun "TemplateFun" 
+function TemplateFun.NewFromJson(value) end
+
+---create Go generator.TemplateFun
+---@param value? userdata
+---@return generator.TemplateFun "TemplateFun" 
+function TemplateFun.NewFromUserData(value) end
 
 
 
@@ -207,30 +287,9 @@ function generator.Qualifier(p) end
 
 
 
----@class generator.GoTypeCreator
-local GoTypeCreator = {}
-generator.GoTypeCreator = GoTypeCreator
 
 
----create Go generator.Config
----@param value? table|string|generator.Config|userdata|nil
----@return generator.Config "Config" 
-function GoTypeCreator.NewConfig(value) end
 
----create Go generator.Generator
----@param value? table|string|generator.Generator|userdata|nil
----@return generator.Generator "Generator" 
-function GoTypeCreator.NewGenerator(value) end
-
----create Go generator.TemplateData
----@param value? table|string|generator.TemplateData|userdata|nil
----@return generator.TemplateData "TemplateData" 
-function GoTypeCreator.NewTemplateData(value) end
-
----create Go generator.TemplateFun
----@param value? table|string|generator.TemplateFun|userdata|nil
----@return generator.TemplateFun "TemplateFun" 
-function GoTypeCreator.NewTemplateFun(value) end
 
 
 return generator

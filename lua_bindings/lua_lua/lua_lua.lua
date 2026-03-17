@@ -12,6 +12,26 @@ lua = {}
 local ApiError = {}
 lua.ApiError = ApiError
 
+---create Go lua.ApiError
+---@param value? any
+---@return lua.ApiError "ApiError" 
+function ApiError.New(value) end
+
+---create Go lua.ApiError
+---@param value? table
+---@return lua.ApiError "ApiError" 
+function ApiError.NewFromTable(value) end
+
+---create Go lua.ApiError
+---@param value? string
+---@return lua.ApiError "ApiError" 
+function ApiError.NewFromJson(value) end
+
+---create Go lua.ApiError
+---@param value? userdata
+---@return lua.ApiError "ApiError" 
+function ApiError.NewFromUserData(value) end
+
 ---Type
 ---lua.ApiErrorType
 ---@type number
@@ -45,11 +65,51 @@ function ApiError:Error() end
 local ApiErrorType = {}
 lua.ApiErrorType = ApiErrorType
 
+---create Go lua.ApiErrorType
+---@param value? any
+---@return lua.ApiErrorType "ApiErrorType" 
+function ApiErrorType.New(value) end
+
+---create Go lua.ApiErrorType
+---@param value? table
+---@return lua.ApiErrorType "ApiErrorType" 
+function ApiErrorType.NewFromTable(value) end
+
+---create Go lua.ApiErrorType
+---@param value? string
+---@return lua.ApiErrorType "ApiErrorType" 
+function ApiErrorType.NewFromJson(value) end
+
+---create Go lua.ApiErrorType
+---@param value? userdata
+---@return lua.ApiErrorType "ApiErrorType" 
+function ApiErrorType.NewFromUserData(value) end
+
 
 
 ---@class lua.CompileError
 local CompileError = {}
 lua.CompileError = CompileError
+
+---create Go lua.CompileError
+---@param value? any
+---@return lua.CompileError "CompileError" 
+function CompileError.New(value) end
+
+---create Go lua.CompileError
+---@param value? table
+---@return lua.CompileError "CompileError" 
+function CompileError.NewFromTable(value) end
+
+---create Go lua.CompileError
+---@param value? string
+---@return lua.CompileError "CompileError" 
+function CompileError.NewFromJson(value) end
+
+---create Go lua.CompileError
+---@param value? userdata
+---@return lua.CompileError "CompileError" 
+function CompileError.NewFromUserData(value) end
 
 ---Line
 ---int
@@ -73,6 +133,26 @@ function CompileError:Error() end
 local DbgCall = {}
 lua.DbgCall = DbgCall
 
+---create Go lua.DbgCall
+---@param value? any
+---@return lua.DbgCall "DbgCall" 
+function DbgCall.New(value) end
+
+---create Go lua.DbgCall
+---@param value? table
+---@return lua.DbgCall "DbgCall" 
+function DbgCall.NewFromTable(value) end
+
+---create Go lua.DbgCall
+---@param value? string
+---@return lua.DbgCall "DbgCall" 
+function DbgCall.NewFromJson(value) end
+
+---create Go lua.DbgCall
+---@param value? userdata
+---@return lua.DbgCall "DbgCall" 
+function DbgCall.NewFromUserData(value) end
+
 ---Name
 ---string
 ---@type string
@@ -88,6 +168,26 @@ DbgCall.Pc = nil
 ---@class lua.DbgLocalInfo
 local DbgLocalInfo = {}
 lua.DbgLocalInfo = DbgLocalInfo
+
+---create Go lua.DbgLocalInfo
+---@param value? any
+---@return lua.DbgLocalInfo "DbgLocalInfo" 
+function DbgLocalInfo.New(value) end
+
+---create Go lua.DbgLocalInfo
+---@param value? table
+---@return lua.DbgLocalInfo "DbgLocalInfo" 
+function DbgLocalInfo.NewFromTable(value) end
+
+---create Go lua.DbgLocalInfo
+---@param value? string
+---@return lua.DbgLocalInfo "DbgLocalInfo" 
+function DbgLocalInfo.NewFromJson(value) end
+
+---create Go lua.DbgLocalInfo
+---@param value? userdata
+---@return lua.DbgLocalInfo "DbgLocalInfo" 
+function DbgLocalInfo.NewFromUserData(value) end
 
 ---Name
 ---string
@@ -109,6 +209,26 @@ DbgLocalInfo.EndPc = nil
 ---@class lua.Debug
 local Debug = {}
 lua.Debug = Debug
+
+---create Go lua.Debug
+---@param value? any
+---@return lua.Debug "Debug" 
+function Debug.New(value) end
+
+---create Go lua.Debug
+---@param value? table
+---@return lua.Debug "Debug" 
+function Debug.NewFromTable(value) end
+
+---create Go lua.Debug
+---@param value? string
+---@return lua.Debug "Debug" 
+function Debug.NewFromJson(value) end
+
+---create Go lua.Debug
+---@param value? userdata
+---@return lua.Debug "Debug" 
+function Debug.NewFromUserData(value) end
 
 ---Name
 ---string
@@ -150,6 +270,26 @@ Debug.LastLineDefined = nil
 ---@class lua.FunctionProto
 local FunctionProto = {}
 lua.FunctionProto = FunctionProto
+
+---create Go lua.FunctionProto
+---@param value? any
+---@return lua.FunctionProto "FunctionProto" 
+function FunctionProto.New(value) end
+
+---create Go lua.FunctionProto
+---@param value? table
+---@return lua.FunctionProto "FunctionProto" 
+function FunctionProto.NewFromTable(value) end
+
+---create Go lua.FunctionProto
+---@param value? string
+---@return lua.FunctionProto "FunctionProto" 
+function FunctionProto.NewFromJson(value) end
+
+---create Go lua.FunctionProto
+---@param value? userdata
+---@return lua.FunctionProto "FunctionProto" 
+function FunctionProto.NewFromUserData(value) end
 
 ---SourceName
 ---string
@@ -233,6 +373,26 @@ function FunctionProto:String() end
 local Global = {}
 lua.Global = Global
 
+---create Go lua.Global
+---@param value? any
+---@return lua.Global "Global" 
+function Global.New(value) end
+
+---create Go lua.Global
+---@param value? table
+---@return lua.Global "Global" 
+function Global.NewFromTable(value) end
+
+---create Go lua.Global
+---@param value? string
+---@return lua.Global "Global" 
+function Global.NewFromJson(value) end
+
+---create Go lua.Global
+---@param value? userdata
+---@return lua.Global "Global" 
+function Global.NewFromUserData(value) end
+
 ---MainThread
 ---*lua.LState
 ---@type lua.LState
@@ -259,6 +419,26 @@ Global.Global = nil
 local LBool = {}
 lua.LBool = LBool
 
+---create Go lua.LBool
+---@param value? any
+---@return lua.LBool "LBool" 
+function LBool.New(value) end
+
+---create Go lua.LBool
+---@param value? table
+---@return lua.LBool "LBool" 
+function LBool.NewFromTable(value) end
+
+---create Go lua.LBool
+---@param value? string
+---@return lua.LBool "LBool" 
+function LBool.NewFromJson(value) end
+
+---create Go lua.LBool
+---@param value? userdata
+---@return lua.LBool "LBool" 
+function LBool.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -277,11 +457,51 @@ function LBool:Type() end
 local LChannel = {}
 lua.LChannel = LChannel
 
+---create Go lua.LChannel
+---@param value? any
+---@return lua.LChannel "LChannel" 
+function LChannel.New(value) end
+
+---create Go lua.LChannel
+---@param value? table
+---@return lua.LChannel "LChannel" 
+function LChannel.NewFromTable(value) end
+
+---create Go lua.LChannel
+---@param value? string
+---@return lua.LChannel "LChannel" 
+function LChannel.NewFromJson(value) end
+
+---create Go lua.LChannel
+---@param value? userdata
+---@return lua.LChannel "LChannel" 
+function LChannel.NewFromUserData(value) end
+
 
 
 ---@class lua.LFunction
 local LFunction = {}
 lua.LFunction = LFunction
+
+---create Go lua.LFunction
+---@param value? any
+---@return lua.LFunction "LFunction" 
+function LFunction.New(value) end
+
+---create Go lua.LFunction
+---@param value? table
+---@return lua.LFunction "LFunction" 
+function LFunction.NewFromTable(value) end
+
+---create Go lua.LFunction
+---@param value? string
+---@return lua.LFunction "LFunction" 
+function LFunction.NewFromJson(value) end
+
+---create Go lua.LFunction
+---@param value? userdata
+---@return lua.LFunction "LFunction" 
+function LFunction.NewFromUserData(value) end
 
 ---IsG
 ---bool
@@ -321,16 +541,65 @@ function LFunction:String() end
 function LFunction:Type() end
 
 
+---LocalName
+---func(int, int) (string, bool)
+---@param regno number "int"
+---@param pc number "int"
+---@return string r1 "string"
+---@return boolean r2 "bool"
+function LFunction:LocalName(regno, pc) end
+
+
 
 ---@class lua.LGFunction
 local LGFunction = {}
 lua.LGFunction = LGFunction
+
+---create Go lua.LGFunction
+---@param value? any
+---@return lua.LGFunction "LGFunction" 
+function LGFunction.New(value) end
+
+---create Go lua.LGFunction
+---@param value? table
+---@return lua.LGFunction "LGFunction" 
+function LGFunction.NewFromTable(value) end
+
+---create Go lua.LGFunction
+---@param value? string
+---@return lua.LGFunction "LGFunction" 
+function LGFunction.NewFromJson(value) end
+
+---create Go lua.LGFunction
+---@param value? userdata
+---@return lua.LGFunction "LGFunction" 
+function LGFunction.NewFromUserData(value) end
 
 
 
 ---@class lua.LNilType
 local LNilType = {}
 lua.LNilType = LNilType
+
+---create Go lua.LNilType
+---@param value? any
+---@return lua.LNilType "LNilType" 
+function LNilType.New(value) end
+
+---create Go lua.LNilType
+---@param value? table
+---@return lua.LNilType "LNilType" 
+function LNilType.NewFromTable(value) end
+
+---create Go lua.LNilType
+---@param value? string
+---@return lua.LNilType "LNilType" 
+function LNilType.NewFromJson(value) end
+
+---create Go lua.LNilType
+---@param value? userdata
+---@return lua.LNilType "LNilType" 
+function LNilType.NewFromUserData(value) end
 
 
 ---String
@@ -350,31 +619,51 @@ function LNilType:Type() end
 local LNumber = {}
 lua.LNumber = LNumber
 
+---create Go lua.LNumber
+---@param value? any
+---@return lua.LNumber "LNumber" 
+function LNumber.New(value) end
 
----String
----func() string
----@return string r1 "string"
-function LNumber:String() end
+---create Go lua.LNumber
+---@param value? table
+---@return lua.LNumber "LNumber" 
+function LNumber.NewFromTable(value) end
 
+---create Go lua.LNumber
+---@param value? string
+---@return lua.LNumber "LNumber" 
+function LNumber.NewFromJson(value) end
 
----Type
----func() lua.LValueType
----@return number r1 "lua.LValueType"
-function LNumber:Type() end
-
-
----Format
----func(fmt.State, rune)
--- fmt.Formatter interface
----@param f fmt.State "fmt.State"
----@param c number "rune"
-function LNumber:Format(f, c) end
+---create Go lua.LNumber
+---@param value? userdata
+---@return lua.LNumber "LNumber" 
+function LNumber.NewFromUserData(value) end
 
 
 
 ---@class lua.LState
 local LState = {}
 lua.LState = LState
+
+---create Go lua.LState
+---@param value? any
+---@return lua.LState "LState" 
+function LState.New(value) end
+
+---create Go lua.LState
+---@param value? table
+---@return lua.LState "LState" 
+function LState.NewFromTable(value) end
+
+---create Go lua.LState
+---@param value? string
+---@return lua.LState "LState" 
+function LState.NewFromJson(value) end
+
+---create Go lua.LState
+---@param value? userdata
+---@return lua.LState "LState" 
+function LState.NewFromUserData(value) end
 
 ---G
 ---*lua.Global
@@ -424,6 +713,26 @@ function LState:Type() end
 local LString = {}
 lua.LString = LString
 
+---create Go lua.LString
+---@param value? any
+---@return lua.LString "LString" 
+function LString.New(value) end
+
+---create Go lua.LString
+---@param value? table
+---@return lua.LString "LString" 
+function LString.NewFromTable(value) end
+
+---create Go lua.LString
+---@param value? string
+---@return lua.LString "LString" 
+function LString.NewFromJson(value) end
+
+---create Go lua.LString
+---@param value? userdata
+---@return lua.LString "LString" 
+function LString.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -450,6 +759,26 @@ function LString:Format(f, c) end
 local LTable = {}
 lua.LTable = LTable
 
+---create Go lua.LTable
+---@param value? any
+---@return lua.LTable "LTable" 
+function LTable.New(value) end
+
+---create Go lua.LTable
+---@param value? table
+---@return lua.LTable "LTable" 
+function LTable.NewFromTable(value) end
+
+---create Go lua.LTable
+---@param value? string
+---@return lua.LTable "LTable" 
+function LTable.NewFromJson(value) end
+
+---create Go lua.LTable
+---@param value? userdata
+---@return lua.LTable "LTable" 
+function LTable.NewFromUserData(value) end
+
 ---Metatable
 ---lua.LValue
 ---@type lua.LValue
@@ -468,129 +797,30 @@ function LTable:String() end
 function LTable:Type() end
 
 
----Len
----func() int
--- Len returns length of this LTable without using __len.
----@return number r1 "int"
-function LTable:Len() end
-
-
----Append
----func(lua.LValue)
--- Append appends a given LValue to this LTable.
----@param value lua.LValue "lua.LValue"
-function LTable:Append(value) end
-
-
----Insert
----func(int, lua.LValue)
--- Insert inserts a given LValue at position `i` in this table.
----@param i number "int"
----@param value lua.LValue "lua.LValue"
-function LTable:Insert(i, value) end
-
-
----MaxN
----func() int
--- MaxN returns a maximum number key that nil value does not exist before it.
----@return number r1 "int"
-function LTable:MaxN() end
-
-
----Remove
----func(int) lua.LValue
--- Remove removes from this table the element at a given position.
----@param pos number "int"
----@return lua.LValue r1 "lua.LValue"
-function LTable:Remove(pos) end
-
-
----RawSet
----func(lua.LValue, lua.LValue)
--- RawSet sets a given LValue to a given index without the __newindex metamethod.
--- It is recommended to use `RawSetString` or `RawSetInt` for performance
--- if you already know the given LValue is a string or number.
----@param key lua.LValue "lua.LValue"
----@param value lua.LValue "lua.LValue"
-function LTable:RawSet(key, value) end
-
-
----RawSetInt
----func(int, lua.LValue)
--- RawSetInt sets a given LValue at a position `key` without the __newindex metamethod.
----@param key number "int"
----@param value lua.LValue "lua.LValue"
-function LTable:RawSetInt(key, value) end
-
-
----RawSetString
----func(string, lua.LValue)
--- RawSetString sets a given LValue to a given string index without the __newindex metamethod.
----@param key string "string"
----@param value lua.LValue "lua.LValue"
-function LTable:RawSetString(key, value) end
-
-
----RawSetH
----func(lua.LValue, lua.LValue)
--- RawSetH sets a given LValue to a given index without the __newindex metamethod.
----@param key lua.LValue "lua.LValue"
----@param value lua.LValue "lua.LValue"
-function LTable:RawSetH(key, value) end
-
-
----RawGet
----func(lua.LValue) lua.LValue
--- RawGet returns an LValue associated with a given key without __index metamethod.
----@param key lua.LValue "lua.LValue"
----@return lua.LValue r1 "lua.LValue"
-function LTable:RawGet(key) end
-
-
----RawGetInt
----func(int) lua.LValue
--- RawGetInt returns an LValue at position `key` without __index metamethod.
----@param key number "int"
----@return lua.LValue r1 "lua.LValue"
-function LTable:RawGetInt(key) end
-
-
----RawGetH
----func(lua.LValue) lua.LValue
--- RawGet returns an LValue associated with a given key without __index metamethod.
----@param key lua.LValue "lua.LValue"
----@return lua.LValue r1 "lua.LValue"
-function LTable:RawGetH(key) end
-
-
----RawGetString
----func(string) lua.LValue
--- RawGetString returns an LValue associated with a given key without __index metamethod.
----@param key string "string"
----@return lua.LValue r1 "lua.LValue"
-function LTable:RawGetString(key) end
-
-
----ForEach
----func(func(lua.LValue, lua.LValue))
--- ForEach iterates over this table of elements, yielding each in turn to a given function.
----@param cb function "func(lua.LValue, lua.LValue)"
-function LTable:ForEach(cb) end
-
-
----Next
----func(lua.LValue) (lua.LValue, lua.LValue)
--- This function is equivalent to lua_next ( http:--www.lua.org/manual/5.1/manual.html#lua_next ).
----@param key lua.LValue "lua.LValue"
----@return lua.LValue r1 "lua.LValue"
----@return lua.LValue r2 "lua.LValue"
-function LTable:Next(key) end
-
-
 
 ---@class lua.LUserData
 local LUserData = {}
 lua.LUserData = LUserData
+
+---create Go lua.LUserData
+---@param value? any
+---@return lua.LUserData "LUserData" 
+function LUserData.New(value) end
+
+---create Go lua.LUserData
+---@param value? table
+---@return lua.LUserData "LUserData" 
+function LUserData.NewFromTable(value) end
+
+---create Go lua.LUserData
+---@param value? string
+---@return lua.LUserData "LUserData" 
+function LUserData.NewFromJson(value) end
+
+---create Go lua.LUserData
+---@param value? userdata
+---@return lua.LUserData "LUserData" 
+function LUserData.NewFromUserData(value) end
 
 ---Value
 ---any
@@ -625,6 +855,26 @@ function LUserData:Type() end
 local LValue = {}
 lua.LValue = LValue
 
+---create Go lua.LValue
+---@param value? any
+---@return lua.LValue "LValue" 
+function LValue.New(value) end
+
+---create Go lua.LValue
+---@param value? table
+---@return lua.LValue "LValue" 
+function LValue.NewFromTable(value) end
+
+---create Go lua.LValue
+---@param value? string
+---@return lua.LValue "LValue" 
+function LValue.NewFromJson(value) end
+
+---create Go lua.LValue
+---@param value? userdata
+---@return lua.LValue "LValue" 
+function LValue.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -643,6 +893,26 @@ function LValue:Type() end
 local LValueType = {}
 lua.LValueType = LValueType
 
+---create Go lua.LValueType
+---@param value? any
+---@return lua.LValueType "LValueType" 
+function LValueType.New(value) end
+
+---create Go lua.LValueType
+---@param value? table
+---@return lua.LValueType "LValueType" 
+function LValueType.NewFromTable(value) end
+
+---create Go lua.LValueType
+---@param value? string
+---@return lua.LValueType "LValueType" 
+function LValueType.NewFromJson(value) end
+
+---create Go lua.LValueType
+---@param value? userdata
+---@return lua.LValueType "LValueType" 
+function LValueType.NewFromUserData(value) end
+
 
 ---String
 ---func() string
@@ -654,6 +924,26 @@ function LValueType:String() end
 ---@class lua.Options
 local Options = {}
 lua.Options = Options
+
+---create Go lua.Options
+---@param value? any
+---@return lua.Options "Options" 
+function Options.New(value) end
+
+---create Go lua.Options
+---@param value? table
+---@return lua.Options "Options" 
+function Options.NewFromTable(value) end
+
+---create Go lua.Options
+---@param value? string
+---@return lua.Options "Options" 
+function Options.NewFromJson(value) end
+
+---create Go lua.Options
+---@param value? userdata
+---@return lua.Options "Options" 
+function Options.NewFromUserData(value) end
 
 ---CallStackSize
 ---int
@@ -706,6 +996,26 @@ Options.MinimizeStackMemory = nil
 local P = {}
 lua.P = P
 
+---create Go lua.P
+---@param value? any
+---@return lua.P "P" 
+function P.New(value) end
+
+---create Go lua.P
+---@param value? table
+---@return lua.P "P" 
+function P.NewFromTable(value) end
+
+---create Go lua.P
+---@param value? string
+---@return lua.P "P" 
+function P.NewFromJson(value) end
+
+---create Go lua.P
+---@param value? userdata
+---@return lua.P "P" 
+function P.NewFromUserData(value) end
+
 ---Fn
 ---lua.LValue
 ---@type lua.LValue
@@ -732,11 +1042,51 @@ P.Handler = nil
 local ResumeState = {}
 lua.ResumeState = ResumeState
 
+---create Go lua.ResumeState
+---@param value? any
+---@return lua.ResumeState "ResumeState" 
+function ResumeState.New(value) end
+
+---create Go lua.ResumeState
+---@param value? table
+---@return lua.ResumeState "ResumeState" 
+function ResumeState.NewFromTable(value) end
+
+---create Go lua.ResumeState
+---@param value? string
+---@return lua.ResumeState "ResumeState" 
+function ResumeState.NewFromJson(value) end
+
+---create Go lua.ResumeState
+---@param value? userdata
+---@return lua.ResumeState "ResumeState" 
+function ResumeState.NewFromUserData(value) end
+
 
 
 ---@class lua.Upvalue
 local Upvalue = {}
 lua.Upvalue = Upvalue
+
+---create Go lua.Upvalue
+---@param value? any
+---@return lua.Upvalue "Upvalue" 
+function Upvalue.New(value) end
+
+---create Go lua.Upvalue
+---@param value? table
+---@return lua.Upvalue "Upvalue" 
+function Upvalue.NewFromTable(value) end
+
+---create Go lua.Upvalue
+---@param value? string
+---@return lua.Upvalue "Upvalue" 
+function Upvalue.NewFromJson(value) end
+
+---create Go lua.Upvalue
+---@param value? userdata
+---@return lua.Upvalue "Upvalue" 
+function Upvalue.NewFromUserData(value) end
 
 
 ---Value
@@ -1465,130 +1815,29 @@ lua.VarArgNeedsArg = nil
 
 
 
----@class lua.GoTypeCreator
-local GoTypeCreator = {}
-lua.GoTypeCreator = GoTypeCreator
 
 
----create Go lua.ApiError
----@param value? table|string|lua.ApiError|userdata|nil
----@return lua.ApiError "ApiError" 
-function GoTypeCreator.NewApiError(value) end
 
----create Go lua.ApiErrorType
----@param value? table|string|lua.ApiErrorType|userdata|nil
----@return lua.ApiErrorType "ApiErrorType" 
-function GoTypeCreator.NewApiErrorType(value) end
 
----create Go lua.CompileError
----@param value? table|string|lua.CompileError|userdata|nil
----@return lua.CompileError "CompileError" 
-function GoTypeCreator.NewCompileError(value) end
 
----create Go lua.DbgCall
----@param value? table|string|lua.DbgCall|userdata|nil
----@return lua.DbgCall "DbgCall" 
-function GoTypeCreator.NewDbgCall(value) end
 
----create Go lua.DbgLocalInfo
----@param value? table|string|lua.DbgLocalInfo|userdata|nil
----@return lua.DbgLocalInfo "DbgLocalInfo" 
-function GoTypeCreator.NewDbgLocalInfo(value) end
 
----create Go lua.Debug
----@param value? table|string|lua.Debug|userdata|nil
----@return lua.Debug "Debug" 
-function GoTypeCreator.NewDebug(value) end
 
----create Go lua.FunctionProto
----@param value? table|string|lua.FunctionProto|userdata|nil
----@return lua.FunctionProto "FunctionProto" 
-function GoTypeCreator.NewFunctionProto(value) end
 
----create Go lua.Global
----@param value? table|string|lua.Global|userdata|nil
----@return lua.Global "Global" 
-function GoTypeCreator.NewGlobal(value) end
 
----create Go lua.LBool
----@param value? table|string|lua.LBool|userdata|nil
----@return lua.LBool "LBool" 
-function GoTypeCreator.NewLBool(value) end
 
----create Go lua.LChannel
----@param value? table|string|lua.LChannel|userdata|nil
----@return lua.LChannel "LChannel" 
-function GoTypeCreator.NewLChannel(value) end
 
----create Go lua.LFunction
----@param value? table|string|lua.LFunction|userdata|nil
----@return lua.LFunction "LFunction" 
-function GoTypeCreator.NewLFunction(value) end
 
----create Go lua.LGFunction
----@param value? table|string|lua.LGFunction|userdata|nil
----@return lua.LGFunction "LGFunction" 
-function GoTypeCreator.NewLGFunction(value) end
 
----create Go lua.LNilType
----@param value? table|string|lua.LNilType|userdata|nil
----@return lua.LNilType "LNilType" 
-function GoTypeCreator.NewLNilType(value) end
 
----create Go lua.LNumber
----@param value? table|string|lua.LNumber|userdata|nil
----@return lua.LNumber "LNumber" 
-function GoTypeCreator.NewLNumber(value) end
 
----create Go lua.LState
----@param value? table|string|lua.LState|userdata|nil
----@return lua.LState "LState" 
-function GoTypeCreator.NewLState(value) end
 
----create Go lua.LString
----@param value? table|string|lua.LString|userdata|nil
----@return lua.LString "LString" 
-function GoTypeCreator.NewLString(value) end
 
----create Go lua.LTable
----@param value? table|string|lua.LTable|userdata|nil
----@return lua.LTable "LTable" 
-function GoTypeCreator.NewLTable(value) end
 
----create Go lua.LUserData
----@param value? table|string|lua.LUserData|userdata|nil
----@return lua.LUserData "LUserData" 
-function GoTypeCreator.NewLUserData(value) end
 
----create Go lua.LValue
----@param value? table|string|lua.LValue|userdata|nil
----@return lua.LValue "LValue" 
-function GoTypeCreator.NewLValue(value) end
 
----create Go lua.LValueType
----@param value? table|string|lua.LValueType|userdata|nil
----@return lua.LValueType "LValueType" 
-function GoTypeCreator.NewLValueType(value) end
 
----create Go lua.Options
----@param value? table|string|lua.Options|userdata|nil
----@return lua.Options "Options" 
-function GoTypeCreator.NewOptions(value) end
 
----create Go lua.P
----@param value? table|string|lua.P|userdata|nil
----@return lua.P "P" 
-function GoTypeCreator.NewP(value) end
-
----create Go lua.ResumeState
----@param value? table|string|lua.ResumeState|userdata|nil
----@return lua.ResumeState "ResumeState" 
-function GoTypeCreator.NewResumeState(value) end
-
----create Go lua.Upvalue
----@param value? table|string|lua.Upvalue|userdata|nil
----@return lua.Upvalue "Upvalue" 
-function GoTypeCreator.NewUpvalue(value) end
 
 
 return lua

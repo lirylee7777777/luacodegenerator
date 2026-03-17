@@ -356,7 +356,7 @@ function GoBindingGenerator.lv2gv(varInfo, valueName, typeName, indexName, index
                 text = text .. string.format("var %s = converter.LuaValueToGoAny(L, %s)", valueName, indexName)
             else
                 text = text ..
-                string.format("var %s = converter.LuaValueToGoAny(L, %s).(%s)", valueName, indexName, TypeName)
+                    string.format("var %s = converter.LuaValueToGoAny(L, %s).(%s)", valueName, indexName, TypeName)
             end
         end
     end
@@ -476,8 +476,11 @@ function GoBindingGenerator.lv2gArray(varInfo, valueName, typeName, indexName, i
     if varInfo.CommonInfo.TypeName == "[]byte" then
         return text .. string.format("var %s = ([]byte)(lua.LVAsString(%s))", valueName, indexName)
     elseif GoBindingGenerator.regBytes:MatchString(varInfo.CommonInfo.TypeName) then
-        return text ..
-            string.format("var %s = (%s)(lua.LVAsString(%s))", valueName, varInfo.CommonInfo.TypeName, indexName)
+        -- return text ..
+        --     string.format("var %s = (%s)(lua.LVAsString(%s))", valueName, varInfo.CommonInfo.TypeName, indexName)
+        text = text .. string.format("var %s %s\n", valueName, varInfo.CommonInfo.TypeName)
+        text = text .. string.format("copy(%s[:], lua.LVAsString(%s))", valueName, indexName)
+        return text
     end
     if varInfo.ArrayInfo.ItemInfo.CommonInfo.TypeName == "interface" then
         text = text .. string.format("var %s = []any{}\n", valueName)

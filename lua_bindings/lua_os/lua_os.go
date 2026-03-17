@@ -1,6 +1,7 @@
 package lua_os
 
 import (
+	"io"
 	"io/fs"
 	"luacodegenerator/pkg/converter"
 	"os"
@@ -53,7 +54,7 @@ func DirEntryToLuaValue(L *lua.LState, obj os.DirEntry) lua.LValue {
 	return converter.GoAnyToLuaValueWithMetatable(L, obj, "os.DirEntry")
 } // registerDirEntry 注册 DirEntry 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerDirEntry(L *lua.LState) {
+func registerDirEntry(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.DirEntry")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -79,6 +80,17 @@ func registerDirEntry(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() os.DirEntry { return nil }
+	convertFunc := DirEntryToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("DirEntry"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("DirEntry", tb)
 }
 
 // ============================================================
@@ -122,69 +134,227 @@ func FileToLuaValue(L *lua.LState, obj *os.File) lua.LValue {
 	return converter.GoAnyToLuaValueWithMetatable(L, obj, "os.File")
 }
 
-func lua_File_Readdir(L *lua.LState) int {
+func lua_File_Name(L *lua.LState) int {
 	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
-		var arg1 = (int)(lua.LVAsNumber(L.Get(2)))
 
-		result1, result2 := obj.Readdir(arg1)
+		result1 := obj.Name()
 
-		var lresult1 = L.NewTable()
-		if len(result1) > 0 {
-			for _, gv := range result1 {
-				var lresult1_item = converter.GoAnyToLuaValue(L, gv)
-				lresult1.Append(lresult1_item)
-			}
-		}
+		var lresult1 = lua.LString(result1)
 		L.Push(lresult1)
-		var lresult2 = converter.GoErrorToLuaValue(result2)
-		L.Push(lresult2)
-		return 2
+		return 1
 	}
-	L.ArgError(1, "does not 'Readdir'")
+	L.ArgError(1, "does not 'Name'")
 	return 0
 }
 
-func lua_File_Readdirnames(L *lua.LState) int {
+func lua_File_Read(L *lua.LState) int {
 	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
-		var arg1 = (int)(lua.LVAsNumber(L.Get(2)))
+		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
 
-		result1, result2 := obj.Readdirnames(arg1)
+		result1, result2 := obj.Read(arg1)
 
-		var lresult1 = L.NewTable()
-		if len(result1) > 0 {
-			for _, gv := range result1 {
-				var lresult1_item = lua.LString(gv)
-				lresult1.Append(lresult1_item)
-			}
-		}
+		var lresult1 = lua.LNumber(result1)
 		L.Push(lresult1)
 		var lresult2 = converter.GoErrorToLuaValue(result2)
 		L.Push(lresult2)
 		return 2
 	}
-	L.ArgError(1, "does not 'Readdirnames'")
+	L.ArgError(1, "does not 'Read'")
 	return 0
 }
 
-func lua_File_ReadDir(L *lua.LState) int {
+func lua_File_ReadAt(L *lua.LState) int {
 	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
-		var arg1 = (int)(lua.LVAsNumber(L.Get(2)))
+		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
+		var arg2 = (int64)(lua.LVAsNumber(L.Get(3)))
 
-		result1, result2 := obj.ReadDir(arg1)
+		result1, result2 := obj.ReadAt(arg1, arg2)
 
-		var lresult1 = L.NewTable()
-		if len(result1) > 0 {
-			for _, gv := range result1 {
-				var lresult1_item = converter.GoAnyToLuaValue(L, gv)
-				lresult1.Append(lresult1_item)
-			}
-		}
+		var lresult1 = lua.LNumber(result1)
 		L.Push(lresult1)
 		var lresult2 = converter.GoErrorToLuaValue(result2)
 		L.Push(lresult2)
 		return 2
 	}
-	L.ArgError(1, "does not 'ReadDir'")
+	L.ArgError(1, "does not 'ReadAt'")
+	return 0
+}
+
+func lua_File_ReadFrom(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(io.Reader)
+
+		result1, result2 := obj.ReadFrom(arg1)
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'ReadFrom'")
+	return 0
+}
+
+func lua_File_Write(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
+
+		result1, result2 := obj.Write(arg1)
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'Write'")
+	return 0
+}
+
+func lua_File_WriteAt(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
+		var arg2 = (int64)(lua.LVAsNumber(L.Get(3)))
+
+		result1, result2 := obj.WriteAt(arg1, arg2)
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'WriteAt'")
+	return 0
+}
+
+func lua_File_WriteTo(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(io.Writer)
+
+		result1, result2 := obj.WriteTo(arg1)
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'WriteTo'")
+	return 0
+}
+
+func lua_File_Seek(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+		var arg1 = (int64)(lua.LVAsNumber(L.Get(2)))
+		var arg2 = (int)(lua.LVAsNumber(L.Get(3)))
+
+		result1, result2 := obj.Seek(arg1, arg2)
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'Seek'")
+	return 0
+}
+
+func lua_File_WriteString(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+
+		result1, result2 := obj.WriteString(arg1)
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'WriteString'")
+	return 0
+}
+
+func lua_File_Chmod(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+		var arg1 = (fs.FileMode)(lua.LVAsNumber(L.Get(2)))
+
+		result1 := obj.Chmod(arg1)
+
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Chmod'")
+	return 0
+}
+
+func lua_File_SetDeadline(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+		var arg1 time.Time
+		if value := converter.LuaValueToGoAny(L, L.Get(2)).(*time.Time); value != nil {
+			arg1 = *value
+		}
+
+		result1 := obj.SetDeadline(arg1)
+
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'SetDeadline'")
+	return 0
+}
+
+func lua_File_SetReadDeadline(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+		var arg1 time.Time
+		if value := converter.LuaValueToGoAny(L, L.Get(2)).(*time.Time); value != nil {
+			arg1 = *value
+		}
+
+		result1 := obj.SetReadDeadline(arg1)
+
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'SetReadDeadline'")
+	return 0
+}
+
+func lua_File_SetWriteDeadline(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+		var arg1 time.Time
+		if value := converter.LuaValueToGoAny(L, L.Get(2)).(*time.Time); value != nil {
+			arg1 = *value
+		}
+
+		result1 := obj.SetWriteDeadline(arg1)
+
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'SetWriteDeadline'")
+	return 0
+}
+
+func lua_File_SyscallConn(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+
+		result1, result2 := obj.SyscallConn()
+
+		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'SyscallConn'")
 	return 0
 }
 
@@ -256,9 +426,24 @@ func lua_File_Chdir(L *lua.LState) int {
 	return 0
 }
 
+func lua_File_Stat(L *lua.LState) int {
+	if obj := LuaValueToFile(L, L.Get(1)); obj != nil {
+
+		result1, result2 := obj.Stat()
+
+		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'Stat'")
+	return 0
+}
+
 // registerFile 注册 File 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerFile(L *lua.LState) {
+func registerFile(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.File")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -266,14 +451,47 @@ func registerFile(L *lua.LState) {
 		key := L.CheckString(2)
 		if obj != nil && len(key) > 0 {
 			switch key {
-			case "Readdir":
-				L.Push(L.NewFunction(lua_File_Readdir))
+			case "Name":
+				L.Push(L.NewFunction(lua_File_Name))
 				return 1
-			case "Readdirnames":
-				L.Push(L.NewFunction(lua_File_Readdirnames))
+			case "Read":
+				L.Push(L.NewFunction(lua_File_Read))
 				return 1
-			case "ReadDir":
-				L.Push(L.NewFunction(lua_File_ReadDir))
+			case "ReadAt":
+				L.Push(L.NewFunction(lua_File_ReadAt))
+				return 1
+			case "ReadFrom":
+				L.Push(L.NewFunction(lua_File_ReadFrom))
+				return 1
+			case "Write":
+				L.Push(L.NewFunction(lua_File_Write))
+				return 1
+			case "WriteAt":
+				L.Push(L.NewFunction(lua_File_WriteAt))
+				return 1
+			case "WriteTo":
+				L.Push(L.NewFunction(lua_File_WriteTo))
+				return 1
+			case "Seek":
+				L.Push(L.NewFunction(lua_File_Seek))
+				return 1
+			case "WriteString":
+				L.Push(L.NewFunction(lua_File_WriteString))
+				return 1
+			case "Chmod":
+				L.Push(L.NewFunction(lua_File_Chmod))
+				return 1
+			case "SetDeadline":
+				L.Push(L.NewFunction(lua_File_SetDeadline))
+				return 1
+			case "SetReadDeadline":
+				L.Push(L.NewFunction(lua_File_SetReadDeadline))
+				return 1
+			case "SetWriteDeadline":
+				L.Push(L.NewFunction(lua_File_SetWriteDeadline))
+				return 1
+			case "SyscallConn":
+				L.Push(L.NewFunction(lua_File_SyscallConn))
 				return 1
 			case "Close":
 				L.Push(L.NewFunction(lua_File_Close))
@@ -289,6 +507,9 @@ func registerFile(L *lua.LState) {
 				return 1
 			case "Chdir":
 				L.Push(L.NewFunction(lua_File_Chdir))
+				return 1
+			case "Stat":
+				L.Push(L.NewFunction(lua_File_Stat))
 				return 1
 			default:
 				L.ArgError(2, "'"+key+"' does not exist.")
@@ -308,6 +529,17 @@ func registerFile(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *os.File { return new(os.File) }
+	convertFunc := FileToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("File"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("File", tb)
 }
 
 // ============================================================
@@ -351,7 +583,7 @@ func FileInfoToLuaValue(L *lua.LState, obj os.FileInfo) lua.LValue {
 	return converter.GoAnyToLuaValueWithMetatable(L, obj, "os.FileInfo")
 } // registerFileInfo 注册 FileInfo 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerFileInfo(L *lua.LState) {
+func registerFileInfo(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.FileInfo")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -377,6 +609,17 @@ func registerFileInfo(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() os.FileInfo { return nil }
+	convertFunc := FileInfoToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("FileInfo"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("FileInfo", tb)
 }
 
 // ============================================================
@@ -420,7 +663,7 @@ func FileModeToLuaValue(L *lua.LState, obj *os.FileMode) lua.LValue {
 	return converter.GoAnyToLuaValueWithMetatable(L, obj, "os.FileMode")
 } // registerFileMode 注册 FileMode 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerFileMode(L *lua.LState) {
+func registerFileMode(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.FileMode")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -446,6 +689,17 @@ func registerFileMode(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *os.FileMode { return new(os.FileMode) }
+	convertFunc := FileModeToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("FileMode"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("FileMode", tb)
 }
 
 // ============================================================
@@ -581,7 +835,7 @@ func lua_LinkError_Unwrap(L *lua.LState) int {
 
 // registerLinkError 注册 LinkError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerLinkError(L *lua.LState) {
+func registerLinkError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.LinkError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -629,6 +883,17 @@ func registerLinkError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *os.LinkError { return new(os.LinkError) }
+	convertFunc := LinkErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("LinkError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("LinkError", tb)
 }
 
 // ============================================================
@@ -672,7 +937,7 @@ func PathErrorToLuaValue(L *lua.LState, obj *os.PathError) lua.LValue {
 	return converter.GoAnyToLuaValueWithMetatable(L, obj, "os.PathError")
 } // registerPathError 注册 PathError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerPathError(L *lua.LState) {
+func registerPathError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.PathError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -698,6 +963,17 @@ func registerPathError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *os.PathError { return new(os.PathError) }
+	convertFunc := PathErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("PathError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("PathError", tb)
 }
 
 // ============================================================
@@ -834,7 +1110,7 @@ func lua_ProcAttr_Sys_setter(L *lua.LState, obj *os.ProcAttr, index int) int {
 
 // registerProcAttr 注册 ProcAttr 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerProcAttr(L *lua.LState) {
+func registerProcAttr(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.ProcAttr")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -876,6 +1152,17 @@ func registerProcAttr(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *os.ProcAttr { return new(os.ProcAttr) }
+	convertFunc := ProcAttrToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ProcAttr"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ProcAttr", tb)
 }
 
 // ============================================================
@@ -995,7 +1282,7 @@ func lua_Process_Signal(L *lua.LState) int {
 
 // registerProcess 注册 Process 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerProcess(L *lua.LState) {
+func registerProcess(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.Process")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1037,6 +1324,17 @@ func registerProcess(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *os.Process { return new(os.Process) }
+	convertFunc := ProcessToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Process"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Process", tb)
 }
 
 // ============================================================
@@ -1121,7 +1419,7 @@ func lua_ProcessState_ExitCode(L *lua.LState) int {
 
 // registerProcessState 注册 ProcessState 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerProcessState(L *lua.LState) {
+func registerProcessState(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.ProcessState")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1156,6 +1454,17 @@ func registerProcessState(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *os.ProcessState { return new(os.ProcessState) }
+	convertFunc := ProcessStateToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ProcessState"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ProcessState", tb)
 }
 
 // ============================================================
@@ -1367,7 +1676,7 @@ func lua_Root_FS(L *lua.LState) int {
 
 // registerRoot 注册 Root 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerRoot(L *lua.LState) {
+func registerRoot(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.Root")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1426,6 +1735,17 @@ func registerRoot(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *os.Root { return new(os.Root) }
+	convertFunc := RootToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Root"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Root", tb)
 }
 
 // ============================================================
@@ -1495,7 +1815,7 @@ func lua_Signal_Signal(L *lua.LState) int {
 
 // registerSignal 注册 Signal 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerSignal(L *lua.LState) {
+func registerSignal(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.Signal")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1527,6 +1847,17 @@ func registerSignal(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() os.Signal { return nil }
+	convertFunc := SignalToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Signal"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Signal", tb)
 }
 
 // ============================================================
@@ -1643,7 +1974,7 @@ func lua_SyscallError_Timeout(L *lua.LState) int {
 
 // registerSyscallError 注册 SyscallError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerSyscallError(L *lua.LState) {
+func registerSyscallError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("os.SyscallError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1686,6 +2017,17 @@ func registerSyscallError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *os.SyscallError { return new(os.SyscallError) }
+	convertFunc := SyscallErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("SyscallError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("SyscallError", tb)
 }
 
 func lua_Chdir(L *lua.LState) int {
@@ -2935,19 +3277,6 @@ func lua_SEEK_SET_getter(L *lua.LState) int {
 // 当 Lua 调用 require("os") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
-	registerDirEntry(L)
-	registerFile(L)
-	registerFileInfo(L)
-	registerFileMode(L)
-	registerLinkError(L)
-	registerPathError(L)
-	registerProcAttr(L)
-	registerProcess(L)
-	registerProcessState(L)
-	registerRoot(L)
-	registerSignal(L)
-	registerSyscallError(L)
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -3159,45 +3488,19 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("UserHomeDir", L.NewFunction(lua_UserHomeDir))
 	tb.RawSetString("WriteFile", L.NewFunction(lua_WriteFile))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	creator.RawSetString("NewDirEntry", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() os.DirEntry { return nil }, DirEntryToLuaValue)
-	}))
-	creator.RawSetString("NewFile", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *os.File { return new(os.File) }, FileToLuaValue)
-	}))
-	creator.RawSetString("NewFileInfo", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() os.FileInfo { return nil }, FileInfoToLuaValue)
-	}))
-	creator.RawSetString("NewFileMode", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *os.FileMode { return new(os.FileMode) }, FileModeToLuaValue)
-	}))
-	creator.RawSetString("NewLinkError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *os.LinkError { return new(os.LinkError) }, LinkErrorToLuaValue)
-	}))
-	creator.RawSetString("NewPathError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *os.PathError { return new(os.PathError) }, PathErrorToLuaValue)
-	}))
-	creator.RawSetString("NewProcAttr", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *os.ProcAttr { return new(os.ProcAttr) }, ProcAttrToLuaValue)
-	}))
-	creator.RawSetString("NewProcess", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *os.Process { return new(os.Process) }, ProcessToLuaValue)
-	}))
-	creator.RawSetString("NewProcessState", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *os.ProcessState { return new(os.ProcessState) }, ProcessStateToLuaValue)
-	}))
-	creator.RawSetString("NewRoot", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *os.Root { return new(os.Root) }, RootToLuaValue)
-	}))
-	creator.RawSetString("NewSignal", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() os.Signal { return nil }, SignalToLuaValue)
-	}))
-	creator.RawSetString("NewSyscallError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *os.SyscallError { return new(os.SyscallError) }, SyscallErrorToLuaValue)
-	}))
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
+	registerDirEntry(L, tb)
+	registerFile(L, tb)
+	registerFileInfo(L, tb)
+	registerFileMode(L, tb)
+	registerLinkError(L, tb)
+	registerPathError(L, tb)
+	registerProcAttr(L, tb)
+	registerProcess(L, tb)
+	registerProcessState(L, tb)
+	registerRoot(L, tb)
+	registerSignal(L, tb)
+	registerSyscallError(L, tb)
 
 	return 1
 }

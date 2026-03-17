@@ -14,6 +14,26 @@ fmt = {}
 local Formatter = {}
 fmt.Formatter = Formatter
 
+---create Go fmt.Formatter
+---@param value? any
+---@return fmt.Formatter "Formatter" 
+function Formatter.New(value) end
+
+---create Go fmt.Formatter
+---@param value? table
+---@return fmt.Formatter "Formatter" 
+function Formatter.NewFromTable(value) end
+
+---create Go fmt.Formatter
+---@param value? string
+---@return fmt.Formatter "Formatter" 
+function Formatter.NewFromJson(value) end
+
+---create Go fmt.Formatter
+---@param value? userdata
+---@return fmt.Formatter "Formatter" 
+function Formatter.NewFromUserData(value) end
+
 
 ---Format
 ---func(fmt.State, rune)
@@ -30,6 +50,26 @@ function Formatter:Format(f, verb) end
 local GoStringer = {}
 fmt.GoStringer = GoStringer
 
+---create Go fmt.GoStringer
+---@param value? any
+---@return fmt.GoStringer "GoStringer" 
+function GoStringer.New(value) end
+
+---create Go fmt.GoStringer
+---@param value? table
+---@return fmt.GoStringer "GoStringer" 
+function GoStringer.NewFromTable(value) end
+
+---create Go fmt.GoStringer
+---@param value? string
+---@return fmt.GoStringer "GoStringer" 
+function GoStringer.NewFromJson(value) end
+
+---create Go fmt.GoStringer
+---@param value? userdata
+---@return fmt.GoStringer "GoStringer" 
+function GoStringer.NewFromUserData(value) end
+
 
 ---GoString
 ---func() string
@@ -43,6 +83,26 @@ function GoStringer:GoString() end
 ---@class fmt.ScanState
 local ScanState = {}
 fmt.ScanState = ScanState
+
+---create Go fmt.ScanState
+---@param value? any
+---@return fmt.ScanState "ScanState" 
+function ScanState.New(value) end
+
+---create Go fmt.ScanState
+---@param value? table
+---@return fmt.ScanState "ScanState" 
+function ScanState.NewFromTable(value) end
+
+---create Go fmt.ScanState
+---@param value? string
+---@return fmt.ScanState "ScanState" 
+function ScanState.NewFromJson(value) end
+
+---create Go fmt.ScanState
+---@param value? userdata
+---@return fmt.ScanState "ScanState" 
+function ScanState.NewFromUserData(value) end
 
 
 ---ReadRune
@@ -117,6 +177,26 @@ function ScanState:Read(buf) end
 local Scanner = {}
 fmt.Scanner = Scanner
 
+---create Go fmt.Scanner
+---@param value? any
+---@return fmt.Scanner "Scanner" 
+function Scanner.New(value) end
+
+---create Go fmt.Scanner
+---@param value? table
+---@return fmt.Scanner "Scanner" 
+function Scanner.NewFromTable(value) end
+
+---create Go fmt.Scanner
+---@param value? string
+---@return fmt.Scanner "Scanner" 
+function Scanner.NewFromJson(value) end
+
+---create Go fmt.Scanner
+---@param value? userdata
+---@return fmt.Scanner "Scanner" 
+function Scanner.NewFromUserData(value) end
+
 
 ---Scan
 ---func(fmt.ScanState, rune) error
@@ -132,6 +212,26 @@ function Scanner:Scan(state, verb) end
 ---@class fmt.State
 local State = {}
 fmt.State = State
+
+---create Go fmt.State
+---@param value? any
+---@return fmt.State "State" 
+function State.New(value) end
+
+---create Go fmt.State
+---@param value? table
+---@return fmt.State "State" 
+function State.NewFromTable(value) end
+
+---create Go fmt.State
+---@param value? string
+---@return fmt.State "State" 
+function State.NewFromJson(value) end
+
+---create Go fmt.State
+---@param value? userdata
+---@return fmt.State "State" 
+function State.NewFromUserData(value) end
 
 
 ---Write
@@ -175,6 +275,26 @@ function State:Flag(c) end
 ---@class fmt.Stringer
 local Stringer = {}
 fmt.Stringer = Stringer
+
+---create Go fmt.Stringer
+---@param value? any
+---@return fmt.Stringer "Stringer" 
+function Stringer.New(value) end
+
+---create Go fmt.Stringer
+---@param value? table
+---@return fmt.Stringer "Stringer" 
+function Stringer.NewFromTable(value) end
+
+---create Go fmt.Stringer
+---@param value? string
+---@return fmt.Stringer "Stringer" 
+function Stringer.NewFromJson(value) end
+
+---create Go fmt.Stringer
+---@param value? userdata
+---@return fmt.Stringer "Stringer" 
+function Stringer.NewFromUserData(value) end
 
 
 ---String
@@ -559,40 +679,11 @@ function fmt.Sscanln(str, ...) end
 
 
 
----@class fmt.GoTypeCreator
-local GoTypeCreator = {}
-fmt.GoTypeCreator = GoTypeCreator
 
 
----create Go fmt.Formatter
----@param value? table|string|fmt.Formatter|userdata|nil
----@return fmt.Formatter "Formatter" 
-function GoTypeCreator.NewFormatter(value) end
 
----create Go fmt.GoStringer
----@param value? table|string|fmt.GoStringer|userdata|nil
----@return fmt.GoStringer "GoStringer" 
-function GoTypeCreator.NewGoStringer(value) end
 
----create Go fmt.ScanState
----@param value? table|string|fmt.ScanState|userdata|nil
----@return fmt.ScanState "ScanState" 
-function GoTypeCreator.NewScanState(value) end
 
----create Go fmt.Scanner
----@param value? table|string|fmt.Scanner|userdata|nil
----@return fmt.Scanner "Scanner" 
-function GoTypeCreator.NewScanner(value) end
-
----create Go fmt.State
----@param value? table|string|fmt.State|userdata|nil
----@return fmt.State "State" 
-function GoTypeCreator.NewState(value) end
-
----create Go fmt.Stringer
----@param value? table|string|fmt.Stringer|userdata|nil
----@return fmt.Stringer "Stringer" 
-function GoTypeCreator.NewStringer(value) end
 
 
 return fmt

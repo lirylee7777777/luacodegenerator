@@ -152,7 +152,7 @@ func lua_Error_Temporary(L *lua.LState) int {
 
 // registerError 注册 Error 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerError(L *lua.LState) {
+func registerError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("url.Error")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -202,6 +202,17 @@ func registerError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *url.Error { return new(url.Error) }
+	convertFunc := ErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Error"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Error", tb)
 }
 
 // ============================================================
@@ -260,7 +271,7 @@ func lua_EscapeError_Error(L *lua.LState) int {
 
 // registerEscapeError 注册 EscapeError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerEscapeError(L *lua.LState) {
+func registerEscapeError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("url.EscapeError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -289,6 +300,17 @@ func registerEscapeError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *url.EscapeError { return new(url.EscapeError) }
+	convertFunc := EscapeErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("EscapeError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("EscapeError", tb)
 }
 
 // ============================================================
@@ -347,7 +369,7 @@ func lua_InvalidHostError_Error(L *lua.LState) int {
 
 // registerInvalidHostError 注册 InvalidHostError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerInvalidHostError(L *lua.LState) {
+func registerInvalidHostError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("url.InvalidHostError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -376,6 +398,17 @@ func registerInvalidHostError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *url.InvalidHostError { return new(url.InvalidHostError) }
+	convertFunc := InvalidHostErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("InvalidHostError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("InvalidHostError", tb)
 }
 
 // ============================================================
@@ -813,7 +846,7 @@ func lua_URL_JoinPath(L *lua.LState) int {
 
 // registerURL 注册 URL 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerURL(L *lua.LState) {
+func registerURL(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("url.URL")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -928,6 +961,17 @@ func registerURL(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *url.URL { return new(url.URL) }
+	convertFunc := URLToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("URL"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("URL", tb)
 }
 
 // ============================================================
@@ -1014,7 +1058,7 @@ func lua_Userinfo_String(L *lua.LState) int {
 
 // registerUserinfo 注册 Userinfo 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerUserinfo(L *lua.LState) {
+func registerUserinfo(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("url.Userinfo")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1049,6 +1093,17 @@ func registerUserinfo(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *url.Userinfo { return new(url.Userinfo) }
+	convertFunc := UserinfoToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Userinfo"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Userinfo", tb)
 }
 
 // ============================================================
@@ -1173,7 +1228,7 @@ func lua_Values_Encode(L *lua.LState) int {
 
 // registerValues 注册 Values 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerValues(L *lua.LState) {
+func registerValues(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("url.Values")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1217,6 +1272,17 @@ func registerValues(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *url.Values { return new(url.Values) }
+	convertFunc := ValuesToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Values"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Values", tb)
 }
 
 func lua_JoinPath(L *lua.LState) int {
@@ -1341,13 +1407,6 @@ func lua_UserPassword(L *lua.LState) int {
 // 当 Lua 调用 require("url") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
-	registerError(L)
-	registerEscapeError(L)
-	registerInvalidHostError(L)
-	registerURL(L)
-	registerUserinfo(L)
-	registerValues(L)
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -1392,27 +1451,13 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("User", L.NewFunction(lua_User))
 	tb.RawSetString("UserPassword", L.NewFunction(lua_UserPassword))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	creator.RawSetString("NewError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *url.Error { return new(url.Error) }, ErrorToLuaValue)
-	}))
-	creator.RawSetString("NewEscapeError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *url.EscapeError { return new(url.EscapeError) }, EscapeErrorToLuaValue)
-	}))
-	creator.RawSetString("NewInvalidHostError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *url.InvalidHostError { return new(url.InvalidHostError) }, InvalidHostErrorToLuaValue)
-	}))
-	creator.RawSetString("NewURL", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *url.URL { return new(url.URL) }, URLToLuaValue)
-	}))
-	creator.RawSetString("NewUserinfo", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *url.Userinfo { return new(url.Userinfo) }, UserinfoToLuaValue)
-	}))
-	creator.RawSetString("NewValues", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *url.Values { return new(url.Values) }, ValuesToLuaValue)
-	}))
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
+	registerError(L, tb)
+	registerEscapeError(L, tb)
+	registerInvalidHostError(L, tb)
+	registerURL(L, tb)
+	registerUserinfo(L, tb)
+	registerValues(L, tb)
 
 	return 1
 }

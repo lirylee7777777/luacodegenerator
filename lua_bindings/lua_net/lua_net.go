@@ -84,7 +84,7 @@ func lua_Addr_String(L *lua.LState) int {
 
 // registerAddr 注册 Addr 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerAddr(L *lua.LState) {
+func registerAddr(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.Addr")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -116,6 +116,17 @@ func registerAddr(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() net.Addr { return nil }
+	convertFunc := AddrToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Addr"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Addr", tb)
 }
 
 // ============================================================
@@ -232,7 +243,7 @@ func lua_AddrError_Temporary(L *lua.LState) int {
 
 // registerAddrError 注册 AddrError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerAddrError(L *lua.LState) {
+func registerAddrError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.AddrError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -275,6 +286,17 @@ func registerAddrError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.AddrError { return new(net.AddrError) }
+	convertFunc := AddrErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("AddrError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("AddrError", tb)
 }
 
 // ============================================================
@@ -352,7 +374,7 @@ func lua_Buffers_Read(L *lua.LState) int {
 
 // registerBuffers 注册 Buffers 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerBuffers(L *lua.LState) {
+func registerBuffers(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.Buffers")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -384,6 +406,17 @@ func registerBuffers(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.Buffers { return new(net.Buffers) }
+	convertFunc := BuffersToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Buffers"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Buffers", tb)
 }
 
 // ============================================================
@@ -551,7 +584,7 @@ func lua_Conn_SetWriteDeadline(L *lua.LState) int {
 
 // registerConn 注册 Conn 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerConn(L *lua.LState) {
+func registerConn(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.Conn")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -601,6 +634,17 @@ func registerConn(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() net.Conn { return nil }
+	convertFunc := ConnToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Conn"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Conn", tb)
 }
 
 // ============================================================
@@ -714,7 +758,7 @@ func lua_DNSConfigError_Temporary(L *lua.LState) int {
 
 // registerDNSConfigError 注册 DNSConfigError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerDNSConfigError(L *lua.LState) {
+func registerDNSConfigError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.DNSConfigError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -756,6 +800,17 @@ func registerDNSConfigError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.DNSConfigError { return new(net.DNSConfigError) }
+	convertFunc := DNSConfigErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("DNSConfigError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("DNSConfigError", tb)
 }
 
 // ============================================================
@@ -965,7 +1020,7 @@ func lua_DNSError_Temporary(L *lua.LState) int {
 
 // registerDNSError 注册 DNSError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerDNSError(L *lua.LState) {
+func registerDNSError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.DNSError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1031,6 +1086,17 @@ func registerDNSError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.DNSError { return new(net.DNSError) }
+	convertFunc := DNSErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("DNSError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("DNSError", tb)
 }
 
 // ============================================================
@@ -1367,7 +1433,7 @@ func lua_Dialer_DialContext(L *lua.LState) int {
 
 // registerDialer 注册 Dialer 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerDialer(L *lua.LState) {
+func registerDialer(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.Dialer")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1445,6 +1511,17 @@ func registerDialer(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.Dialer { return new(net.Dialer) }
+	convertFunc := DialerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Dialer"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Dialer", tb)
 }
 
 // ============================================================
@@ -1516,7 +1593,7 @@ func lua_Error_Temporary(L *lua.LState) int {
 
 // registerError 注册 Error 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerError(L *lua.LState) {
+func registerError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.Error")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1548,6 +1625,17 @@ func registerError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() net.Error { return nil }
+	convertFunc := ErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Error"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Error", tb)
 }
 
 // ============================================================
@@ -1606,7 +1694,7 @@ func lua_Flags_String(L *lua.LState) int {
 
 // registerFlags 注册 Flags 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerFlags(L *lua.LState) {
+func registerFlags(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.Flags")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1635,6 +1723,17 @@ func registerFlags(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.Flags { return new(net.Flags) }
+	convertFunc := FlagsToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Flags"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Flags", tb)
 }
 
 // ============================================================
@@ -1693,7 +1792,7 @@ func lua_HardwareAddr_String(L *lua.LState) int {
 
 // registerHardwareAddr 注册 HardwareAddr 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerHardwareAddr(L *lua.LState) {
+func registerHardwareAddr(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.HardwareAddr")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -1722,6 +1821,17 @@ func registerHardwareAddr(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.HardwareAddr { return new(net.HardwareAddr) }
+	convertFunc := HardwareAddrToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("HardwareAddr"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("HardwareAddr", tb)
 }
 
 // ============================================================
@@ -2032,7 +2142,7 @@ func lua_IP_Equal(L *lua.LState) int {
 
 // registerIP 注册 IP 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerIP(L *lua.LState) {
+func registerIP(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.IP")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2109,6 +2219,17 @@ func registerIP(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.IP { return new(net.IP) }
+	convertFunc := IPToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("IP"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("IP", tb)
 }
 
 // ============================================================
@@ -2224,7 +2345,7 @@ func lua_IPAddr_String(L *lua.LState) int {
 
 // registerIPAddr 注册 IPAddr 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerIPAddr(L *lua.LState) {
+func registerIPAddr(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.IPAddr")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2264,6 +2385,17 @@ func registerIPAddr(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.IPAddr { return new(net.IPAddr) }
+	convertFunc := IPAddrToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("IPAddr"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("IPAddr", tb)
 }
 
 // ============================================================
@@ -2446,7 +2578,7 @@ func lua_IPConn_WriteMsgIP(L *lua.LState) int {
 
 // registerIPConn 注册 IPConn 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerIPConn(L *lua.LState) {
+func registerIPConn(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.IPConn")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2493,6 +2625,17 @@ func registerIPConn(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.IPConn { return new(net.IPConn) }
+	convertFunc := IPConnToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("IPConn"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("IPConn", tb)
 }
 
 // ============================================================
@@ -2566,7 +2709,7 @@ func lua_IPMask_String(L *lua.LState) int {
 
 // registerIPMask 注册 IPMask 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerIPMask(L *lua.LState) {
+func registerIPMask(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.IPMask")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2598,6 +2741,17 @@ func registerIPMask(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.IPMask { return new(net.IPMask) }
+	convertFunc := IPMaskToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("IPMask"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("IPMask", tb)
 }
 
 // ============================================================
@@ -2745,7 +2899,7 @@ func lua_IPNet_String(L *lua.LState) int {
 
 // registerIPNet 注册 IPNet 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerIPNet(L *lua.LState) {
+func registerIPNet(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.IPNet")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -2788,6 +2942,17 @@ func registerIPNet(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.IPNet { return new(net.IPNet) }
+	convertFunc := IPNetToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("IPNet"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("IPNet", tb)
 }
 
 // ============================================================
@@ -2967,7 +3132,7 @@ func lua_Interface_MulticastAddrs(L *lua.LState) int {
 
 // registerInterface 注册 Interface 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerInterface(L *lua.LState) {
+func registerInterface(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.Interface")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -3019,6 +3184,17 @@ func registerInterface(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.Interface { return new(net.Interface) }
+	convertFunc := InterfaceToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Interface"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Interface", tb)
 }
 
 // ============================================================
@@ -3103,7 +3279,7 @@ func lua_InvalidAddrError_Temporary(L *lua.LState) int {
 
 // registerInvalidAddrError 注册 InvalidAddrError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerInvalidAddrError(L *lua.LState) {
+func registerInvalidAddrError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.InvalidAddrError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -3138,6 +3314,17 @@ func registerInvalidAddrError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.InvalidAddrError { return new(net.InvalidAddrError) }
+	convertFunc := InvalidAddrErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("InvalidAddrError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("InvalidAddrError", tb)
 }
 
 // ============================================================
@@ -3247,7 +3434,7 @@ func lua_KeepAliveConfig_Count_setter(L *lua.LState, obj *net.KeepAliveConfig, i
 
 // registerKeepAliveConfig 注册 KeepAliveConfig 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerKeepAliveConfig(L *lua.LState) {
+func registerKeepAliveConfig(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.KeepAliveConfig")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -3289,6 +3476,17 @@ func registerKeepAliveConfig(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.KeepAliveConfig { return new(net.KeepAliveConfig) }
+	convertFunc := KeepAliveConfigToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("KeepAliveConfig"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("KeepAliveConfig", tb)
 }
 
 // ============================================================
@@ -3474,7 +3672,7 @@ func lua_ListenConfig_ListenPacket(L *lua.LState) int {
 
 // registerListenConfig 注册 ListenConfig 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerListenConfig(L *lua.LState) {
+func registerListenConfig(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.ListenConfig")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -3524,6 +3722,17 @@ func registerListenConfig(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.ListenConfig { return new(net.ListenConfig) }
+	convertFunc := ListenConfigToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ListenConfig"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ListenConfig", tb)
 }
 
 // ============================================================
@@ -3610,7 +3819,7 @@ func lua_Listener_Addr(L *lua.LState) int {
 
 // registerListener 注册 Listener 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerListener(L *lua.LState) {
+func registerListener(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.Listener")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -3645,6 +3854,17 @@ func registerListener(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() net.Listener { return nil }
+	convertFunc := ListenerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Listener"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Listener", tb)
 }
 
 // ============================================================
@@ -3722,7 +3942,7 @@ func lua_MX_Pref_setter(L *lua.LState, obj *net.MX, index int) int {
 
 // registerMX 注册 MX 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerMX(L *lua.LState) {
+func registerMX(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.MX")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -3756,6 +3976,17 @@ func registerMX(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.MX { return new(net.MX) }
+	convertFunc := MXToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("MX"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("MX", tb)
 }
 
 // ============================================================
@@ -3817,7 +4048,7 @@ func lua_NS_Host_setter(L *lua.LState, obj *net.NS, index int) int {
 
 // registerNS 注册 NS 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerNS(L *lua.LState) {
+func registerNS(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.NS")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -3847,6 +4078,17 @@ func registerNS(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.NS { return new(net.NS) }
+	convertFunc := NSToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("NS"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("NS", tb)
 }
 
 // ============================================================
@@ -4030,7 +4272,7 @@ func lua_OpError_Temporary(L *lua.LState) int {
 
 // registerOpError 注册 OpError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerOpError(L *lua.LState) {
+func registerOpError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.OpError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -4088,6 +4330,17 @@ func registerOpError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.OpError { return new(net.OpError) }
+	convertFunc := OpErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("OpError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("OpError", tb)
 }
 
 // ============================================================
@@ -4248,7 +4501,7 @@ func lua_PacketConn_SetWriteDeadline(L *lua.LState) int {
 
 // registerPacketConn 注册 PacketConn 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerPacketConn(L *lua.LState) {
+func registerPacketConn(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.PacketConn")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -4295,6 +4548,17 @@ func registerPacketConn(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() net.PacketConn { return nil }
+	convertFunc := PacketConnToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("PacketConn"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("PacketConn", tb)
 }
 
 // ============================================================
@@ -4411,7 +4675,7 @@ func lua_ParseError_Temporary(L *lua.LState) int {
 
 // registerParseError 注册 ParseError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerParseError(L *lua.LState) {
+func registerParseError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.ParseError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -4454,6 +4718,17 @@ func registerParseError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.ParseError { return new(net.ParseError) }
+	convertFunc := ParseErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("ParseError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("ParseError", tb)
 }
 
 // ============================================================
@@ -4835,7 +5110,7 @@ func lua_Resolver_LookupAddr(L *lua.LState) int {
 
 // registerResolver 注册 Resolver 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerResolver(L *lua.LState) {
+func registerResolver(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.Resolver")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -4906,6 +5181,17 @@ func registerResolver(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.Resolver { return new(net.Resolver) }
+	convertFunc := ResolverToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("Resolver"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("Resolver", tb)
 }
 
 // ============================================================
@@ -5015,7 +5301,7 @@ func lua_SRV_Weight_setter(L *lua.LState, obj *net.SRV, index int) int {
 
 // registerSRV 注册 SRV 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerSRV(L *lua.LState) {
+func registerSRV(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.SRV")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -5057,6 +5343,17 @@ func registerSRV(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.SRV { return new(net.SRV) }
+	convertFunc := SRVToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("SRV"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("SRV", tb)
 }
 
 // ============================================================
@@ -5201,7 +5498,7 @@ func lua_TCPAddr_String(L *lua.LState) int {
 
 // registerTCPAddr 注册 TCPAddr 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerTCPAddr(L *lua.LState) {
+func registerTCPAddr(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.TCPAddr")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -5248,6 +5545,17 @@ func registerTCPAddr(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.TCPAddr { return new(net.TCPAddr) }
+	convertFunc := TCPAddrToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("TCPAddr"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("TCPAddr", tb)
 }
 
 // ============================================================
@@ -5435,26 +5743,9 @@ func lua_TCPConn_MultipathTCP(L *lua.LState) int {
 	return 0
 }
 
-func lua_TCPConn_SetKeepAliveConfig(L *lua.LState) int {
-	if obj := LuaValueToTCPConn(L, L.Get(1)); obj != nil {
-		var arg1 net.KeepAliveConfig
-		if value := LuaValueToKeepAliveConfig(L, L.Get(2)); value != nil {
-			arg1 = *value
-		}
-
-		result1 := obj.SetKeepAliveConfig(arg1)
-
-		var lresult1 = converter.GoErrorToLuaValue(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'SetKeepAliveConfig'")
-	return 0
-}
-
 // registerTCPConn 注册 TCPConn 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerTCPConn(L *lua.LState) {
+func registerTCPConn(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.TCPConn")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -5492,9 +5783,6 @@ func registerTCPConn(L *lua.LState) {
 			case "MultipathTCP":
 				L.Push(L.NewFunction(lua_TCPConn_MultipathTCP))
 				return 1
-			case "SetKeepAliveConfig":
-				L.Push(L.NewFunction(lua_TCPConn_SetKeepAliveConfig))
-				return 1
 			default:
 				L.ArgError(2, "'"+key+"' does not exist.")
 			}
@@ -5513,6 +5801,17 @@ func registerTCPConn(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.TCPConn { return new(net.TCPConn) }
+	convertFunc := TCPConnToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("TCPConn"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("TCPConn", tb)
 }
 
 // ============================================================
@@ -5661,7 +5960,7 @@ func lua_TCPListener_File(L *lua.LState) int {
 
 // registerTCPListener 注册 TCPListener 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerTCPListener(L *lua.LState) {
+func registerTCPListener(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.TCPListener")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -5708,6 +6007,17 @@ func registerTCPListener(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.TCPListener { return new(net.TCPListener) }
+	convertFunc := TCPListenerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("TCPListener"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("TCPListener", tb)
 }
 
 // ============================================================
@@ -5852,7 +6162,7 @@ func lua_UDPAddr_String(L *lua.LState) int {
 
 // registerUDPAddr 注册 UDPAddr 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerUDPAddr(L *lua.LState) {
+func registerUDPAddr(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.UDPAddr")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -5899,6 +6209,17 @@ func registerUDPAddr(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.UDPAddr { return new(net.UDPAddr) }
+	convertFunc := UDPAddrToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("UDPAddr"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("UDPAddr", tb)
 }
 
 // ============================================================
@@ -6165,7 +6486,7 @@ func lua_UDPConn_WriteMsgUDPAddrPort(L *lua.LState) int {
 
 // registerUDPConn 注册 UDPConn 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerUDPConn(L *lua.LState) {
+func registerUDPConn(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.UDPConn")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -6224,6 +6545,17 @@ func registerUDPConn(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.UDPConn { return new(net.UDPConn) }
+	convertFunc := UDPConnToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("UDPConn"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("UDPConn", tb)
 }
 
 // ============================================================
@@ -6327,7 +6659,7 @@ func lua_UnixAddr_String(L *lua.LState) int {
 
 // registerUnixAddr 注册 UnixAddr 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerUnixAddr(L *lua.LState) {
+func registerUnixAddr(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.UnixAddr")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -6367,6 +6699,17 @@ func registerUnixAddr(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.UnixAddr { return new(net.UnixAddr) }
+	convertFunc := UnixAddrToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("UnixAddr"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("UnixAddr", tb)
 }
 
 // ============================================================
@@ -6575,7 +6918,7 @@ func lua_UnixConn_WriteMsgUnix(L *lua.LState) int {
 
 // registerUnixConn 注册 UnixConn 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerUnixConn(L *lua.LState) {
+func registerUnixConn(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.UnixConn")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -6628,6 +6971,17 @@ func registerUnixConn(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.UnixConn { return new(net.UnixConn) }
+	convertFunc := UnixConnToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("UnixConn"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("UnixConn", tb)
 }
 
 // ============================================================
@@ -6776,7 +7130,7 @@ func lua_UnixListener_File(L *lua.LState) int {
 
 // registerUnixListener 注册 UnixListener 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerUnixListener(L *lua.LState) {
+func registerUnixListener(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.UnixListener")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -6823,6 +7177,17 @@ func registerUnixListener(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.UnixListener { return new(net.UnixListener) }
+	convertFunc := UnixListenerToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("UnixListener"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("UnixListener", tb)
 }
 
 // ============================================================
@@ -6907,7 +7272,7 @@ func lua_UnknownNetworkError_Temporary(L *lua.LState) int {
 
 // registerUnknownNetworkError 注册 UnknownNetworkError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
-func registerUnknownNetworkError(L *lua.LState) {
+func registerUnknownNetworkError(L *lua.LState, module *lua.LTable) {
 	mt := L.NewTypeMetatable("net.UnknownNetworkError")
 	// __index 元方法: 用于读取字段
 	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
@@ -6942,6 +7307,17 @@ func registerUnknownNetworkError(L *lua.LState) {
 		}
 		return 0
 	}))
+
+	// 注册构造方法
+	creatorFunc := func() *net.UnknownNetworkError { return new(net.UnknownNetworkError) }
+	convertFunc := UnknownNetworkErrorToLuaValue
+	tb := L.NewTable()
+	tb.RawSetString("name", lua.LString("UnknownNetworkError"))
+	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
+	tb.RawSetString("NewFromUserData", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromUserData(L, creatorFunc, convertFunc) }))
+	module.RawSetString("UnknownNetworkError", tb)
 }
 
 func lua_CIDRMask(L *lua.LState) int {
@@ -8062,43 +8438,6 @@ func lua_IPv6len_getter(L *lua.LState) int {
 // 当 Lua 调用 require("net") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-	// 注册所有类型
-	registerAddr(L)
-	registerAddrError(L)
-	registerBuffers(L)
-	registerConn(L)
-	registerDNSConfigError(L)
-	registerDNSError(L)
-	registerDialer(L)
-	registerError(L)
-	registerFlags(L)
-	registerHardwareAddr(L)
-	registerIP(L)
-	registerIPAddr(L)
-	registerIPConn(L)
-	registerIPMask(L)
-	registerIPNet(L)
-	registerInterface(L)
-	registerInvalidAddrError(L)
-	registerKeepAliveConfig(L)
-	registerListenConfig(L)
-	registerListener(L)
-	registerMX(L)
-	registerNS(L)
-	registerOpError(L)
-	registerPacketConn(L)
-	registerParseError(L)
-	registerResolver(L)
-	registerSRV(L)
-	registerTCPAddr(L)
-	registerTCPConn(L)
-	registerTCPListener(L)
-	registerUDPAddr(L)
-	registerUDPConn(L)
-	registerUnixAddr(L)
-	registerUnixConn(L)
-	registerUnixListener(L)
-	registerUnknownNetworkError(L)
 
 	// 创建模块表
 	tb := L.NewTable()
@@ -8246,117 +8585,43 @@ func loader(L *lua.LState) int {
 	tb.RawSetString("TCPAddrFromAddrPort", L.NewFunction(lua_TCPAddrFromAddrPort))
 	tb.RawSetString("UDPAddrFromAddrPort", L.NewFunction(lua_UDPAddrFromAddrPort))
 
-	// 注册go类型构造函数
-	creator := L.NewTable()
-	creator.RawSetString("NewAddr", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() net.Addr { return nil }, AddrToLuaValue)
-	}))
-	creator.RawSetString("NewAddrError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.AddrError { return new(net.AddrError) }, AddrErrorToLuaValue)
-	}))
-	creator.RawSetString("NewBuffers", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.Buffers { return new(net.Buffers) }, BuffersToLuaValue)
-	}))
-	creator.RawSetString("NewConn", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() net.Conn { return nil }, ConnToLuaValue)
-	}))
-	creator.RawSetString("NewDNSConfigError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.DNSConfigError { return new(net.DNSConfigError) }, DNSConfigErrorToLuaValue)
-	}))
-	creator.RawSetString("NewDNSError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.DNSError { return new(net.DNSError) }, DNSErrorToLuaValue)
-	}))
-	creator.RawSetString("NewDialer", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.Dialer { return new(net.Dialer) }, DialerToLuaValue)
-	}))
-	creator.RawSetString("NewError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() net.Error { return nil }, ErrorToLuaValue)
-	}))
-	creator.RawSetString("NewFlags", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.Flags { return new(net.Flags) }, FlagsToLuaValue)
-	}))
-	creator.RawSetString("NewHardwareAddr", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.HardwareAddr { return new(net.HardwareAddr) }, HardwareAddrToLuaValue)
-	}))
-	creator.RawSetString("NewIP", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.IP { return new(net.IP) }, IPToLuaValue)
-	}))
-	creator.RawSetString("NewIPAddr", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.IPAddr { return new(net.IPAddr) }, IPAddrToLuaValue)
-	}))
-	creator.RawSetString("NewIPConn", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.IPConn { return new(net.IPConn) }, IPConnToLuaValue)
-	}))
-	creator.RawSetString("NewIPMask", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.IPMask { return new(net.IPMask) }, IPMaskToLuaValue)
-	}))
-	creator.RawSetString("NewIPNet", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.IPNet { return new(net.IPNet) }, IPNetToLuaValue)
-	}))
-	creator.RawSetString("NewInterface", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.Interface { return new(net.Interface) }, InterfaceToLuaValue)
-	}))
-	creator.RawSetString("NewInvalidAddrError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.InvalidAddrError { return new(net.InvalidAddrError) }, InvalidAddrErrorToLuaValue)
-	}))
-	creator.RawSetString("NewKeepAliveConfig", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.KeepAliveConfig { return new(net.KeepAliveConfig) }, KeepAliveConfigToLuaValue)
-	}))
-	creator.RawSetString("NewListenConfig", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.ListenConfig { return new(net.ListenConfig) }, ListenConfigToLuaValue)
-	}))
-	creator.RawSetString("NewListener", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() net.Listener { return nil }, ListenerToLuaValue)
-	}))
-	creator.RawSetString("NewMX", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.MX { return new(net.MX) }, MXToLuaValue)
-	}))
-	creator.RawSetString("NewNS", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.NS { return new(net.NS) }, NSToLuaValue)
-	}))
-	creator.RawSetString("NewOpError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.OpError { return new(net.OpError) }, OpErrorToLuaValue)
-	}))
-	creator.RawSetString("NewPacketConn", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() net.PacketConn { return nil }, PacketConnToLuaValue)
-	}))
-	creator.RawSetString("NewParseError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.ParseError { return new(net.ParseError) }, ParseErrorToLuaValue)
-	}))
-	creator.RawSetString("NewResolver", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.Resolver { return new(net.Resolver) }, ResolverToLuaValue)
-	}))
-	creator.RawSetString("NewSRV", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.SRV { return new(net.SRV) }, SRVToLuaValue)
-	}))
-	creator.RawSetString("NewTCPAddr", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.TCPAddr { return new(net.TCPAddr) }, TCPAddrToLuaValue)
-	}))
-	creator.RawSetString("NewTCPConn", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.TCPConn { return new(net.TCPConn) }, TCPConnToLuaValue)
-	}))
-	creator.RawSetString("NewTCPListener", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.TCPListener { return new(net.TCPListener) }, TCPListenerToLuaValue)
-	}))
-	creator.RawSetString("NewUDPAddr", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.UDPAddr { return new(net.UDPAddr) }, UDPAddrToLuaValue)
-	}))
-	creator.RawSetString("NewUDPConn", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.UDPConn { return new(net.UDPConn) }, UDPConnToLuaValue)
-	}))
-	creator.RawSetString("NewUnixAddr", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.UnixAddr { return new(net.UnixAddr) }, UnixAddrToLuaValue)
-	}))
-	creator.RawSetString("NewUnixConn", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.UnixConn { return new(net.UnixConn) }, UnixConnToLuaValue)
-	}))
-	creator.RawSetString("NewUnixListener", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.UnixListener { return new(net.UnixListener) }, UnixListenerToLuaValue)
-	}))
-	creator.RawSetString("NewUnknownNetworkError", L.NewFunction(func(L *lua.LState) int {
-		return converter.GoTypeCreator(L, func() *net.UnknownNetworkError { return new(net.UnknownNetworkError) }, UnknownNetworkErrorToLuaValue)
-	}))
-	tb.RawSetString("GoTypeCreator", creator)
+	// 注册所有类型
+	registerAddr(L, tb)
+	registerAddrError(L, tb)
+	registerBuffers(L, tb)
+	registerConn(L, tb)
+	registerDNSConfigError(L, tb)
+	registerDNSError(L, tb)
+	registerDialer(L, tb)
+	registerError(L, tb)
+	registerFlags(L, tb)
+	registerHardwareAddr(L, tb)
+	registerIP(L, tb)
+	registerIPAddr(L, tb)
+	registerIPConn(L, tb)
+	registerIPMask(L, tb)
+	registerIPNet(L, tb)
+	registerInterface(L, tb)
+	registerInvalidAddrError(L, tb)
+	registerKeepAliveConfig(L, tb)
+	registerListenConfig(L, tb)
+	registerListener(L, tb)
+	registerMX(L, tb)
+	registerNS(L, tb)
+	registerOpError(L, tb)
+	registerPacketConn(L, tb)
+	registerParseError(L, tb)
+	registerResolver(L, tb)
+	registerSRV(L, tb)
+	registerTCPAddr(L, tb)
+	registerTCPConn(L, tb)
+	registerTCPListener(L, tb)
+	registerUDPAddr(L, tb)
+	registerUDPConn(L, tb)
+	registerUnixAddr(L, tb)
+	registerUnixConn(L, tb)
+	registerUnixListener(L, tb)
+	registerUnknownNetworkError(L, tb)
 
 	return 1
 }

@@ -75,12 +75,6 @@ func lua_{{$fieldName}}_getter(L *lua.LState) int {
 // 当 Lua 调用 require("{{.PackageName}}") 时执行
 // 返回包含所有导出函数、变量、常量的表
 func loader(L *lua.LState) int {
-   // 注册所有类型
-   {{- range .Types -}}
-   {{if isExportType .}}
-   register{{.CommonInfo.Name}}(L)
-   {{- end -}}
-   {{end}}
 
    // 创建模块表
    tb := L.NewTable()
@@ -138,23 +132,12 @@ func loader(L *lua.LState) int {
    {{- end -}}
    {{end}}
 
-   // 注册go类型构造函数
-   creator := L.NewTable()
+   // 注册所有类型
    {{- range .Types -}}
-   {{- if isExportType . -}}
-   {{$oriTypeName := print .CommonInfo.PackageName "." .CommonInfo.Name}}
-   {{- if eq .VarType "struct"}}
-   creator.RawSetString("New{{.CommonInfo.Name}}", L.NewFunction(func(L *lua.LState) int {
-      return converter.GoTypeCreator(L, func() *{{$oriTypeName}} { return new({{$oriTypeName}}) }, {{.CommonInfo.Name}}ToLuaValue)
-   }))
-   {{- else if eq .VarType "interface"}}
-   creator.RawSetString("New{{.CommonInfo.Name}}", L.NewFunction(func(L *lua.LState) int {
-      return converter.GoTypeCreator(L, func() {{$oriTypeName}} { return nil }, {{.CommonInfo.Name}}ToLuaValue)
-   }))
-   {{- end -}}
+   {{if isExportType .}}
+   register{{.CommonInfo.Name}}(L, tb)
    {{- end -}}
    {{end}}
-   tb.RawSetString("GoTypeCreator", creator)
 
    return 1
 }

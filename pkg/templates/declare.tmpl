@@ -32,11 +32,6 @@ error("DO NOT REQUIRE THIS FILE")
 {{- end -}}
 {{end}}
 
-
----@class {{$packageName}}.GoTypeCreator
-local GoTypeCreator = {}
-{{$packageName}}.GoTypeCreator = GoTypeCreator
-
 {{range .Types -}}
 {{if .CommonInfo.IsExported}}
 {{generateLuaTypeCreate .}}

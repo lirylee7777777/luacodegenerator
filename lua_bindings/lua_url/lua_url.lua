@@ -12,6 +12,26 @@ url = {}
 local Error = {}
 url.Error = Error
 
+---create Go url.Error
+---@param value? any
+---@return url.Error "Error" 
+function Error.New(value) end
+
+---create Go url.Error
+---@param value? table
+---@return url.Error "Error" 
+function Error.NewFromTable(value) end
+
+---create Go url.Error
+---@param value? string
+---@return url.Error "Error" 
+function Error.NewFromJson(value) end
+
+---create Go url.Error
+---@param value? userdata
+---@return url.Error "Error" 
+function Error.NewFromUserData(value) end
+
 ---Op
 ---string
 ---@type string
@@ -57,6 +77,26 @@ function Error:Temporary() end
 local EscapeError = {}
 url.EscapeError = EscapeError
 
+---create Go url.EscapeError
+---@param value? any
+---@return url.EscapeError "EscapeError" 
+function EscapeError.New(value) end
+
+---create Go url.EscapeError
+---@param value? table
+---@return url.EscapeError "EscapeError" 
+function EscapeError.NewFromTable(value) end
+
+---create Go url.EscapeError
+---@param value? string
+---@return url.EscapeError "EscapeError" 
+function EscapeError.NewFromJson(value) end
+
+---create Go url.EscapeError
+---@param value? userdata
+---@return url.EscapeError "EscapeError" 
+function EscapeError.NewFromUserData(value) end
+
 
 ---Error
 ---func() string
@@ -68,6 +108,26 @@ function EscapeError:Error() end
 ---@class url.InvalidHostError
 local InvalidHostError = {}
 url.InvalidHostError = InvalidHostError
+
+---create Go url.InvalidHostError
+---@param value? any
+---@return url.InvalidHostError "InvalidHostError" 
+function InvalidHostError.New(value) end
+
+---create Go url.InvalidHostError
+---@param value? table
+---@return url.InvalidHostError "InvalidHostError" 
+function InvalidHostError.NewFromTable(value) end
+
+---create Go url.InvalidHostError
+---@param value? string
+---@return url.InvalidHostError "InvalidHostError" 
+function InvalidHostError.NewFromJson(value) end
+
+---create Go url.InvalidHostError
+---@param value? userdata
+---@return url.InvalidHostError "InvalidHostError" 
+function InvalidHostError.NewFromUserData(value) end
 
 
 ---Error
@@ -107,6 +167,26 @@ function InvalidHostError:Error() end
 ---@class url.URL
 local URL = {}
 url.URL = URL
+
+---create Go url.URL
+---@param value? any
+---@return url.URL "URL" 
+function URL.New(value) end
+
+---create Go url.URL
+---@param value? table
+---@return url.URL "URL" 
+function URL.NewFromTable(value) end
+
+---create Go url.URL
+---@param value? string
+---@return url.URL "URL" 
+function URL.NewFromJson(value) end
+
+---create Go url.URL
+---@param value? userdata
+---@return url.URL "URL" 
+function URL.NewFromUserData(value) end
 
 ---Scheme
 ---string
@@ -346,6 +426,26 @@ function URL:JoinPath(...) end
 local Userinfo = {}
 url.Userinfo = Userinfo
 
+---create Go url.Userinfo
+---@param value? any
+---@return url.Userinfo "Userinfo" 
+function Userinfo.New(value) end
+
+---create Go url.Userinfo
+---@param value? table
+---@return url.Userinfo "Userinfo" 
+function Userinfo.NewFromTable(value) end
+
+---create Go url.Userinfo
+---@param value? string
+---@return url.Userinfo "Userinfo" 
+function Userinfo.NewFromJson(value) end
+
+---create Go url.Userinfo
+---@param value? userdata
+---@return url.Userinfo "Userinfo" 
+function Userinfo.NewFromUserData(value) end
+
 
 ---Username
 ---func() string
@@ -377,6 +477,26 @@ function Userinfo:String() end
 ---@class url.Values
 local Values = {}
 url.Values = Values
+
+---create Go url.Values
+---@param value? any
+---@return url.Values "Values" 
+function Values.New(value) end
+
+---create Go url.Values
+---@param value? table
+---@return url.Values "Values" 
+function Values.NewFromTable(value) end
+
+---create Go url.Values
+---@param value? string
+---@return url.Values "Values" 
+function Values.NewFromJson(value) end
+
+---create Go url.Values
+---@param value? userdata
+---@return url.Values "Values" 
+function Values.NewFromUserData(value) end
 
 
 ---Get
@@ -619,40 +739,11 @@ function url.UserPassword(username, password) end
 
 
 
----@class url.GoTypeCreator
-local GoTypeCreator = {}
-url.GoTypeCreator = GoTypeCreator
 
 
----create Go url.Error
----@param value? table|string|url.Error|userdata|nil
----@return url.Error "Error" 
-function GoTypeCreator.NewError(value) end
 
----create Go url.EscapeError
----@param value? table|string|url.EscapeError|userdata|nil
----@return url.EscapeError "EscapeError" 
-function GoTypeCreator.NewEscapeError(value) end
 
----create Go url.InvalidHostError
----@param value? table|string|url.InvalidHostError|userdata|nil
----@return url.InvalidHostError "InvalidHostError" 
-function GoTypeCreator.NewInvalidHostError(value) end
 
----create Go url.URL
----@param value? table|string|url.URL|userdata|nil
----@return url.URL "URL" 
-function GoTypeCreator.NewURL(value) end
-
----create Go url.Userinfo
----@param value? table|string|url.Userinfo|userdata|nil
----@return url.Userinfo "Userinfo" 
-function GoTypeCreator.NewUserinfo(value) end
-
----create Go url.Values
----@param value? table|string|url.Values|userdata|nil
----@return url.Values "Values" 
-function GoTypeCreator.NewValues(value) end
 
 
 return url

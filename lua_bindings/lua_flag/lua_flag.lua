@@ -12,11 +12,51 @@ flag = {}
 local ErrorHandling = {}
 flag.ErrorHandling = ErrorHandling
 
+---create Go flag.ErrorHandling
+---@param value? any
+---@return flag.ErrorHandling "ErrorHandling" 
+function ErrorHandling.New(value) end
+
+---create Go flag.ErrorHandling
+---@param value? table
+---@return flag.ErrorHandling "ErrorHandling" 
+function ErrorHandling.NewFromTable(value) end
+
+---create Go flag.ErrorHandling
+---@param value? string
+---@return flag.ErrorHandling "ErrorHandling" 
+function ErrorHandling.NewFromJson(value) end
+
+---create Go flag.ErrorHandling
+---@param value? userdata
+---@return flag.ErrorHandling "ErrorHandling" 
+function ErrorHandling.NewFromUserData(value) end
+
 
 -- A Flag represents the state of a flag.
 ---@class flag.Flag
 local Flag = {}
 flag.Flag = Flag
+
+---create Go flag.Flag
+---@param value? any
+---@return flag.Flag "Flag" 
+function Flag.New(value) end
+
+---create Go flag.Flag
+---@param value? table
+---@return flag.Flag "Flag" 
+function Flag.NewFromTable(value) end
+
+---create Go flag.Flag
+---@param value? string
+---@return flag.Flag "Flag" 
+function Flag.NewFromJson(value) end
+
+---create Go flag.Flag
+---@param value? userdata
+---@return flag.Flag "Flag" 
+function Flag.NewFromUserData(value) end
 
 ---Name
 ---string
@@ -51,6 +91,26 @@ Flag.DefValue = nil
 ---@class flag.FlagSet
 local FlagSet = {}
 flag.FlagSet = FlagSet
+
+---create Go flag.FlagSet
+---@param value? any
+---@return flag.FlagSet "FlagSet" 
+function FlagSet.New(value) end
+
+---create Go flag.FlagSet
+---@param value? table
+---@return flag.FlagSet "FlagSet" 
+function FlagSet.NewFromTable(value) end
+
+---create Go flag.FlagSet
+---@param value? string
+---@return flag.FlagSet "FlagSet" 
+function FlagSet.NewFromJson(value) end
+
+---create Go flag.FlagSet
+---@param value? userdata
+---@return flag.FlagSet "FlagSet" 
+function FlagSet.NewFromUserData(value) end
 
 ---Usage
 ---func()
@@ -429,6 +489,26 @@ function FlagSet:Init(name, errorHandling) end
 local Getter = {}
 flag.Getter = Getter
 
+---create Go flag.Getter
+---@param value? any
+---@return flag.Getter "Getter" 
+function Getter.New(value) end
+
+---create Go flag.Getter
+---@param value? table
+---@return flag.Getter "Getter" 
+function Getter.NewFromTable(value) end
+
+---create Go flag.Getter
+---@param value? string
+---@return flag.Getter "Getter" 
+function Getter.NewFromJson(value) end
+
+---create Go flag.Getter
+---@param value? userdata
+---@return flag.Getter "Getter" 
+function Getter.NewFromUserData(value) end
+
 
 ---Get
 ---func() any
@@ -449,6 +529,26 @@ function Getter:Get() end
 ---@class flag.Value
 local Value = {}
 flag.Value = Value
+
+---create Go flag.Value
+---@param value? any
+---@return flag.Value "Value" 
+function Value.New(value) end
+
+---create Go flag.Value
+---@param value? table
+---@return flag.Value "Value" 
+function Value.NewFromTable(value) end
+
+---create Go flag.Value
+---@param value? string
+---@return flag.Value "Value" 
+function Value.NewFromJson(value) end
+
+---create Go flag.Value
+---@param value? userdata
+---@return flag.Value "Value" 
+function Value.NewFromUserData(value) end
 
 
 ---String
@@ -1009,35 +1109,10 @@ flag.PanicOnError = nil
 
 
 
----@class flag.GoTypeCreator
-local GoTypeCreator = {}
-flag.GoTypeCreator = GoTypeCreator
 
 
----create Go flag.ErrorHandling
----@param value? table|string|flag.ErrorHandling|userdata|nil
----@return flag.ErrorHandling "ErrorHandling" 
-function GoTypeCreator.NewErrorHandling(value) end
 
----create Go flag.Flag
----@param value? table|string|flag.Flag|userdata|nil
----@return flag.Flag "Flag" 
-function GoTypeCreator.NewFlag(value) end
 
----create Go flag.FlagSet
----@param value? table|string|flag.FlagSet|userdata|nil
----@return flag.FlagSet "FlagSet" 
-function GoTypeCreator.NewFlagSet(value) end
-
----create Go flag.Getter
----@param value? table|string|flag.Getter|userdata|nil
----@return flag.Getter "Getter" 
-function GoTypeCreator.NewGetter(value) end
-
----create Go flag.Value
----@param value? table|string|flag.Value|userdata|nil
----@return flag.Value "Value" 
-function GoTypeCreator.NewValue(value) end
 
 
 return flag
