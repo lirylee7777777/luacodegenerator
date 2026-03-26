@@ -40,3 +40,5 @@ temp/
 
 # Dependency directories
 vendor/
+
+.claude/

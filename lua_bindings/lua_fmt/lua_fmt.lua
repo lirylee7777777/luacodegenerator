@@ -6,7 +6,6 @@ error("DO NOT REQUIRE THIS FILE")
 ---@class fmt
 fmt = {}
 
-
 -- Formatter is implemented by any value that has a Format method.
 -- The implementation controls how [State] and rune are interpreted,
 -- and may call [Sprint] or [Fprint](f) etc. to generate its output.
@@ -14,33 +13,37 @@ fmt = {}
 local Formatter = {}
 fmt.Formatter = Formatter
 
----create Go fmt.Formatter
+---check Type "fmt.Formatter"
 ---@param value? any
----@return fmt.Formatter "Formatter" 
+---@return boolean
+function Formatter.Check(value) end
+
+---create Go "fmt.Formatter"
+---@param value? any
+---@return fmt.Formatter|any "fmt.Formatter"
 function Formatter.New(value) end
 
----create Go fmt.Formatter
----@param value? table
----@return fmt.Formatter "Formatter" 
+---create Go "fmt.Formatter"
+---@param value? table|any
+---@return fmt.Formatter|any "fmt.Formatter"
 function Formatter.NewFromTable(value) end
 
----create Go fmt.Formatter
----@param value? string
----@return fmt.Formatter "Formatter" 
+---create Go "fmt.Formatter"
+---@param value? string|any
+---@return fmt.Formatter|any "fmt.Formatter"
 function Formatter.NewFromJson(value) end
 
----create Go fmt.Formatter
----@param value? userdata
----@return fmt.Formatter "Formatter" 
+---create Go "fmt.Formatter"
+---@param value? userdata|any
+---@return fmt.Formatter|any "fmt.Formatter"
 function Formatter.NewFromUserData(value) end
 
 
 ---Format
 ---func(fmt.State, rune)
----@param f fmt.State "fmt.State"
----@param verb number "rune"
+---@param f fmt.State|any "fmt.State"
+---@param verb number|any "rune"
 function Formatter:Format(f, verb) end
-
 
 -- GoStringer is implemented by any value that has a GoString method,
 -- which defines the Go syntax for that value.
@@ -50,32 +53,36 @@ function Formatter:Format(f, verb) end
 local GoStringer = {}
 fmt.GoStringer = GoStringer
 
----create Go fmt.GoStringer
+---check Type "fmt.GoStringer"
 ---@param value? any
----@return fmt.GoStringer "GoStringer" 
+---@return boolean
+function GoStringer.Check(value) end
+
+---create Go "fmt.GoStringer"
+---@param value? any
+---@return fmt.GoStringer|any "fmt.GoStringer"
 function GoStringer.New(value) end
 
----create Go fmt.GoStringer
----@param value? table
----@return fmt.GoStringer "GoStringer" 
+---create Go "fmt.GoStringer"
+---@param value? table|any
+---@return fmt.GoStringer|any "fmt.GoStringer"
 function GoStringer.NewFromTable(value) end
 
----create Go fmt.GoStringer
----@param value? string
----@return fmt.GoStringer "GoStringer" 
+---create Go "fmt.GoStringer"
+---@param value? string|any
+---@return fmt.GoStringer|any "fmt.GoStringer"
 function GoStringer.NewFromJson(value) end
 
----create Go fmt.GoStringer
----@param value? userdata
----@return fmt.GoStringer "GoStringer" 
+---create Go "fmt.GoStringer"
+---@param value? userdata|any
+---@return fmt.GoStringer|any "fmt.GoStringer"
 function GoStringer.NewFromUserData(value) end
 
 
 ---GoString
 ---func() string
----@return string r1 "string"
+---@return string|any r1 "string"
 function GoStringer:GoString() end
-
 
 -- ScanState represents the scanner state passed to custom scanners.
 -- Scanners may do rune-at-a-time scanning or ask the ScanState
@@ -84,25 +91,41 @@ function GoStringer:GoString() end
 local ScanState = {}
 fmt.ScanState = ScanState
 
----create Go fmt.ScanState
+---check Type "fmt.ScanState"
 ---@param value? any
----@return fmt.ScanState "ScanState" 
+---@return boolean
+function ScanState.Check(value) end
+
+---create Go "fmt.ScanState"
+---@param value? any
+---@return fmt.ScanState|any "fmt.ScanState"
 function ScanState.New(value) end
 
----create Go fmt.ScanState
----@param value? table
----@return fmt.ScanState "ScanState" 
+---create Go "fmt.ScanState"
+---@param value? table|any
+---@return fmt.ScanState|any "fmt.ScanState"
 function ScanState.NewFromTable(value) end
 
----create Go fmt.ScanState
----@param value? string
----@return fmt.ScanState "ScanState" 
+---create Go "fmt.ScanState"
+---@param value? string|any
+---@return fmt.ScanState|any "fmt.ScanState"
 function ScanState.NewFromJson(value) end
 
----create Go fmt.ScanState
----@param value? userdata
----@return fmt.ScanState "ScanState" 
+---create Go "fmt.ScanState"
+---@param value? userdata|any
+---@return fmt.ScanState|any "fmt.ScanState"
 function ScanState.NewFromUserData(value) end
+
+
+---Read
+---func([]byte) (int, error)
+-- Because ReadRune is implemented by the interface, Read should never be
+-- called by the scanning routines and a valid implementation of
+-- ScanState may choose always to return an error from Read.
+---@param buf string|any "[]byte"
+---@return number|any n "int"
+---@return string|nil|any err "error"
+function ScanState:Read(buf) end
 
 
 ---ReadRune
@@ -111,17 +134,10 @@ function ScanState.NewFromUserData(value) end
 -- If invoked during Scanln, Fscanln, or Sscanln, ReadRune() will
 -- return EOF after returning the first '\n' or when reading beyond
 -- the specified width.
----@return number r "rune"
----@return number size "int"
----@return string|nil err "error"
+---@return number|any r "rune"
+---@return number|any size "int"
+---@return string|nil|any err "error"
 function ScanState:ReadRune() end
-
-
----UnreadRune
----func() error
--- UnreadRune causes the next call to ReadRune to return the same rune.
----@return string|nil r1 "error"
-function ScanState:UnreadRune() end
 
 
 ---SkipSpace
@@ -142,32 +158,27 @@ function ScanState:SkipSpace() end
 -- The returned slice points to shared data that may be overwritten
 -- by the next call to Token, a call to a Scan function using the ScanState
 -- as input, or when the calling Scan method returns.
----@param skipSpace boolean "bool"
----@param f function "func(rune) bool"
----@return string token "[]byte"
----@return string|nil err "error"
+---@param skipSpace boolean|any "bool"
+---@param f function|any "func(rune) bool"
+---@return string|any token "[]byte"
+---@return string|nil|any err "error"
 function ScanState:Token(skipSpace, f) end
+
+
+---UnreadRune
+---func() error
+-- UnreadRune causes the next call to ReadRune to return the same rune.
+---@return string|nil|any r1 "error"
+function ScanState:UnreadRune() end
 
 
 ---Width
 ---func() (int, bool)
 -- Width returns the value of the width option and whether it has been set.
 -- The unit is Unicode code points.
----@return number wid "int"
----@return boolean ok "bool"
+---@return number|any wid "int"
+---@return boolean|any ok "bool"
 function ScanState:Width() end
-
-
----Read
----func([]byte) (int, error)
--- Because ReadRune is implemented by the interface, Read should never be
--- called by the scanning routines and a valid implementation of
--- ScanState may choose always to return an error from Read.
----@param buf string "[]byte"
----@return number n "int"
----@return string|nil err "error"
-function ScanState:Read(buf) end
-
 
 -- Scanner is implemented by any value that has a Scan method, which scans
 -- the input for the representation of a value and stores the result in the
@@ -177,34 +188,38 @@ function ScanState:Read(buf) end
 local Scanner = {}
 fmt.Scanner = Scanner
 
----create Go fmt.Scanner
+---check Type "fmt.Scanner"
 ---@param value? any
----@return fmt.Scanner "Scanner" 
+---@return boolean
+function Scanner.Check(value) end
+
+---create Go "fmt.Scanner"
+---@param value? any
+---@return fmt.Scanner|any "fmt.Scanner"
 function Scanner.New(value) end
 
----create Go fmt.Scanner
----@param value? table
----@return fmt.Scanner "Scanner" 
+---create Go "fmt.Scanner"
+---@param value? table|any
+---@return fmt.Scanner|any "fmt.Scanner"
 function Scanner.NewFromTable(value) end
 
----create Go fmt.Scanner
----@param value? string
----@return fmt.Scanner "Scanner" 
+---create Go "fmt.Scanner"
+---@param value? string|any
+---@return fmt.Scanner|any "fmt.Scanner"
 function Scanner.NewFromJson(value) end
 
----create Go fmt.Scanner
----@param value? userdata
----@return fmt.Scanner "Scanner" 
+---create Go "fmt.Scanner"
+---@param value? userdata|any
+---@return fmt.Scanner|any "fmt.Scanner"
 function Scanner.NewFromUserData(value) end
 
 
 ---Scan
 ---func(fmt.ScanState, rune) error
----@param state fmt.ScanState "fmt.ScanState"
----@param verb number "rune"
----@return string|nil r1 "error"
+---@param state fmt.ScanState|any "fmt.ScanState"
+---@param verb number|any "rune"
+---@return string|nil|any r1 "error"
 function Scanner:Scan(state, verb) end
-
 
 -- State represents the printer state passed to custom formatters.
 -- It provides access to the [io.Writer] interface plus information about
@@ -213,59 +228,63 @@ function Scanner:Scan(state, verb) end
 local State = {}
 fmt.State = State
 
----create Go fmt.State
+---check Type "fmt.State"
 ---@param value? any
----@return fmt.State "State" 
+---@return boolean
+function State.Check(value) end
+
+---create Go "fmt.State"
+---@param value? any
+---@return fmt.State|any "fmt.State"
 function State.New(value) end
 
----create Go fmt.State
----@param value? table
----@return fmt.State "State" 
+---create Go "fmt.State"
+---@param value? table|any
+---@return fmt.State|any "fmt.State"
 function State.NewFromTable(value) end
 
----create Go fmt.State
----@param value? string
----@return fmt.State "State" 
+---create Go "fmt.State"
+---@param value? string|any
+---@return fmt.State|any "fmt.State"
 function State.NewFromJson(value) end
 
----create Go fmt.State
----@param value? userdata
----@return fmt.State "State" 
+---create Go "fmt.State"
+---@param value? userdata|any
+---@return fmt.State|any "fmt.State"
 function State.NewFromUserData(value) end
-
-
----Write
----func([]byte) (int, error)
--- Write is the function to call to emit formatted output to be printed.
----@param b string "[]byte"
----@return number n "int"
----@return string|nil err "error"
-function State:Write(b) end
-
-
----Width
----func() (int, bool)
--- Width returns the value of the width option and whether it has been set.
----@return number wid "int"
----@return boolean ok "bool"
-function State:Width() end
-
-
----Precision
----func() (int, bool)
--- Precision returns the value of the precision option and whether it has been set.
----@return number prec "int"
----@return boolean ok "bool"
-function State:Precision() end
 
 
 ---Flag
 ---func(int) bool
 -- Flag reports whether the flag c, a character, has been set.
----@param c number "int"
----@return boolean r1 "bool"
+---@param c number|any "int"
+---@return boolean|any r1 "bool"
 function State:Flag(c) end
 
+
+---Precision
+---func() (int, bool)
+-- Precision returns the value of the precision option and whether it has been set.
+---@return number|any prec "int"
+---@return boolean|any ok "bool"
+function State:Precision() end
+
+
+---Width
+---func() (int, bool)
+-- Width returns the value of the width option and whether it has been set.
+---@return number|any wid "int"
+---@return boolean|any ok "bool"
+function State:Width() end
+
+
+---Write
+---func([]byte) (int, error)
+-- Write is the function to call to emit formatted output to be printed.
+---@param b string|any "[]byte"
+---@return number|any n "int"
+---@return string|nil|any err "error"
+function State:Write(b) end
 
 -- Stringer is implemented by any value that has a String method,
 -- which defines the “native” format for that value.
@@ -276,30 +295,35 @@ function State:Flag(c) end
 local Stringer = {}
 fmt.Stringer = Stringer
 
----create Go fmt.Stringer
+---check Type "fmt.Stringer"
 ---@param value? any
----@return fmt.Stringer "Stringer" 
+---@return boolean
+function Stringer.Check(value) end
+
+---create Go "fmt.Stringer"
+---@param value? any
+---@return fmt.Stringer|any "fmt.Stringer"
 function Stringer.New(value) end
 
----create Go fmt.Stringer
----@param value? table
----@return fmt.Stringer "Stringer" 
+---create Go "fmt.Stringer"
+---@param value? table|any
+---@return fmt.Stringer|any "fmt.Stringer"
 function Stringer.NewFromTable(value) end
 
----create Go fmt.Stringer
----@param value? string
----@return fmt.Stringer "Stringer" 
+---create Go "fmt.Stringer"
+---@param value? string|any
+---@return fmt.Stringer|any "fmt.Stringer"
 function Stringer.NewFromJson(value) end
 
----create Go fmt.Stringer
----@param value? userdata
----@return fmt.Stringer "Stringer" 
+---create Go "fmt.Stringer"
+---@param value? userdata|any
+---@return fmt.Stringer|any "fmt.Stringer"
 function Stringer.NewFromUserData(value) end
 
 
 ---String
 ---func() string
----@return string r1 "string"
+---@return string|any r1 "string"
 function Stringer:String() end
 
 
@@ -310,9 +334,9 @@ function Stringer:String() end
 ---func([]byte, ...any) []byte
 -- Append formats using the default formats for its operands, appends the result to
 -- the byte slice, and returns the updated slice.
----@param b string "[]byte"
----@param ... any "[]any"
----@return string r1 "[]byte"
+---@param b string|any "[]byte"
+---@param ... any|any "[]any"
+---@return string|any r1 "[]byte"
 function fmt.Append(b, ...) end
 
 
@@ -323,10 +347,10 @@ function fmt.Append(b, ...) end
 ---func([]byte, string, ...any) []byte
 -- Appendf formats according to a format specifier, appends the result to the byte
 -- slice, and returns the updated slice.
----@param b string "[]byte"
----@param format string "string"
----@param ... any "[]any"
----@return string r1 "[]byte"
+---@param b string|any "[]byte"
+---@param format string|any "string"
+---@param ... any|any "[]any"
+---@return string|any r1 "[]byte"
 function fmt.Appendf(b, format, ...) end
 
 
@@ -339,9 +363,9 @@ function fmt.Appendf(b, format, ...) end
 -- Appendln formats using the default formats for its operands, appends the result
 -- to the byte slice, and returns the updated slice. Spaces are always added
 -- between operands and a newline is appended.
----@param b string "[]byte"
----@param ... any "[]any"
----@return string r1 "[]byte"
+---@param b string|any "[]byte"
+---@param ... any|any "[]any"
+---@return string|any r1 "[]byte"
 function fmt.Appendln(b, ...) end
 
 
@@ -368,9 +392,9 @@ function fmt.Appendln(b, ...) end
 -- order they appear in the arguments.
 -- It is invalid to supply the %w verb with an operand that does not implement
 -- the error interface. The %w verb is otherwise a synonym for %v.
----@param format string "string"
----@param ... any "[]any"
----@return string|nil r1 "error"
+---@param format string|any "string"
+---@param ... any|any "[]any"
+---@return string|nil|any r1 "error"
 function fmt.Errorf(format, ...) end
 
 
@@ -389,9 +413,9 @@ function fmt.Errorf(format, ...) end
 -- flags, the width, and the precision. Missing flags, width, and precision are
 -- omitted. This function allows a [Formatter] to reconstruct the original
 -- directive triggering the call to Format.
----@param state fmt.State "fmt.State"
----@param verb number "rune"
----@return string r1 "string"
+---@param state fmt.State|any "fmt.State"
+---@param verb number|any "rune"
+---@return string|any r1 "string"
 function fmt.FormatString(state, verb) end
 
 
@@ -404,10 +428,10 @@ function fmt.FormatString(state, verb) end
 -- Fprint formats using the default formats for its operands and writes to w.
 -- Spaces are added between operands when neither is a string.
 -- It returns the number of bytes written and any write error encountered.
----@param w io.Writer "io.Writer"
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param w io.Writer|any "io.Writer"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Fprint(w, ...) end
 
 
@@ -418,11 +442,11 @@ function fmt.Fprint(w, ...) end
 ---func(io.Writer, string, ...any) (int, error)
 -- Fprintf formats according to a format specifier and writes to w.
 -- It returns the number of bytes written and any write error encountered.
----@param w io.Writer "io.Writer"
----@param format string "string"
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param w io.Writer|any "io.Writer"
+---@param format string|any "string"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Fprintf(w, format, ...) end
 
 
@@ -435,10 +459,10 @@ function fmt.Fprintf(w, format, ...) end
 -- Fprintln formats using the default formats for its operands and writes to w.
 -- Spaces are always added between operands and a newline is appended.
 -- It returns the number of bytes written and any write error encountered.
----@param w io.Writer "io.Writer"
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param w io.Writer|any "io.Writer"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Fprintln(w, ...) end
 
 
@@ -453,10 +477,10 @@ function fmt.Fprintln(w, ...) end
 -- values into successive arguments. Newlines count as space. It
 -- returns the number of items successfully scanned. If that is less
 -- than the number of arguments, err will report why.
----@param r io.Reader "io.Reader"
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param r io.Reader|any "io.Reader"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Fscan(r, ...) end
 
 
@@ -471,11 +495,11 @@ function fmt.Fscan(r, ...) end
 -- values into successive arguments as determined by the format. It
 -- returns the number of items successfully parsed.
 -- Newlines in the input must match newlines in the format.
----@param r io.Reader "io.Reader"
----@param format string "string"
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param r io.Reader|any "io.Reader"
+---@param format string|any "string"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Fscanf(r, format, ...) end
 
 
@@ -486,10 +510,10 @@ function fmt.Fscanf(r, format, ...) end
 ---func(io.Reader, ...any) (int, error)
 -- Fscanln is similar to [Fscan], but stops scanning at a newline and
 -- after the final item there must be a newline or EOF.
----@param r io.Reader "io.Reader"
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param r io.Reader|any "io.Reader"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Fscanln(r, ...) end
 
 
@@ -502,9 +526,9 @@ function fmt.Fscanln(r, ...) end
 -- Print formats using the default formats for its operands and writes to standard output.
 -- Spaces are added between operands when neither is a string.
 -- It returns the number of bytes written and any write error encountered.
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Print(...) end
 
 
@@ -515,10 +539,10 @@ function fmt.Print(...) end
 ---func(string, ...any) (int, error)
 -- Printf formats according to a format specifier and writes to standard output.
 -- It returns the number of bytes written and any write error encountered.
----@param format string "string"
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param format string|any "string"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Printf(format, ...) end
 
 
@@ -531,9 +555,9 @@ function fmt.Printf(format, ...) end
 -- Println formats using the default formats for its operands and writes to standard output.
 -- Spaces are always added between operands and a newline is appended.
 -- It returns the number of bytes written and any write error encountered.
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Println(...) end
 
 
@@ -548,9 +572,9 @@ function fmt.Println(...) end
 -- space-separated values into successive arguments. Newlines count
 -- as space. It returns the number of items successfully scanned.
 -- If that is less than the number of arguments, err will report why.
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Scan(...) end
 
 
@@ -571,10 +595,10 @@ function fmt.Scan(...) end
 -- Newlines in the input must match newlines in the format.
 -- The one exception: the verb %c always scans the next rune in the
 -- input, even if it is a space (or tab etc.) or newline.
----@param format string "string"
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param format string|any "string"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Scanf(format, ...) end
 
 
@@ -585,9 +609,9 @@ function fmt.Scanf(format, ...) end
 ---func(...any) (int, error)
 -- Scanln is similar to [Scan], but stops scanning at a newline and
 -- after the final item there must be a newline or EOF.
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Scanln(...) end
 
 
@@ -598,8 +622,8 @@ function fmt.Scanln(...) end
 ---func(...any) string
 -- Sprint formats using the default formats for its operands and returns the resulting string.
 -- Spaces are added between operands when neither is a string.
----@param ... any "[]any"
----@return string r1 "string"
+---@param ... any|any "[]any"
+---@return string|any r1 "string"
 function fmt.Sprint(...) end
 
 
@@ -608,9 +632,9 @@ function fmt.Sprint(...) end
 ---Sprintf
 ---func(string, ...any) string
 -- Sprintf formats according to a format specifier and returns the resulting string.
----@param format string "string"
----@param ... any "[]any"
----@return string r1 "string"
+---@param format string|any "string"
+---@param ... any|any "[]any"
+---@return string|any r1 "string"
 function fmt.Sprintf(format, ...) end
 
 
@@ -621,8 +645,8 @@ function fmt.Sprintf(format, ...) end
 ---func(...any) string
 -- Sprintln formats using the default formats for its operands and returns the resulting string.
 -- Spaces are always added between operands and a newline is appended.
----@param ... any "[]any"
----@return string r1 "string"
+---@param ... any|any "[]any"
+---@return string|any r1 "string"
 function fmt.Sprintln(...) end
 
 
@@ -637,10 +661,10 @@ function fmt.Sprintln(...) end
 -- values into successive arguments. Newlines count as space. It
 -- returns the number of items successfully scanned. If that is less
 -- than the number of arguments, err will report why.
----@param str string "string"
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param str string|any "string"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Sscan(str, ...) end
 
 
@@ -655,11 +679,11 @@ function fmt.Sscan(str, ...) end
 -- values into successive arguments as determined by the format. It
 -- returns the number of items successfully parsed.
 -- Newlines in the input must match newlines in the format.
----@param str string "string"
----@param format string "string"
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param str string|any "string"
+---@param format string|any "string"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Sscanf(str, format, ...) end
 
 
@@ -670,19 +694,11 @@ function fmt.Sscanf(str, format, ...) end
 ---func(string, ...any) (int, error)
 -- Sscanln is similar to [Sscan], but stops scanning at a newline and
 -- after the final item there must be a newline or EOF.
----@param str string "string"
----@param ... any "[]any"
----@return number n "int"
----@return string|nil err "error"
+---@param str string|any "string"
+---@param ... any|any "[]any"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function fmt.Sscanln(str, ...) end
-
-
-
-
-
-
-
-
 
 
 

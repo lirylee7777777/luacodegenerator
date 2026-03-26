@@ -65,24 +65,25 @@ function GoBindingGenerator.Init(packageInfo)
     end
     GoBindingGenerator.regBytes = regBytes
     GoBindingGenerator.allTypes = allTypes
+
+    -- 🔥 优化：使用set实现O(1)查找
+    GoBindingGenerator.allTypesSet = {}
+    for _, name in ipairs(allTypes) do
+        GoBindingGenerator.allTypesSet[name] = true
+        GoBindingGenerator.allTypesSet["*" .. name] = true
+    end
 end
 
 ---isPackageType
 ---@param varInfo parser.VarInfo
 function GoBindingGenerator.isPackageType(varInfo)
-    for _, name in ipairs(GoBindingGenerator.allTypes) do
-        if name == varInfo.CommonInfo.PackageName .. "." .. varInfo.CommonInfo.Name then
-            return true
-        end
-        if "*" .. name == varInfo.CommonInfo.PackageName .. "." .. varInfo.CommonInfo.Name then
-            return true
-        end
-        if name == varInfo.CommonInfo.TypeName then
-            return true
-        end
-        if "*" .. name == varInfo.CommonInfo.TypeName then
-            return true
-        end
+    -- 🔥 优化：从O(n)改进为O(1)
+    local fullName = varInfo.CommonInfo.PackageName .. "." .. varInfo.CommonInfo.Name
+    if GoBindingGenerator.allTypesSet[fullName] then
+        return true
+    end
+    if GoBindingGenerator.allTypesSet[varInfo.CommonInfo.TypeName] then
+        return true
     end
     return false
 end
@@ -138,7 +139,7 @@ function GoBindingGenerator.gv2lv(varInfo, valueName, typeName)
         elseif isBasicNumber(BasicTypeName) then -- 基础类型: number
             text = text .. string.format("var %s = lua.LNumber(%s)", typeName, valueName)
         else
-            text = text .. string.format("var %s = converter.GoAnyToLuaValue(L, %s)", typeName, valueName)
+            text = text .. string.format("var %s = converter.GoGenericToLuaValue(L, %s)", typeName, valueName)
         end
     end
 
@@ -170,17 +171,22 @@ function GoBindingGenerator.callGoFunc(varInfo, funcName, idx)
     if funcInfo.ParamsInfo ~= nil then
         for i = 1, #funcInfo.ParamsInfo, 1 do
             local paramInfo = funcInfo.ParamsInfo[i]
-            local argName = string.format("arg%d", i)
-            if strings.HasPrefix(paramInfo.CommonInfo.Name, "...") then
-                argList = argList .. argName .. "..." .. ","
+            if paramInfo.CommonInfo.TypeName == "*lua.LState" then
+                argList = argList .. "L,"
+                idx = idx - 1
             else
-                argList = argList .. argName .. ","
+                local argName = string.format("arg%d", i)
+                if strings.HasPrefix(paramInfo.CommonInfo.Name, "...") then
+                    argList = argList .. argName .. "..." .. ","
+                else
+                    argList = argList .. argName .. ","
+                end
+                text = text ..
+                    GoBindingGenerator.lv2gv(paramInfo, argName, paramInfo.CommonInfo.TypeName,
+                        string.format("L.Get(%d)", (i - 1 + idx)),
+                        tostring(i - 1 + idx))
+                text = text .. "\n"
             end
-            text = text ..
-                GoBindingGenerator.lv2gv(paramInfo, argName, paramInfo.CommonInfo.TypeName,
-                    string.format("L.Get(%d)", (i - 1 + idx)),
-                    tostring(i - 1 + idx))
-            text = text .. "\n"
         end
         if #argList > 0 then
             argList = string.sub(argList, 1, -2)
@@ -212,7 +218,11 @@ function GoBindingGenerator.callGoFunc(varInfo, funcName, idx)
     end
 
     text = text .. resultText
-    text = text .. string.format("return %d\n", #funcInfo.ResultsInfo)
+    if funcInfo.ResultsInfo ~= nil then
+        text = text .. string.format("return %d\n", #funcInfo.ResultsInfo)
+    else
+        text = text .. "return 0\n"
+    end
 
     return text
 end
@@ -250,7 +260,7 @@ function GoBindingGenerator.gPointer2lv(varInfo, valueName, typeName)
     if GoBindingGenerator.isPackageType(varInfo) then
         text = text .. string.format("var %s = %sToLuaValue(L, %s)", typeName, varInfo.CommonInfo.GoTypeName, valueName)
     else
-        text = text .. string.format("var %s = converter.GoAnyToLuaValue(L, %s)", typeName, valueName)
+        text = text .. string.format("var %s = converter.GoGenericToLuaValue(L, %s)", typeName, valueName)
     end
     return text
 end
@@ -265,7 +275,7 @@ function GoBindingGenerator.gStruct2lv(varInfo, valueName, typeName)
         text = text ..
             string.format("var %s = %sToLuaValue(L, &%s)", typeName, varInfo.CommonInfo.GoTypeName, valueName)
     else
-        text = text .. string.format("var %s = converter.GoAnyToLuaValue(L, &%s)", typeName, valueName)
+        text = text .. string.format("var %s = converter.GoGenericToLuaValue(L, &%s)", typeName, valueName)
     end
     return text
 end
@@ -279,7 +289,7 @@ function GoBindingGenerator.gInterface2lv(varInfo, valueName, typeName)
     if GoBindingGenerator.isPackageType(varInfo) then
         text = text .. string.format("var %s = %sToLuaValue(L, %s)", typeName, varInfo.CommonInfo.GoTypeName, valueName)
     else
-        text = text .. string.format("var %s = converter.GoAnyToLuaValue(L, %s)", typeName, valueName)
+        text = text .. string.format("var %s = converter.GoGenericToLuaValue(L, %s)", typeName, valueName)
     end
     return text
 end
@@ -355,8 +365,10 @@ function GoBindingGenerator.lv2gv(varInfo, valueName, typeName, indexName, index
             if typeName == "any" or typeName == "interface{}" then
                 text = text .. string.format("var %s = converter.LuaValueToGoAny(L, %s)", valueName, indexName)
             else
+                -- text = text ..
+                --     string.format("var %s = converter.LuaValueToGoAny(L, %s).(%s)", valueName, indexName, TypeName)
                 text = text ..
-                    string.format("var %s = converter.LuaValueToGoAny(L, %s).(%s)", valueName, indexName, TypeName)
+                    string.format("var %s = converter.LuaValueToGoGeneric[%s](L, %s)", valueName, TypeName, indexName)
             end
         end
     end
@@ -378,6 +390,7 @@ function GoBindingGenerator.lv2gFunc(varInfo, valueName, typeName, indexName, in
     end
     text = text .. string.format("var %s %s\n", valueName, TypeName)
     text = text .. string.format("if value, ok := (%s).(*lua.LFunction); ok {\n", indexName)
+    text = text .. string.format("    isAsync := converter.IsAsyncFunction(value)\n", indexName)
     text = text .. GoBindingGenerator.callLuaFunc(varInfo, valueName, "value")
     text = text .. string.format("}")
     return text
@@ -450,6 +463,13 @@ function GoBindingGenerator.callLuaFunc(varInfo, valueName, funcName, index)
     else
         text = text .. string.format("%s = func (%s) {\n", valueName, goArgList)
     end
+    text = text .. "L, value := L, value\n"
+    text = text .. "if isAsync {\n"
+    text = text .. "    main, thread := L, converter.GetLState(L)\n"
+    text = text .. "    threadFn := converter.NewFunction(L, value)\n"
+    text = text .. "    defer converter.PutLState(main, thread)\n"
+    text = text .. "    L, value = thread, threadFn\n"
+    text = text .. "}\n"
     text = text .. "luaArgs := []lua.LValue{}\n"
     text = text .. luaArgList
     text = text ..
@@ -536,8 +556,10 @@ function GoBindingGenerator.lv2gPointer(varInfo, valueName, typeName, indexName,
             text = text ..
                 string.format("var %s = converter.LuaValueToGoAny(L, %s)", valueName, indexName)
         else
+            -- text = text ..
+            --     string.format("var %s = converter.LuaValueToGoAny(L, %s).(%s)", valueName, indexName, TypeName)
             text = text ..
-                string.format("var %s = converter.LuaValueToGoAny(L, %s).(%s)", valueName, indexName, TypeName)
+                string.format("var %s = converter.LuaValueToGoGeneric[%s](L, %s)", valueName, TypeName, indexName)
         end
     end
     return text
@@ -569,14 +591,20 @@ function GoBindingGenerator.lv2gStruct(varInfo, valueName, typeName, indexName, 
     else
         text = text .. string.format("var %s %s\n", valueName, TypeName)
         if strings.HasPrefix(TypeName, "*") then
+            -- text = text ..
+            --     string.format("if value := converter.LuaValueToGoAny(L, %s).(%s); value != nil {\n",
+            --         indexName, TypeName)
             text = text ..
-                string.format("if value := converter.LuaValueToGoAny(L, %s).(%s); value != nil {\n",
-                    indexName, TypeName)
+                string.format("if value := converter.LuaValueToGoGeneric[%s](L, %s); value != nil {\n",
+                    TypeName, indexName)
             text = text .. string.format("    %s = value\n", valueName)
         else
+            -- text = text ..
+            --     string.format("if value := converter.LuaValueToGoAny(L, %s).(*%s); value != nil {\n",
+            --         indexName, TypeName)
             text = text ..
-                string.format("if value := converter.LuaValueToGoAny(L, %s).(*%s); value != nil {\n",
-                    indexName, TypeName)
+                string.format("if value := converter.LuaValueToGoGeneric[*%s](L, %s); value != nil {\n",
+                    TypeName, indexName)
             text = text .. string.format("    %s = *value\n", valueName)
         end
         text = text .. string.format("}")
@@ -608,7 +636,7 @@ function GoBindingGenerator.lv2gInterface(varInfo, valueName, typeName, indexNam
                 string.format("var %s = converter.LuaValueToGoAny(L, %s)", valueName, indexName)
         else
             text = text ..
-                string.format("var %s = converter.LuaValueToGoAny(L, %s).(%s)", valueName, indexName, TypeName)
+                string.format("var %s = converter.LuaValueToGoGeneric[%s](L, %s)", valueName, TypeName, indexName)
         end
     end
     return text

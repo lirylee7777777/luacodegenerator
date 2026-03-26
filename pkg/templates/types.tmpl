@@ -20,6 +20,7 @@ import (
     "luacodegenerator/pkg/converter"
 )
 
+// require的包名
 var LuaPackageName = "{{.PackageName}}"
 
 {{$packageName := .PackageName}}
@@ -52,17 +53,7 @@ var LuaPackageName = "{{.PackageName}}"
 // 返回:
 //   - {{$oriTypeName}}: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueTo{{$typeName}}(L *lua.LState, lv lua.LValue) {{$oriTypeName}} {
-    ud, ok := lv.(*lua.LUserData)
-    if !ok {
-        L.ArgError(1, "not 'userdata'")
-        return nil
-    }
-    obj, ok := ud.Value.({{$oriTypeName}})
-    if !ok {
-        L.ArgError(1, "is not '{{$oriTypeName}}'")
-        return nil
-    }
-    return obj
+    return converter.LuaValueToGoGeneric[{{$oriTypeName}}](L, lv)
 }
 
 // {{$typeName}}ToLuaValue 将 Go {{$oriTypeName}} 对象转换为 Lua 值
@@ -73,7 +64,7 @@ func LuaValueTo{{$typeName}}(L *lua.LState, lv lua.LValue) {{$oriTypeName}} {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func {{$typeName}}ToLuaValue(L *lua.LState, obj {{$oriTypeName}}) lua.LValue {
-    return converter.GoAnyToLuaValueWithMetatable(L, obj, "{{$metatableName}}")
+    return converter.GoGenericToLuaValue(L, obj)
 }
 
 {{- /* ------------------------------------------------------------
@@ -83,19 +74,22 @@ func {{$typeName}}ToLuaValue(L *lua.LState, obj {{$oriTypeName}}) lua.LValue {
 {{if isExportField .}}
 {{$fieldName := .CommonInfo.Name}}
 {{$valueName := print "obj." .CommonInfo.Name}}
+{{$fieldValue := $fieldName}}
+{{if eq $fieldValue "L"}}
+{{$fieldValue = "_L"}}
+{{end}}
 // lua_{{$typeName}}_{{$fieldName}}_getter 获取 {{$typeName}}.{{$fieldName}} 字段值
 // Lua 用法: local value = obj.{{$fieldName}}
-func lua_{{$typeName}}_{{$fieldName}}_getter(L *lua.LState, obj {{$oriTypeName}}) int {
-    {{goValueToLuaValue . $valueName $fieldName}}
-    L.Push({{$fieldName}})
-    return 1
+func lua_{{$typeName}}_{{$fieldName}}_getter(L *lua.LState, obj {{$oriTypeName}}) lua.LValue {
+    {{goValueToLuaValue . $valueName $fieldValue}}
+    return {{$fieldValue}}
 }
 
 // lua_{{$typeName}}_{{$fieldName}}_setter 设置 {{$typeName}}.{{$fieldName}} 字段值
 // Lua 用法: obj.{{$fieldName}} = value
 func lua_{{$typeName}}_{{$fieldName}}_setter(L *lua.LState, obj {{$oriTypeName}}, index int) int {
-    {{luaValueToGoValue . $fieldName $fieldName}}
-    {{$valueName}} = {{$fieldName}}
+    {{luaValueToGoValue . $fieldValue $fieldName}}
+    {{$valueName}} = {{$fieldValue}}
     return 0
 }
 {{end}}
@@ -113,57 +107,43 @@ func lua_{{$typeName}}_{{$fieldName}}_setter(L *lua.LState, obj {{$oriTypeName}}
 
 {{- /* ------------------------------------------------------------
      类型注册
-     ------------------------------------------------------------ */ -}}
+     ------------------------------------------------------------ */}}
 
 // register{{$typeName}} 注册 {{$typeName}} 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func register{{$typeName}}(L *lua.LState, module *lua.LTable) {
-    mt := L.NewTypeMetatable("{{$metatableName}}")
-    // __index 元方法: 用于读取字段
-    L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-        obj := LuaValueTo{{$typeName}}(L, L.Get(1))
-        key := L.CheckString(2)
-        if obj != nil && len(key) > 0 {
-            switch key {
-                {{- range getMethods . -}}
-                {{if isExportMethod .}}
-                case "{{.CommonInfo.Name}}":
-                    L.Push(L.NewFunction(lua_{{$typeName}}_{{.CommonInfo.Name}}))
-                    return 1
-                {{- end -}}
-                {{end}}
-                {{- range getFields . -}}
-                {{if isExportField .}}
-                case "{{.CommonInfo.Name}}":
-                    return lua_{{$typeName}}_{{.CommonInfo.Name}}_getter(L, obj)
-                {{- end -}}
-                {{end}}
-                default:
-                    L.ArgError(2, "'"+key+"' does not exist.")
-            }
-        }
-        return 0
-    }))
-    // __newindex 元方法: 用于写入字段
-    L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-        obj := LuaValueTo{{$typeName}}(L, L.Get(1))
-        key := L.CheckString(2)
-        if obj != nil && len(key) > 0 {
-            switch key {
-                {{- range getFields . -}}
-                {{if isExportField .}}
-                case "{{.CommonInfo.Name}}":
-                    return lua_{{$typeName}}_{{.CommonInfo.Name}}_setter(L, obj, 3)
-                {{- end -}}
-                {{end}}
-                default:
-                    L.ArgError(2, "'"+key+"' does not exist.")
-            }
-        }
-        return 0
-    }))
-
     {{$oriTypeName := print .CommonInfo.PackageName "." .CommonInfo.Name}}
+    {{$valueTypeName := $oriTypeName}}
+    {{- if eq .VarType "struct"}}
+    {{$valueTypeName = print "*" $oriTypeName}}
+    {{end -}}
+    mt := converter.RegisterTypeMetatable[{{$valueTypeName}}](L)
+    L.SetField(mt, "__metatable", lua.LString("{{$oriTypeName}}"))
+    getter := map[string]func(L *lua.LState, obj {{$valueTypeName}}) lua.LValue{
+        {{- range getFields . -}}
+        {{if isExportField .}}
+        "{{.CommonInfo.Name}}": lua_{{$typeName}}_{{.CommonInfo.Name}}_getter,
+        {{- end -}}
+        {{end}}
+        {{- range getMethods . -}}
+        {{if isExportMethod .}}
+        "{{.CommonInfo.Name}}": func(L *lua.LState, obj {{$valueTypeName}}) lua.LValue { return L.NewFunction(lua_{{$typeName}}_{{.CommonInfo.Name}}) },
+        {{- end -}}
+        {{end}}
+    }
+    // __index 元方法: 用于读取字段
+    L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueTo{{$typeName}})))
+    
+    setter := map[string]func(L *lua.LState, obj {{$valueTypeName}}, idx int) int{
+        {{- range getFields . -}}
+        {{if isExportField .}}
+        "{{.CommonInfo.Name}}": lua_{{$typeName}}_{{.CommonInfo.Name}}_setter,
+        {{- end -}}
+        {{end}}
+    }
+    // __newindex 元方法: 用于写入字段
+    L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueTo{{$typeName}})))
+
     // 注册构造方法
     {{- if eq .VarType "struct"}}
     creatorFunc := func() *{{$oriTypeName}} { return new({{$oriTypeName}}) }
@@ -173,6 +153,7 @@ func register{{$typeName}}(L *lua.LState, module *lua.LTable) {
     convertFunc := {{.CommonInfo.Name}}ToLuaValue
     tb := L.NewTable()
     tb.RawSetString("name", lua.LString("{{$typeName}}"))
+    tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[{{$valueTypeName}}](L) }))
     tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
     tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
     tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))

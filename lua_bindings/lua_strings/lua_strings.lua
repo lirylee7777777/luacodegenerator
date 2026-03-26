@@ -6,7 +6,6 @@ error("DO NOT REQUIRE THIS FILE")
 ---@class strings
 strings = {}
 
-
 -- A Builder is used to efficiently build a string using [Builder.Write] methods.
 -- It minimizes memory copying. The zero value is ready to use.
 -- Do not copy a non-zero Builder.
@@ -14,39 +13,30 @@ strings = {}
 local Builder = {}
 strings.Builder = Builder
 
----create Go strings.Builder
+---check Type "*strings.Builder"
 ---@param value? any
----@return strings.Builder "Builder" 
+---@return boolean
+function Builder.Check(value) end
+
+---create Go "strings.Builder"
+---@param value? any
+---@return strings.Builder|any "*strings.Builder"
 function Builder.New(value) end
 
----create Go strings.Builder
----@param value? table
----@return strings.Builder "Builder" 
+---create Go "strings.Builder"
+---@param value? table|any
+---@return strings.Builder|any "*strings.Builder"
 function Builder.NewFromTable(value) end
 
----create Go strings.Builder
----@param value? string
----@return strings.Builder "Builder" 
+---create Go "strings.Builder"
+---@param value? string|any
+---@return strings.Builder|any "*strings.Builder"
 function Builder.NewFromJson(value) end
 
----create Go strings.Builder
----@param value? userdata
----@return strings.Builder "Builder" 
+---create Go "strings.Builder"
+---@param value? userdata|any
+---@return strings.Builder|any "*strings.Builder"
 function Builder.NewFromUserData(value) end
-
-
----String
----func() string
--- String returns the accumulated string.
----@return string r1 "string"
-function Builder:String() end
-
-
----Len
----func() int
--- Len returns the number of accumulated bytes; b.Len() == len(b.String()).
----@return number r1 "int"
-function Builder:Len() end
 
 
 ---Cap
@@ -54,8 +44,24 @@ function Builder:Len() end
 -- Cap returns the capacity of the builder's underlying byte slice. It is the
 -- total space allocated for the string being built and includes any bytes
 -- already written.
----@return number r1 "int"
+---@return number|any r1 "int"
 function Builder:Cap() end
+
+
+---Grow
+---func(int)
+-- Grow grows b's capacity, if necessary, to guarantee space for
+-- another n bytes. After Grow(n), at least n bytes can be written to b
+-- without another allocation. If n is negative, Grow panics.
+---@param n number|any "int"
+function Builder:Grow(n) end
+
+
+---Len
+---func() int
+-- Len returns the number of accumulated bytes; b.Len() == len(b.String()).
+---@return number|any r1 "int"
+function Builder:Len() end
 
 
 ---Reset
@@ -64,22 +70,20 @@ function Builder:Cap() end
 function Builder:Reset() end
 
 
----Grow
----func(int)
--- Grow grows b's capacity, if necessary, to guarantee space for
--- another n bytes. After Grow(n), at least n bytes can be written to b
--- without another allocation. If n is negative, Grow panics.
----@param n number "int"
-function Builder:Grow(n) end
+---String
+---func() string
+-- String returns the accumulated string.
+---@return string|any r1 "string"
+function Builder:String() end
 
 
 ---Write
 ---func([]byte) (int, error)
 -- Write appends the contents of p to b's buffer.
 -- Write always returns len(p), nil.
----@param p string "[]byte"
----@return number r1 "int"
----@return string|nil r2 "error"
+---@param p string|any "[]byte"
+---@return number|any r1 "int"
+---@return string|nil|any r2 "error"
 function Builder:Write(p) end
 
 
@@ -87,8 +91,8 @@ function Builder:Write(p) end
 ---func(byte) error
 -- WriteByte appends the byte c to b's buffer.
 -- The returned error is always nil.
----@param c number "byte"
----@return string|nil r1 "error"
+---@param c number|any "byte"
+---@return string|nil|any r1 "error"
 function Builder:WriteByte(c) end
 
 
@@ -96,9 +100,9 @@ function Builder:WriteByte(c) end
 ---func(rune) (int, error)
 -- WriteRune appends the UTF-8 encoding of Unicode code point r to b's buffer.
 -- It returns the length of r and a nil error.
----@param r number "rune"
----@return number r1 "int"
----@return string|nil r2 "error"
+---@param r number|any "rune"
+---@return number|any r1 "int"
+---@return string|nil|any r2 "error"
 function Builder:WriteRune(r) end
 
 
@@ -106,11 +110,10 @@ function Builder:WriteRune(r) end
 ---func(string) (int, error)
 -- WriteString appends the contents of s to b's buffer.
 -- It returns the length of s and a nil error.
----@param s string "string"
----@return number r1 "int"
----@return string|nil r2 "error"
+---@param s string|any "string"
+---@return number|any r1 "int"
+---@return string|nil|any r2 "error"
 function Builder:WriteString(s) end
-
 
 -- A Reader implements the [io.Reader], [io.ReaderAt], [io.ByteReader], [io.ByteScanner],
 -- [io.RuneReader], [io.RuneScanner], [io.Seeker], and [io.WriterTo] interfaces by reading
@@ -120,24 +123,29 @@ function Builder:WriteString(s) end
 local Reader = {}
 strings.Reader = Reader
 
----create Go strings.Reader
+---check Type "*strings.Reader"
 ---@param value? any
----@return strings.Reader "Reader" 
+---@return boolean
+function Reader.Check(value) end
+
+---create Go "strings.Reader"
+---@param value? any
+---@return strings.Reader|any "*strings.Reader"
 function Reader.New(value) end
 
----create Go strings.Reader
----@param value? table
----@return strings.Reader "Reader" 
+---create Go "strings.Reader"
+---@param value? table|any
+---@return strings.Reader|any "*strings.Reader"
 function Reader.NewFromTable(value) end
 
----create Go strings.Reader
----@param value? string
----@return strings.Reader "Reader" 
+---create Go "strings.Reader"
+---@param value? string|any
+---@return strings.Reader|any "*strings.Reader"
 function Reader.NewFromJson(value) end
 
----create Go strings.Reader
----@param value? userdata
----@return strings.Reader "Reader" 
+---create Go "strings.Reader"
+---@param value? userdata|any
+---@return strings.Reader|any "*strings.Reader"
 function Reader.NewFromUserData(value) end
 
 
@@ -145,8 +153,61 @@ function Reader.NewFromUserData(value) end
 ---func() int
 -- Len returns the number of bytes of the unread portion of the
 -- string.
----@return number r1 "int"
+---@return number|any r1 "int"
 function Reader:Len() end
+
+
+---Read
+---func([]byte) (int, error)
+-- Read implements the [io.Reader] interface.
+---@param b string|any "[]byte"
+---@return number|any n "int"
+---@return string|nil|any err "error"
+function Reader:Read(b) end
+
+
+---ReadAt
+---func([]byte, int64) (int, error)
+-- ReadAt implements the [io.ReaderAt] interface.
+---@param b string|any "[]byte"
+---@param off number|any "int64"
+---@return number|any n "int"
+---@return string|nil|any err "error"
+function Reader:ReadAt(b, off) end
+
+
+---ReadByte
+---func() (byte, error)
+-- ReadByte implements the [io.ByteReader] interface.
+---@return number|any r1 "byte"
+---@return string|nil|any r2 "error"
+function Reader:ReadByte() end
+
+
+---ReadRune
+---func() (rune, int, error)
+-- ReadRune implements the [io.RuneReader] interface.
+---@return number|any ch "rune"
+---@return number|any size "int"
+---@return string|nil|any err "error"
+function Reader:ReadRune() end
+
+
+---Reset
+---func(string)
+-- Reset resets the [Reader] to be reading from s.
+---@param s string|any "string"
+function Reader:Reset(s) end
+
+
+---Seek
+---func(int64, int) (int64, error)
+-- Seek implements the [io.Seeker] interface.
+---@param offset number|any "int64"
+---@param whence number|any "int"
+---@return number|any r1 "int64"
+---@return string|nil|any r2 "error"
+function Reader:Seek(offset, whence) end
 
 
 ---Size
@@ -155,85 +216,31 @@ function Reader:Len() end
 -- Size is the number of bytes available for reading via [Reader.ReadAt].
 -- The returned value is always the same and is not affected by calls
 -- to any other method.
----@return number r1 "int64"
+---@return number|any r1 "int64"
 function Reader:Size() end
-
-
----Read
----func([]byte) (int, error)
--- Read implements the [io.Reader] interface.
----@param b string "[]byte"
----@return number n "int"
----@return string|nil err "error"
-function Reader:Read(b) end
-
-
----ReadAt
----func([]byte, int64) (int, error)
--- ReadAt implements the [io.ReaderAt] interface.
----@param b string "[]byte"
----@param off number "int64"
----@return number n "int"
----@return string|nil err "error"
-function Reader:ReadAt(b, off) end
-
-
----ReadByte
----func() (byte, error)
--- ReadByte implements the [io.ByteReader] interface.
----@return number r1 "byte"
----@return string|nil r2 "error"
-function Reader:ReadByte() end
 
 
 ---UnreadByte
 ---func() error
 -- UnreadByte implements the [io.ByteScanner] interface.
----@return string|nil r1 "error"
+---@return string|nil|any r1 "error"
 function Reader:UnreadByte() end
-
-
----ReadRune
----func() (rune, int, error)
--- ReadRune implements the [io.RuneReader] interface.
----@return number ch "rune"
----@return number size "int"
----@return string|nil err "error"
-function Reader:ReadRune() end
 
 
 ---UnreadRune
 ---func() error
 -- UnreadRune implements the [io.RuneScanner] interface.
----@return string|nil r1 "error"
+---@return string|nil|any r1 "error"
 function Reader:UnreadRune() end
-
-
----Seek
----func(int64, int) (int64, error)
--- Seek implements the [io.Seeker] interface.
----@param offset number "int64"
----@param whence number "int"
----@return number r1 "int64"
----@return string|nil r2 "error"
-function Reader:Seek(offset, whence) end
 
 
 ---WriteTo
 ---func(io.Writer) (int64, error)
 -- WriteTo implements the [io.WriterTo] interface.
----@param w io.Writer "io.Writer"
----@return number n "int64"
----@return string|nil err "error"
+---@param w io.Writer|any "io.Writer"
+---@return number|any n "int64"
+---@return string|nil|any err "error"
 function Reader:WriteTo(w) end
-
-
----Reset
----func(string)
--- Reset resets the [Reader] to be reading from s.
----@param s string "string"
-function Reader:Reset(s) end
-
 
 -- Replacer replaces a list of strings with replacements.
 -- It is safe for concurrent use by multiple goroutines.
@@ -241,42 +248,47 @@ function Reader:Reset(s) end
 local Replacer = {}
 strings.Replacer = Replacer
 
----create Go strings.Replacer
+---check Type "*strings.Replacer"
 ---@param value? any
----@return strings.Replacer "Replacer" 
+---@return boolean
+function Replacer.Check(value) end
+
+---create Go "strings.Replacer"
+---@param value? any
+---@return strings.Replacer|any "*strings.Replacer"
 function Replacer.New(value) end
 
----create Go strings.Replacer
----@param value? table
----@return strings.Replacer "Replacer" 
+---create Go "strings.Replacer"
+---@param value? table|any
+---@return strings.Replacer|any "*strings.Replacer"
 function Replacer.NewFromTable(value) end
 
----create Go strings.Replacer
----@param value? string
----@return strings.Replacer "Replacer" 
+---create Go "strings.Replacer"
+---@param value? string|any
+---@return strings.Replacer|any "*strings.Replacer"
 function Replacer.NewFromJson(value) end
 
----create Go strings.Replacer
----@param value? userdata
----@return strings.Replacer "Replacer" 
+---create Go "strings.Replacer"
+---@param value? userdata|any
+---@return strings.Replacer|any "*strings.Replacer"
 function Replacer.NewFromUserData(value) end
 
 
 ---Replace
 ---func(string) string
 -- Replace returns a copy of s with all replacements performed.
----@param s string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@return string|any r1 "string"
 function Replacer:Replace(s) end
 
 
 ---WriteString
 ---func(io.Writer, string) (int, error)
 -- WriteString writes s to w with all replacements performed.
----@param w io.Writer "io.Writer"
----@param s string "string"
----@return number n "int"
----@return string|nil err "error"
+---@param w io.Writer|any "io.Writer"
+---@param s string|any "string"
+---@return number|any n "int"
+---@return string|nil|any err "error"
 function Replacer:WriteString(w, s) end
 
 
@@ -303,8 +315,8 @@ function Replacer:WriteString(w, s) end
 -- profiling indicates that it is needed.
 -- For strings of length zero the string "" will be returned
 -- and no allocation is made.
----@param s string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@return string|any r1 "string"
 function strings.Clone(s) end
 
 
@@ -323,9 +335,9 @@ function strings.Clone(s) end
 -- Use Compare when you need to perform a three-way comparison (with
 -- [slices.SortFunc], for example). It is usually clearer and always faster
 -- to use the built-in string comparison operators ==, <, >, and so on.
----@param a string "string"
----@param b string "string"
----@return number r1 "int"
+---@param a string|any "string"
+---@param b string|any "string"
+---@return number|any r1 "int"
 function strings.Compare(a, b) end
 
 
@@ -334,9 +346,9 @@ function strings.Compare(a, b) end
 ---Contains
 ---func(string, string) bool
 -- Contains reports whether substr is within s.
----@param s string "string"
----@param substr string "string"
----@return boolean r1 "bool"
+---@param s string|any "string"
+---@param substr string|any "string"
+---@return boolean|any r1 "bool"
 function strings.Contains(s, substr) end
 
 
@@ -345,9 +357,9 @@ function strings.Contains(s, substr) end
 ---ContainsAny
 ---func(string, string) bool
 -- ContainsAny reports whether any Unicode code points in chars are within s.
----@param s string "string"
----@param chars string "string"
----@return boolean r1 "bool"
+---@param s string|any "string"
+---@param chars string|any "string"
+---@return boolean|any r1 "bool"
 function strings.ContainsAny(s, chars) end
 
 
@@ -356,9 +368,9 @@ function strings.ContainsAny(s, chars) end
 ---ContainsFunc
 ---func(string, func(rune) bool) bool
 -- ContainsFunc reports whether any Unicode code points r within s satisfy f(r).
----@param s string "string"
----@param f function "func(rune) bool"
----@return boolean r1 "bool"
+---@param s string|any "string"
+---@param f function|any "func(rune) bool"
+---@return boolean|any r1 "bool"
 function strings.ContainsFunc(s, f) end
 
 
@@ -367,9 +379,9 @@ function strings.ContainsFunc(s, f) end
 ---ContainsRune
 ---func(string, rune) bool
 -- ContainsRune reports whether the Unicode code point r is within s.
----@param s string "string"
----@param r number "rune"
----@return boolean r1 "bool"
+---@param s string|any "string"
+---@param r number|any "rune"
+---@return boolean|any r1 "bool"
 function strings.ContainsRune(s, r) end
 
 
@@ -380,9 +392,9 @@ function strings.ContainsRune(s, r) end
 ---func(string, string) int
 -- Count counts the number of non-overlapping instances of substr in s.
 -- If substr is an empty string, Count returns 1 + the number of Unicode code points in s.
----@param s string "string"
----@param substr string "string"
----@return number r1 "int"
+---@param s string|any "string"
+---@param substr string|any "string"
+---@return number|any r1 "int"
 function strings.Count(s, substr) end
 
 
@@ -397,11 +409,11 @@ function strings.Count(s, substr) end
 -- returning the text before and after sep.
 -- The found result reports whether sep appears in s.
 -- If sep does not appear in s, cut returns s, "", false.
----@param s string "string"
----@param sep string "string"
----@return string before "string"
----@return string after "string"
----@return boolean found "bool"
+---@param s string|any "string"
+---@param sep string|any "string"
+---@return string|any before "string"
+---@return string|any after "string"
+---@return boolean|any found "bool"
 function strings.Cut(s, sep) end
 
 
@@ -416,10 +428,10 @@ function strings.Cut(s, sep) end
 -- and reports whether it found the prefix.
 -- If s doesn't start with prefix, CutPrefix returns s, false.
 -- If prefix is the empty string, CutPrefix returns s, true.
----@param s string "string"
----@param prefix string "string"
----@return string after "string"
----@return boolean found "bool"
+---@param s string|any "string"
+---@param prefix string|any "string"
+---@return string|any after "string"
+---@return boolean|any found "bool"
 function strings.CutPrefix(s, prefix) end
 
 
@@ -434,10 +446,10 @@ function strings.CutPrefix(s, prefix) end
 -- and reports whether it found the suffix.
 -- If s doesn't end with suffix, CutSuffix returns s, false.
 -- If suffix is the empty string, CutSuffix returns s, true.
----@param s string "string"
----@param suffix string "string"
----@return string before "string"
----@return boolean found "bool"
+---@param s string|any "string"
+---@param suffix string|any "string"
+---@return string|any before "string"
+---@return boolean|any found "bool"
 function strings.CutSuffix(s, suffix) end
 
 
@@ -450,9 +462,9 @@ function strings.CutSuffix(s, suffix) end
 -- EqualFold reports whether s and t, interpreted as UTF-8 strings,
 -- are equal under simple Unicode case-folding, which is a more general
 -- form of case-insensitivity.
----@param s string "string"
----@param t string "string"
----@return boolean r1 "bool"
+---@param s string|any "string"
+---@param t string|any "string"
+---@return boolean|any r1 "bool"
 function strings.EqualFold(s, t) end
 
 
@@ -465,8 +477,8 @@ function strings.EqualFold(s, t) end
 -- Fields splits the string s around each instance of one or more consecutive white space
 -- characters, as defined by [unicode.IsSpace], returning a slice of substrings of s or an
 -- empty slice if s contains only white space.
----@param s string "string"
----@return string[] r1 "[]string"
+---@param s string|any "string"
+---@return string[]|any r1 "[]string"
 function strings.Fields(s) end
 
 
@@ -485,9 +497,9 @@ function strings.Fields(s) end
 -- 
 -- FieldsFunc makes no guarantees about the order in which it calls f(c)
 -- and assumes that f always returns the same value for a given c.
----@param s string "string"
----@param f function "func(rune) bool"
----@return string[] r1 "[]string"
+---@param s string|any "string"
+---@param f function|any "func(rune) bool"
+---@return string[]|any r1 "[]string"
 function strings.FieldsFunc(s, f) end
 
 
@@ -502,9 +514,9 @@ function strings.FieldsFunc(s, f) end
 -- Unicode code points satisfying f(c).
 -- The iterator yields the same strings that would be returned by [FieldsFunc](s),
 -- but without constructing the slice.
----@param s string "string"
----@param f function "func(rune) bool"
----@return iter.Seq[string] r1 "iter.Seq"
+---@param s string|any "string"
+---@param f function|any "func(rune) bool"
+---@return iter.Seq[string]|any r1 "iter.Seq"
 function strings.FieldsFuncSeq(s, f) end
 
 
@@ -519,8 +531,8 @@ function strings.FieldsFuncSeq(s, f) end
 -- whitespace characters, as defined by [unicode.IsSpace].
 -- The iterator yields the same strings that would be returned by [Fields](s),
 -- but without constructing the slice.
----@param s string "string"
----@return iter.Seq[string] r1 "iter.Seq"
+---@param s string|any "string"
+---@return iter.Seq[string]|any r1 "iter.Seq"
 function strings.FieldsSeq(s) end
 
 
@@ -529,9 +541,9 @@ function strings.FieldsSeq(s) end
 ---HasPrefix
 ---func(string, string) bool
 -- HasPrefix reports whether the string s begins with prefix.
----@param s string "string"
----@param prefix string "string"
----@return boolean r1 "bool"
+---@param s string|any "string"
+---@param prefix string|any "string"
+---@return boolean|any r1 "bool"
 function strings.HasPrefix(s, prefix) end
 
 
@@ -540,9 +552,9 @@ function strings.HasPrefix(s, prefix) end
 ---HasSuffix
 ---func(string, string) bool
 -- HasSuffix reports whether the string s ends with suffix.
----@param s string "string"
----@param suffix string "string"
----@return boolean r1 "bool"
+---@param s string|any "string"
+---@param suffix string|any "string"
+---@return boolean|any r1 "bool"
 function strings.HasSuffix(s, suffix) end
 
 
@@ -551,9 +563,9 @@ function strings.HasSuffix(s, suffix) end
 ---Index
 ---func(string, string) int
 -- Index returns the index of the first instance of substr in s, or -1 if substr is not present in s.
----@param s string "string"
----@param substr string "string"
----@return number r1 "int"
+---@param s string|any "string"
+---@param substr string|any "string"
+---@return number|any r1 "int"
 function strings.Index(s, substr) end
 
 
@@ -564,9 +576,9 @@ function strings.Index(s, substr) end
 ---func(string, string) int
 -- IndexAny returns the index of the first instance of any Unicode code point
 -- from chars in s, or -1 if no Unicode code point from chars is present in s.
----@param s string "string"
----@param chars string "string"
----@return number r1 "int"
+---@param s string|any "string"
+---@param chars string|any "string"
+---@return number|any r1 "int"
 function strings.IndexAny(s, chars) end
 
 
@@ -575,9 +587,9 @@ function strings.IndexAny(s, chars) end
 ---IndexByte
 ---func(string, byte) int
 -- IndexByte returns the index of the first instance of c in s, or -1 if c is not present in s.
----@param s string "string"
----@param c number "byte"
----@return number r1 "int"
+---@param s string|any "string"
+---@param c number|any "byte"
+---@return number|any r1 "int"
 function strings.IndexByte(s, c) end
 
 
@@ -588,9 +600,9 @@ function strings.IndexByte(s, c) end
 ---func(string, func(rune) bool) int
 -- IndexFunc returns the index into s of the first Unicode
 -- code point satisfying f(c), or -1 if none do.
----@param s string "string"
----@param f function "func(rune) bool"
----@return number r1 "int"
+---@param s string|any "string"
+---@param f function|any "func(rune) bool"
+---@return number|any r1 "int"
 function strings.IndexFunc(s, f) end
 
 
@@ -605,9 +617,9 @@ function strings.IndexFunc(s, f) end
 -- r, or -1 if rune is not present in s.
 -- If r is [utf8.RuneError], it returns the first instance of any
 -- invalid UTF-8 byte sequence.
----@param s string "string"
----@param r number "rune"
----@return number r1 "int"
+---@param s string|any "string"
+---@param r number|any "rune"
+---@return number|any r1 "int"
 function strings.IndexRune(s, r) end
 
 
@@ -618,9 +630,9 @@ function strings.IndexRune(s, r) end
 ---func([]string, string) string
 -- Join concatenates the elements of its first argument to create a single string. The separator
 -- string sep is placed between elements in the resulting string.
----@param elems string[] "[]string"
----@param sep string "string"
----@return string r1 "string"
+---@param elems string[]|any "[]string"
+---@param sep string|any "string"
+---@return string|any r1 "string"
 function strings.Join(elems, sep) end
 
 
@@ -629,9 +641,9 @@ function strings.Join(elems, sep) end
 ---LastIndex
 ---func(string, string) int
 -- LastIndex returns the index of the last instance of substr in s, or -1 if substr is not present in s.
----@param s string "string"
----@param substr string "string"
----@return number r1 "int"
+---@param s string|any "string"
+---@param substr string|any "string"
+---@return number|any r1 "int"
 function strings.LastIndex(s, substr) end
 
 
@@ -644,9 +656,9 @@ function strings.LastIndex(s, substr) end
 -- LastIndexAny returns the index of the last instance of any Unicode code
 -- point from chars in s, or -1 if no Unicode code point from chars is
 -- present in s.
----@param s string "string"
----@param chars string "string"
----@return number r1 "int"
+---@param s string|any "string"
+---@param chars string|any "string"
+---@return number|any r1 "int"
 function strings.LastIndexAny(s, chars) end
 
 
@@ -655,9 +667,9 @@ function strings.LastIndexAny(s, chars) end
 ---LastIndexByte
 ---func(string, byte) int
 -- LastIndexByte returns the index of the last instance of c in s, or -1 if c is not present in s.
----@param s string "string"
----@param c number "byte"
----@return number r1 "int"
+---@param s string|any "string"
+---@param c number|any "byte"
+---@return number|any r1 "int"
 function strings.LastIndexByte(s, c) end
 
 
@@ -668,9 +680,9 @@ function strings.LastIndexByte(s, c) end
 ---func(string, func(rune) bool) int
 -- LastIndexFunc returns the index into s of the last
 -- Unicode code point satisfying f(c), or -1 if none do.
----@param s string "string"
----@param f function "func(rune) bool"
----@return number r1 "int"
+---@param s string|any "string"
+---@param f function|any "func(rune) bool"
+---@return number|any r1 "int"
 function strings.LastIndexFunc(s, f) end
 
 
@@ -687,8 +699,8 @@ function strings.LastIndexFunc(s, f) end
 -- If s is empty, the iterator yields no lines at all.
 -- If s does not end in a newline, the final yielded line will not end in a newline.
 -- It returns a single-use iterator.
----@param s string "string"
----@return iter.Seq[string] r1 "iter.Seq"
+---@param s string|any "string"
+---@return iter.Seq[string]|any r1 "iter.Seq"
 function strings.Lines(s) end
 
 
@@ -701,9 +713,9 @@ function strings.Lines(s) end
 -- Map returns a copy of the string s with all its characters modified
 -- according to the mapping function. If mapping returns a negative value, the character is
 -- dropped from the string with no replacement.
----@param mapping function "func(rune) rune"
----@param s string "string"
----@return string r1 "string"
+---@param mapping function|any "func(rune) rune"
+---@param s string|any "string"
+---@return string|any r1 "string"
 function strings.Map(mapping, s) end
 
 
@@ -714,8 +726,8 @@ function strings.Map(mapping, s) end
 ---func(string) *strings.Reader
 -- NewReader returns a new [Reader] reading from s.
 -- It is similar to [bytes.NewBufferString] but more efficient and non-writable.
----@param s string "string"
----@return strings.Reader r1 "*strings.Reader"
+---@param s string|any "string"
+---@return strings.Reader|any r1 "*strings.Reader"
 function strings.NewReader(s) end
 
 
@@ -734,8 +746,8 @@ function strings.NewReader(s) end
 -- comparisons are done in argument order.
 -- 
 -- NewReplacer panics if given an odd number of arguments.
----@param ... string "[]string"
----@return strings.Replacer r1 "*strings.Replacer"
+---@param ... string|any "[]string"
+---@return strings.Replacer|any r1 "*strings.Replacer"
 function strings.NewReplacer(...) end
 
 
@@ -750,9 +762,9 @@ function strings.NewReplacer(...) end
 -- 
 -- It panics if count is negative or if the result of (len(s) * count)
 -- overflows.
----@param s string "string"
----@param count number "int"
----@return string r1 "string"
+---@param s string|any "string"
+---@param count number|any "int"
+---@return string|any r1 "string"
 function strings.Repeat(s, count) end
 
 
@@ -771,11 +783,11 @@ function strings.Repeat(s, count) end
 -- and after each UTF-8 sequence, yielding up to k+1 replacements
 -- for a k-rune string.
 -- If n < 0, there is no limit on the number of replacements.
----@param s string "string"
----@param old string "string"
----@param new string "string"
----@param n number "int"
----@return string r1 "string"
+---@param s string|any "string"
+---@param old string|any "string"
+---@param new string|any "string"
+---@param n number|any "int"
+---@return string|any r1 "string"
 function strings.Replace(s, old, new, n) end
 
 
@@ -792,10 +804,10 @@ function strings.Replace(s, old, new, n) end
 -- If old is empty, it matches at the beginning of the string
 -- and after each UTF-8 sequence, yielding up to k+1 replacements
 -- for a k-rune string.
----@param s string "string"
----@param old string "string"
----@param new string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@param old string|any "string"
+---@param new string|any "string"
+---@return string|any r1 "string"
 function strings.ReplaceAll(s, old, new) end
 
 
@@ -826,9 +838,9 @@ function strings.ReplaceAll(s, old, new) end
 -- It is equivalent to [SplitN] with a count of -1.
 -- 
 -- To split around the first instance of a separator, see [Cut].
----@param s string "string"
----@param sep string "string"
----@return string[] r1 "[]string"
+---@param s string|any "string"
+---@param sep string|any "string"
+---@return string[]|any r1 "[]string"
 function strings.Split(s, sep) end
 
 
@@ -855,9 +867,9 @@ function strings.Split(s, sep) end
 -- both s and sep are empty, SplitAfter returns an empty slice.
 -- 
 -- It is equivalent to [SplitAfterN] with a count of -1.
----@param s string "string"
----@param sep string "string"
----@return string[] r1 "[]string"
+---@param s string|any "string"
+---@param sep string|any "string"
+---@return string[]|any r1 "[]string"
 function strings.SplitAfter(s, sep) end
 
 
@@ -884,10 +896,10 @@ function strings.SplitAfter(s, sep) end
 -- 
 -- Edge cases for s and sep (for example, empty strings) are handled
 -- as described in the documentation for [SplitAfter].
----@param s string "string"
----@param sep string "string"
----@param n number "int"
----@return string[] r1 "[]string"
+---@param s string|any "string"
+---@param sep string|any "string"
+---@param n number|any "int"
+---@return string[]|any r1 "[]string"
 function strings.SplitAfterN(s, sep, n) end
 
 
@@ -902,9 +914,9 @@ function strings.SplitAfterN(s, sep, n) end
 -- The iterator yields the same strings that would be returned by [SplitAfter](s, sep),
 -- but without constructing the slice.
 -- It returns a single-use iterator.
----@param s string "string"
----@param sep string "string"
----@return iter.Seq[string] r1 "iter.Seq"
+---@param s string|any "string"
+---@param sep string|any "string"
+---@return iter.Seq[string]|any r1 "iter.Seq"
 function strings.SplitAfterSeq(s, sep) end
 
 
@@ -935,10 +947,10 @@ function strings.SplitAfterSeq(s, sep) end
 -- as described in the documentation for [Split].
 -- 
 -- To split around the first instance of a separator, see [Cut].
----@param s string "string"
----@param sep string "string"
----@param n number "int"
----@return string[] r1 "[]string"
+---@param s string|any "string"
+---@param sep string|any "string"
+---@param n number|any "int"
+---@return string[]|any r1 "[]string"
 function strings.SplitN(s, sep, n) end
 
 
@@ -953,9 +965,9 @@ function strings.SplitN(s, sep, n) end
 -- The iterator yields the same strings that would be returned by [Split](s, sep),
 -- but without constructing the slice.
 -- It returns a single-use iterator.
----@param s string "string"
----@param sep string "string"
----@return iter.Seq[string] r1 "iter.Seq"
+---@param s string|any "string"
+---@param sep string|any "string"
+---@return iter.Seq[string]|any r1 "iter.Seq"
 function strings.SplitSeq(s, sep) end
 
 
@@ -972,8 +984,8 @@ function strings.SplitSeq(s, sep) end
 -- 
 -- Deprecated: The rule Title uses for word boundaries does not handle Unicode
 -- punctuation properly. Use golang.org/x/text/cases instead.
----@param s string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@return string|any r1 "string"
 function strings.Title(s) end
 
 
@@ -982,8 +994,8 @@ function strings.Title(s) end
 ---ToLower
 ---func(string) string
 -- ToLower returns s with all Unicode letters mapped to their lower case.
----@param s string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@return string|any r1 "string"
 function strings.ToLower(s) end
 
 
@@ -994,9 +1006,9 @@ function strings.ToLower(s) end
 ---func(unicode.SpecialCase, string) string
 -- ToLowerSpecial returns a copy of the string s with all Unicode letters mapped to their
 -- lower case using the case mapping specified by c.
----@param c unicode.SpecialCase "unicode.SpecialCase"
----@param s string "string"
----@return string r1 "string"
+---@param c unicode.SpecialCase|any "unicode.SpecialCase"
+---@param s string|any "string"
+---@return string|any r1 "string"
 function strings.ToLowerSpecial(c, s) end
 
 
@@ -1007,8 +1019,8 @@ function strings.ToLowerSpecial(c, s) end
 ---func(string) string
 -- ToTitle returns a copy of the string s with all Unicode letters mapped to
 -- their Unicode title case.
----@param s string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@return string|any r1 "string"
 function strings.ToTitle(s) end
 
 
@@ -1019,9 +1031,9 @@ function strings.ToTitle(s) end
 ---func(unicode.SpecialCase, string) string
 -- ToTitleSpecial returns a copy of the string s with all Unicode letters mapped to their
 -- Unicode title case, giving priority to the special casing rules.
----@param c unicode.SpecialCase "unicode.SpecialCase"
----@param s string "string"
----@return string r1 "string"
+---@param c unicode.SpecialCase|any "unicode.SpecialCase"
+---@param s string|any "string"
+---@return string|any r1 "string"
 function strings.ToTitleSpecial(c, s) end
 
 
@@ -1030,8 +1042,8 @@ function strings.ToTitleSpecial(c, s) end
 ---ToUpper
 ---func(string) string
 -- ToUpper returns s with all Unicode letters mapped to their upper case.
----@param s string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@return string|any r1 "string"
 function strings.ToUpper(s) end
 
 
@@ -1042,9 +1054,9 @@ function strings.ToUpper(s) end
 ---func(unicode.SpecialCase, string) string
 -- ToUpperSpecial returns a copy of the string s with all Unicode letters mapped to their
 -- upper case using the case mapping specified by c.
----@param c unicode.SpecialCase "unicode.SpecialCase"
----@param s string "string"
----@return string r1 "string"
+---@param c unicode.SpecialCase|any "unicode.SpecialCase"
+---@param s string|any "string"
+---@return string|any r1 "string"
 function strings.ToUpperSpecial(c, s) end
 
 
@@ -1055,9 +1067,9 @@ function strings.ToUpperSpecial(c, s) end
 ---func(string, string) string
 -- ToValidUTF8 returns a copy of the string s with each run of invalid UTF-8 byte sequences
 -- replaced by the replacement string, which may be empty.
----@param s string "string"
----@param replacement string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@param replacement string|any "string"
+---@return string|any r1 "string"
 function strings.ToValidUTF8(s, replacement) end
 
 
@@ -1068,9 +1080,9 @@ function strings.ToValidUTF8(s, replacement) end
 ---func(string, string) string
 -- Trim returns a slice of the string s with all leading and
 -- trailing Unicode code points contained in cutset removed.
----@param s string "string"
----@param cutset string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@param cutset string|any "string"
+---@return string|any r1 "string"
 function strings.Trim(s, cutset) end
 
 
@@ -1081,9 +1093,9 @@ function strings.Trim(s, cutset) end
 ---func(string, func(rune) bool) string
 -- TrimFunc returns a slice of the string s with all leading
 -- and trailing Unicode code points c satisfying f(c) removed.
----@param s string "string"
----@param f function "func(rune) bool"
----@return string r1 "string"
+---@param s string|any "string"
+---@param f function|any "func(rune) bool"
+---@return string|any r1 "string"
 function strings.TrimFunc(s, f) end
 
 
@@ -1098,9 +1110,9 @@ function strings.TrimFunc(s, f) end
 -- Unicode code points contained in cutset removed.
 -- 
 -- To remove a prefix, use [TrimPrefix] instead.
----@param s string "string"
----@param cutset string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@param cutset string|any "string"
+---@return string|any r1 "string"
 function strings.TrimLeft(s, cutset) end
 
 
@@ -1111,9 +1123,9 @@ function strings.TrimLeft(s, cutset) end
 ---func(string, func(rune) bool) string
 -- TrimLeftFunc returns a slice of the string s with all leading
 -- Unicode code points c satisfying f(c) removed.
----@param s string "string"
----@param f function "func(rune) bool"
----@return string r1 "string"
+---@param s string|any "string"
+---@param f function|any "func(rune) bool"
+---@return string|any r1 "string"
 function strings.TrimLeftFunc(s, f) end
 
 
@@ -1124,9 +1136,9 @@ function strings.TrimLeftFunc(s, f) end
 ---func(string, string) string
 -- TrimPrefix returns s without the provided leading prefix string.
 -- If s doesn't start with prefix, s is returned unchanged.
----@param s string "string"
----@param prefix string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@param prefix string|any "string"
+---@return string|any r1 "string"
 function strings.TrimPrefix(s, prefix) end
 
 
@@ -1141,9 +1153,9 @@ function strings.TrimPrefix(s, prefix) end
 -- Unicode code points contained in cutset removed.
 -- 
 -- To remove a suffix, use [TrimSuffix] instead.
----@param s string "string"
----@param cutset string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@param cutset string|any "string"
+---@return string|any r1 "string"
 function strings.TrimRight(s, cutset) end
 
 
@@ -1154,9 +1166,9 @@ function strings.TrimRight(s, cutset) end
 ---func(string, func(rune) bool) string
 -- TrimRightFunc returns a slice of the string s with all trailing
 -- Unicode code points c satisfying f(c) removed.
----@param s string "string"
----@param f function "func(rune) bool"
----@return string r1 "string"
+---@param s string|any "string"
+---@param f function|any "func(rune) bool"
+---@return string|any r1 "string"
 function strings.TrimRightFunc(s, f) end
 
 
@@ -1167,8 +1179,8 @@ function strings.TrimRightFunc(s, f) end
 ---func(string) string
 -- TrimSpace returns a slice of the string s, with all leading
 -- and trailing white space removed, as defined by Unicode.
----@param s string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@return string|any r1 "string"
 function strings.TrimSpace(s) end
 
 
@@ -1179,15 +1191,10 @@ function strings.TrimSpace(s) end
 ---func(string, string) string
 -- TrimSuffix returns s without the provided trailing suffix string.
 -- If s doesn't end with suffix, s is returned unchanged.
----@param s string "string"
----@param suffix string "string"
----@return string r1 "string"
+---@param s string|any "string"
+---@param suffix string|any "string"
+---@return string|any r1 "string"
 function strings.TrimSuffix(s, suffix) end
-
-
-
-
-
 
 
 

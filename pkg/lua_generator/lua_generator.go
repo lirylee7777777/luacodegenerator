@@ -9,6 +9,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+// require的包名
 var LuaPackageName = "generator"
 
 // ============================================================
@@ -28,17 +29,7 @@ var LuaPackageName = "generator"
 // 返回:
 //   - *generator.Config: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToConfig(L *lua.LState, lv lua.LValue) *generator.Config {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*generator.Config)
-	if !ok {
-		L.ArgError(1, "is not '*generator.Config'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*generator.Config](L, lv)
 }
 
 // ConfigToLuaValue 将 Go *generator.Config 对象转换为 Lua 值
@@ -49,88 +40,12 @@ func LuaValueToConfig(L *lua.LState, lv lua.LValue) *generator.Config {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func ConfigToLuaValue(L *lua.LState, obj *generator.Config) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "generator.Config")
-}
-
-// lua_Config_OutputDir_getter 获取 Config.OutputDir 字段值
-// Lua 用法: local value = obj.OutputDir
-func lua_Config_OutputDir_getter(L *lua.LState, obj *generator.Config) int {
-	var OutputDir = lua.LString(obj.OutputDir)
-	L.Push(OutputDir)
-	return 1
-}
-
-// lua_Config_OutputDir_setter 设置 Config.OutputDir 字段值
-// Lua 用法: obj.OutputDir = value
-func lua_Config_OutputDir_setter(L *lua.LState, obj *generator.Config, index int) int {
-	var OutputDir = (string)(lua.LVAsString(L.Get(index)))
-	obj.OutputDir = OutputDir
-	return 0
-}
-
-// lua_Config_PackageName_getter 获取 Config.PackageName 字段值
-// Lua 用法: local value = obj.PackageName
-func lua_Config_PackageName_getter(L *lua.LState, obj *generator.Config) int {
-	var PackageName = lua.LString(obj.PackageName)
-	L.Push(PackageName)
-	return 1
-}
-
-// lua_Config_PackageName_setter 设置 Config.PackageName 字段值
-// Lua 用法: obj.PackageName = value
-func lua_Config_PackageName_setter(L *lua.LState, obj *generator.Config, index int) int {
-	var PackageName = (string)(lua.LVAsString(L.Get(index)))
-	obj.PackageName = PackageName
-	return 0
-}
-
-// lua_Config_TemplateDir_getter 获取 Config.TemplateDir 字段值
-// Lua 用法: local value = obj.TemplateDir
-func lua_Config_TemplateDir_getter(L *lua.LState, obj *generator.Config) int {
-	var TemplateDir = lua.LString(obj.TemplateDir)
-	L.Push(TemplateDir)
-	return 1
-}
-
-// lua_Config_TemplateDir_setter 设置 Config.TemplateDir 字段值
-// Lua 用法: obj.TemplateDir = value
-func lua_Config_TemplateDir_setter(L *lua.LState, obj *generator.Config, index int) int {
-	var TemplateDir = (string)(lua.LVAsString(L.Get(index)))
-	obj.TemplateDir = TemplateDir
-	return 0
-}
-
-// lua_Config_ExcludeTypes_getter 获取 Config.ExcludeTypes 字段值
-// Lua 用法: local value = obj.ExcludeTypes
-func lua_Config_ExcludeTypes_getter(L *lua.LState, obj *generator.Config) int {
-	var ExcludeTypes = L.NewTable()
-	if len(obj.ExcludeTypes) > 0 {
-		for _, gv := range obj.ExcludeTypes {
-			var ExcludeTypes_item = lua.LString(gv)
-			ExcludeTypes.Append(ExcludeTypes_item)
-		}
-	}
-	L.Push(ExcludeTypes)
-	return 1
-}
-
-// lua_Config_ExcludeTypes_setter 设置 Config.ExcludeTypes 字段值
-// Lua 用法: obj.ExcludeTypes = value
-func lua_Config_ExcludeTypes_setter(L *lua.LState, obj *generator.Config, index int) int {
-	var ExcludeTypes = []string{}
-	if tb, ok := (L.Get(index)).(*lua.LTable); ok {
-		for i, len := 1, tb.Len(); i <= len; i++ {
-			var gv = (string)(lua.LVAsString(tb.RawGetInt(i)))
-			ExcludeTypes = append(ExcludeTypes, gv)
-		}
-	}
-	obj.ExcludeTypes = ExcludeTypes
-	return 0
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 // lua_Config_ExcludeFuncs_getter 获取 Config.ExcludeFuncs 字段值
 // Lua 用法: local value = obj.ExcludeFuncs
-func lua_Config_ExcludeFuncs_getter(L *lua.LState, obj *generator.Config) int {
+func lua_Config_ExcludeFuncs_getter(L *lua.LState, obj *generator.Config) lua.LValue {
 	var ExcludeFuncs = L.NewTable()
 	if len(obj.ExcludeFuncs) > 0 {
 		for _, gv := range obj.ExcludeFuncs {
@@ -138,8 +53,7 @@ func lua_Config_ExcludeFuncs_getter(L *lua.LState, obj *generator.Config) int {
 			ExcludeFuncs.Append(ExcludeFuncs_item)
 		}
 	}
-	L.Push(ExcludeFuncs)
-	return 1
+	return ExcludeFuncs
 }
 
 // lua_Config_ExcludeFuncs_setter 设置 Config.ExcludeFuncs 字段值
@@ -156,37 +70,36 @@ func lua_Config_ExcludeFuncs_setter(L *lua.LState, obj *generator.Config, index 
 	return 0
 }
 
-// lua_Config_IncludeTypes_getter 获取 Config.IncludeTypes 字段值
-// Lua 用法: local value = obj.IncludeTypes
-func lua_Config_IncludeTypes_getter(L *lua.LState, obj *generator.Config) int {
-	var IncludeTypes = L.NewTable()
-	if len(obj.IncludeTypes) > 0 {
-		for _, gv := range obj.IncludeTypes {
-			var IncludeTypes_item = lua.LString(gv)
-			IncludeTypes.Append(IncludeTypes_item)
+// lua_Config_ExcludeTypes_getter 获取 Config.ExcludeTypes 字段值
+// Lua 用法: local value = obj.ExcludeTypes
+func lua_Config_ExcludeTypes_getter(L *lua.LState, obj *generator.Config) lua.LValue {
+	var ExcludeTypes = L.NewTable()
+	if len(obj.ExcludeTypes) > 0 {
+		for _, gv := range obj.ExcludeTypes {
+			var ExcludeTypes_item = lua.LString(gv)
+			ExcludeTypes.Append(ExcludeTypes_item)
 		}
 	}
-	L.Push(IncludeTypes)
-	return 1
+	return ExcludeTypes
 }
 
-// lua_Config_IncludeTypes_setter 设置 Config.IncludeTypes 字段值
-// Lua 用法: obj.IncludeTypes = value
-func lua_Config_IncludeTypes_setter(L *lua.LState, obj *generator.Config, index int) int {
-	var IncludeTypes = []string{}
+// lua_Config_ExcludeTypes_setter 设置 Config.ExcludeTypes 字段值
+// Lua 用法: obj.ExcludeTypes = value
+func lua_Config_ExcludeTypes_setter(L *lua.LState, obj *generator.Config, index int) int {
+	var ExcludeTypes = []string{}
 	if tb, ok := (L.Get(index)).(*lua.LTable); ok {
 		for i, len := 1, tb.Len(); i <= len; i++ {
 			var gv = (string)(lua.LVAsString(tb.RawGetInt(i)))
-			IncludeTypes = append(IncludeTypes, gv)
+			ExcludeTypes = append(ExcludeTypes, gv)
 		}
 	}
-	obj.IncludeTypes = IncludeTypes
+	obj.ExcludeTypes = ExcludeTypes
 	return 0
 }
 
 // lua_Config_IncludeFuncs_getter 获取 Config.IncludeFuncs 字段值
 // Lua 用法: local value = obj.IncludeFuncs
-func lua_Config_IncludeFuncs_getter(L *lua.LState, obj *generator.Config) int {
+func lua_Config_IncludeFuncs_getter(L *lua.LState, obj *generator.Config) lua.LValue {
 	var IncludeFuncs = L.NewTable()
 	if len(obj.IncludeFuncs) > 0 {
 		for _, gv := range obj.IncludeFuncs {
@@ -194,8 +107,7 @@ func lua_Config_IncludeFuncs_getter(L *lua.LState, obj *generator.Config) int {
 			IncludeFuncs.Append(IncludeFuncs_item)
 		}
 	}
-	L.Push(IncludeFuncs)
-	return 1
+	return IncludeFuncs
 }
 
 // lua_Config_IncludeFuncs_setter 设置 Config.IncludeFuncs 字段值
@@ -212,68 +124,114 @@ func lua_Config_IncludeFuncs_setter(L *lua.LState, obj *generator.Config, index 
 	return 0
 }
 
+// lua_Config_IncludeTypes_getter 获取 Config.IncludeTypes 字段值
+// Lua 用法: local value = obj.IncludeTypes
+func lua_Config_IncludeTypes_getter(L *lua.LState, obj *generator.Config) lua.LValue {
+	var IncludeTypes = L.NewTable()
+	if len(obj.IncludeTypes) > 0 {
+		for _, gv := range obj.IncludeTypes {
+			var IncludeTypes_item = lua.LString(gv)
+			IncludeTypes.Append(IncludeTypes_item)
+		}
+	}
+	return IncludeTypes
+}
+
+// lua_Config_IncludeTypes_setter 设置 Config.IncludeTypes 字段值
+// Lua 用法: obj.IncludeTypes = value
+func lua_Config_IncludeTypes_setter(L *lua.LState, obj *generator.Config, index int) int {
+	var IncludeTypes = []string{}
+	if tb, ok := (L.Get(index)).(*lua.LTable); ok {
+		for i, len := 1, tb.Len(); i <= len; i++ {
+			var gv = (string)(lua.LVAsString(tb.RawGetInt(i)))
+			IncludeTypes = append(IncludeTypes, gv)
+		}
+	}
+	obj.IncludeTypes = IncludeTypes
+	return 0
+}
+
+// lua_Config_OutputDir_getter 获取 Config.OutputDir 字段值
+// Lua 用法: local value = obj.OutputDir
+func lua_Config_OutputDir_getter(L *lua.LState, obj *generator.Config) lua.LValue {
+	var OutputDir = lua.LString(obj.OutputDir)
+	return OutputDir
+}
+
+// lua_Config_OutputDir_setter 设置 Config.OutputDir 字段值
+// Lua 用法: obj.OutputDir = value
+func lua_Config_OutputDir_setter(L *lua.LState, obj *generator.Config, index int) int {
+	var OutputDir = (string)(lua.LVAsString(L.Get(index)))
+	obj.OutputDir = OutputDir
+	return 0
+}
+
+// lua_Config_PackageName_getter 获取 Config.PackageName 字段值
+// Lua 用法: local value = obj.PackageName
+func lua_Config_PackageName_getter(L *lua.LState, obj *generator.Config) lua.LValue {
+	var PackageName = lua.LString(obj.PackageName)
+	return PackageName
+}
+
+// lua_Config_PackageName_setter 设置 Config.PackageName 字段值
+// Lua 用法: obj.PackageName = value
+func lua_Config_PackageName_setter(L *lua.LState, obj *generator.Config, index int) int {
+	var PackageName = (string)(lua.LVAsString(L.Get(index)))
+	obj.PackageName = PackageName
+	return 0
+}
+
+// lua_Config_TemplateDir_getter 获取 Config.TemplateDir 字段值
+// Lua 用法: local value = obj.TemplateDir
+func lua_Config_TemplateDir_getter(L *lua.LState, obj *generator.Config) lua.LValue {
+	var TemplateDir = lua.LString(obj.TemplateDir)
+	return TemplateDir
+}
+
+// lua_Config_TemplateDir_setter 设置 Config.TemplateDir 字段值
+// Lua 用法: obj.TemplateDir = value
+func lua_Config_TemplateDir_setter(L *lua.LState, obj *generator.Config, index int) int {
+	var TemplateDir = (string)(lua.LVAsString(L.Get(index)))
+	obj.TemplateDir = TemplateDir
+	return 0
+}
+
 // registerConfig 注册 Config 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerConfig(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("generator.Config")
+
+	mt := converter.RegisterTypeMetatable[*generator.Config](L)
+	L.SetField(mt, "__metatable", lua.LString("generator.Config"))
+	getter := map[string]func(L *lua.LState, obj *generator.Config) lua.LValue{
+		"ExcludeFuncs": lua_Config_ExcludeFuncs_getter,
+		"ExcludeTypes": lua_Config_ExcludeTypes_getter,
+		"IncludeFuncs": lua_Config_IncludeFuncs_getter,
+		"IncludeTypes": lua_Config_IncludeTypes_getter,
+		"OutputDir":    lua_Config_OutputDir_getter,
+		"PackageName":  lua_Config_PackageName_getter,
+		"TemplateDir":  lua_Config_TemplateDir_getter,
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToConfig(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "OutputDir":
-				return lua_Config_OutputDir_getter(L, obj)
-			case "PackageName":
-				return lua_Config_PackageName_getter(L, obj)
-			case "TemplateDir":
-				return lua_Config_TemplateDir_getter(L, obj)
-			case "ExcludeTypes":
-				return lua_Config_ExcludeTypes_getter(L, obj)
-			case "ExcludeFuncs":
-				return lua_Config_ExcludeFuncs_getter(L, obj)
-			case "IncludeTypes":
-				return lua_Config_IncludeTypes_getter(L, obj)
-			case "IncludeFuncs":
-				return lua_Config_IncludeFuncs_getter(L, obj)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToConfig)))
+
+	setter := map[string]func(L *lua.LState, obj *generator.Config, idx int) int{
+		"ExcludeFuncs": lua_Config_ExcludeFuncs_setter,
+		"ExcludeTypes": lua_Config_ExcludeTypes_setter,
+		"IncludeFuncs": lua_Config_IncludeFuncs_setter,
+		"IncludeTypes": lua_Config_IncludeTypes_setter,
+		"OutputDir":    lua_Config_OutputDir_setter,
+		"PackageName":  lua_Config_PackageName_setter,
+		"TemplateDir":  lua_Config_TemplateDir_setter,
+	}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToConfig(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "OutputDir":
-				return lua_Config_OutputDir_setter(L, obj, 3)
-			case "PackageName":
-				return lua_Config_PackageName_setter(L, obj, 3)
-			case "TemplateDir":
-				return lua_Config_TemplateDir_setter(L, obj, 3)
-			case "ExcludeTypes":
-				return lua_Config_ExcludeTypes_setter(L, obj, 3)
-			case "ExcludeFuncs":
-				return lua_Config_ExcludeFuncs_setter(L, obj, 3)
-			case "IncludeTypes":
-				return lua_Config_IncludeTypes_setter(L, obj, 3)
-			case "IncludeFuncs":
-				return lua_Config_IncludeFuncs_setter(L, obj, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToConfig)))
 
 	// 注册构造方法
 	creatorFunc := func() *generator.Config { return new(generator.Config) }
 	convertFunc := ConfigToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Config"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*generator.Config](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -298,17 +256,7 @@ func registerConfig(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *generator.Generator: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToGenerator(L *lua.LState, lv lua.LValue) *generator.Generator {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*generator.Generator)
-	if !ok {
-		L.ArgError(1, "is not '*generator.Generator'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*generator.Generator](L, lv)
 }
 
 // GeneratorToLuaValue 将 Go *generator.Generator 对象转换为 Lua 值
@@ -319,54 +267,7 @@ func LuaValueToGenerator(L *lua.LState, lv lua.LValue) *generator.Generator {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func GeneratorToLuaValue(L *lua.LState, obj *generator.Generator) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "generator.Generator")
-}
-
-func lua_Generator_RegistTemplateFun(L *lua.LState) int {
-	if obj := LuaValueToGenerator(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 generator.TemplateFun
-		if value, ok := (L.Get(3)).(*lua.LFunction); ok {
-			arg2 = func(a1 *parser.VarInfo, a2 ...string) any {
-				luaArgs := []lua.LValue{}
-				var arg1 = converter.GoAnyToLuaValue(L, a1)
-				luaArgs = append(luaArgs, arg1)
-				if len(a2) > 0 {
-					for _, gv := range a2 {
-						var a2item = lua.LString(gv)
-						luaArgs = append(luaArgs, a2item)
-					}
-				}
-				var err = L.CallByParam(lua.P{Fn: value, NRet: 1, Protect: true}, luaArgs...)
-				if err != nil {
-					L.RaiseError("CallByParam Err %s\n", err.Error())
-				}
-				var r1 = converter.LuaValueToGoAny(L, L.Get(-1))
-				L.Pop(1)
-				return r1
-			}
-		}
-
-		obj.RegistTemplateFun(arg1, arg2)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'RegistTemplateFun'")
-	return 0
-}
-
-func lua_Generator_LoadTemplates(L *lua.LState) int {
-	if obj := LuaValueToGenerator(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-
-		result1 := obj.LoadTemplates(arg1)
-
-		var lresult1 = converter.GoErrorToLuaValue(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'LoadTemplates'")
-	return 0
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Generator_GenerateGoBindingFile(L *lua.LState) int {
@@ -409,52 +310,94 @@ func lua_Generator_GenerateLuaBindingFile(L *lua.LState) int {
 	return 0
 }
 
+func lua_Generator_LoadTemplates(L *lua.LState) int {
+	if obj := LuaValueToGenerator(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+
+		result1 := obj.LoadTemplates(arg1)
+
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'LoadTemplates'")
+	return 0
+}
+
+func lua_Generator_RegistTemplateFun(L *lua.LState) int {
+	if obj := LuaValueToGenerator(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 generator.TemplateFun
+		if value, ok := (L.Get(3)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
+			arg2 = func(a1 *parser.VarInfo, a2 ...string) any {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
+				luaArgs := []lua.LValue{}
+				var arg1 = converter.GoGenericToLuaValue(L, a1)
+				luaArgs = append(luaArgs, arg1)
+				if len(a2) > 0 {
+					for _, gv := range a2 {
+						var a2item = lua.LString(gv)
+						luaArgs = append(luaArgs, a2item)
+					}
+				}
+				var err = L.CallByParam(lua.P{Fn: value, NRet: 1, Protect: true}, luaArgs...)
+				if err != nil {
+					L.RaiseError("CallByParam Err %s\n", err.Error())
+				}
+				var r1 = converter.LuaValueToGoAny(L, L.Get(-1))
+				L.Pop(1)
+				return r1
+			}
+		}
+
+		obj.RegistTemplateFun(arg1, arg2)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'RegistTemplateFun'")
+	return 0
+}
+
 // registerGenerator 注册 Generator 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerGenerator(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("generator.Generator")
+
+	mt := converter.RegisterTypeMetatable[*generator.Generator](L)
+	L.SetField(mt, "__metatable", lua.LString("generator.Generator"))
+	getter := map[string]func(L *lua.LState, obj *generator.Generator) lua.LValue{
+		"GenerateGoBindingFile": func(L *lua.LState, obj *generator.Generator) lua.LValue {
+			return L.NewFunction(lua_Generator_GenerateGoBindingFile)
+		},
+		"GenerateLuaBindingFile": func(L *lua.LState, obj *generator.Generator) lua.LValue {
+			return L.NewFunction(lua_Generator_GenerateLuaBindingFile)
+		},
+		"LoadTemplates": func(L *lua.LState, obj *generator.Generator) lua.LValue {
+			return L.NewFunction(lua_Generator_LoadTemplates)
+		},
+		"RegistTemplateFun": func(L *lua.LState, obj *generator.Generator) lua.LValue {
+			return L.NewFunction(lua_Generator_RegistTemplateFun)
+		},
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToGenerator(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "RegistTemplateFun":
-				L.Push(L.NewFunction(lua_Generator_RegistTemplateFun))
-				return 1
-			case "LoadTemplates":
-				L.Push(L.NewFunction(lua_Generator_LoadTemplates))
-				return 1
-			case "GenerateGoBindingFile":
-				L.Push(L.NewFunction(lua_Generator_GenerateGoBindingFile))
-				return 1
-			case "GenerateLuaBindingFile":
-				L.Push(L.NewFunction(lua_Generator_GenerateLuaBindingFile))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToGenerator)))
+
+	setter := map[string]func(L *lua.LState, obj *generator.Generator, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToGenerator(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToGenerator)))
 
 	// 注册构造方法
 	creatorFunc := func() *generator.Generator { return new(generator.Generator) }
 	convertFunc := GeneratorToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Generator"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*generator.Generator](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -479,17 +422,7 @@ func registerGenerator(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *generator.TemplateData: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToTemplateData(L *lua.LState, lv lua.LValue) *generator.TemplateData {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*generator.TemplateData)
-	if !ok {
-		L.ArgError(1, "is not '*generator.TemplateData'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*generator.TemplateData](L, lv)
 }
 
 // TemplateDataToLuaValue 将 Go *generator.TemplateData 对象转换为 Lua 值
@@ -500,47 +433,41 @@ func LuaValueToTemplateData(L *lua.LState, lv lua.LValue) *generator.TemplateDat
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func TemplateDataToLuaValue(L *lua.LState, obj *generator.TemplateData) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "generator.TemplateData")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
-// lua_TemplateData_PackageName_getter 获取 TemplateData.PackageName 字段值
-// Lua 用法: local value = obj.PackageName
-func lua_TemplateData_PackageName_getter(L *lua.LState, obj *generator.TemplateData) int {
-	var PackageName = lua.LString(obj.PackageName)
-	L.Push(PackageName)
-	return 1
+// lua_TemplateData_Constants_getter 获取 TemplateData.Constants 字段值
+// Lua 用法: local value = obj.Constants
+func lua_TemplateData_Constants_getter(L *lua.LState, obj *generator.TemplateData) lua.LValue {
+	var Constants = L.NewTable()
+	if len(obj.Constants) > 0 {
+		for _, gv := range obj.Constants {
+			var Constants_item = converter.GoGenericToLuaValue(L, gv)
+			Constants.Append(Constants_item)
+		}
+	}
+	return Constants
 }
 
-// lua_TemplateData_PackageName_setter 设置 TemplateData.PackageName 字段值
-// Lua 用法: obj.PackageName = value
-func lua_TemplateData_PackageName_setter(L *lua.LState, obj *generator.TemplateData, index int) int {
-	var PackageName = (string)(lua.LVAsString(L.Get(index)))
-	obj.PackageName = PackageName
-	return 0
-}
-
-// lua_TemplateData_PackageInfo_getter 获取 TemplateData.PackageInfo 字段值
-// Lua 用法: local value = obj.PackageInfo
-func lua_TemplateData_PackageInfo_getter(L *lua.LState, obj *generator.TemplateData) int {
-	var PackageInfo = converter.GoAnyToLuaValue(L, obj.PackageInfo)
-	L.Push(PackageInfo)
-	return 1
-}
-
-// lua_TemplateData_PackageInfo_setter 设置 TemplateData.PackageInfo 字段值
-// Lua 用法: obj.PackageInfo = value
-func lua_TemplateData_PackageInfo_setter(L *lua.LState, obj *generator.TemplateData, index int) int {
-	var PackageInfo = converter.LuaValueToGoAny(L, L.Get(index)).(*parser.PackageInfo)
-	obj.PackageInfo = PackageInfo
+// lua_TemplateData_Constants_setter 设置 TemplateData.Constants 字段值
+// Lua 用法: obj.Constants = value
+func lua_TemplateData_Constants_setter(L *lua.LState, obj *generator.TemplateData, index int) int {
+	var Constants = []*parser.VarInfo{}
+	if tb, ok := (L.Get(index)).(*lua.LTable); ok {
+		for i, len := 1, tb.Len(); i <= len; i++ {
+			var gv = converter.LuaValueToGoGeneric[*parser.VarInfo](L, tb.RawGetInt(i))
+			Constants = append(Constants, gv)
+		}
+	}
+	obj.Constants = Constants
 	return 0
 }
 
 // lua_TemplateData_Doc_getter 获取 TemplateData.Doc 字段值
 // Lua 用法: local value = obj.Doc
-func lua_TemplateData_Doc_getter(L *lua.LState, obj *generator.TemplateData) int {
+func lua_TemplateData_Doc_getter(L *lua.LState, obj *generator.TemplateData) lua.LValue {
 	var Doc = lua.LString(obj.Doc)
-	L.Push(Doc)
-	return 1
+	return Doc
 }
 
 // lua_TemplateData_Doc_setter 设置 TemplateData.Doc 字段值
@@ -551,46 +478,17 @@ func lua_TemplateData_Doc_setter(L *lua.LState, obj *generator.TemplateData, ind
 	return 0
 }
 
-// lua_TemplateData_Types_getter 获取 TemplateData.Types 字段值
-// Lua 用法: local value = obj.Types
-func lua_TemplateData_Types_getter(L *lua.LState, obj *generator.TemplateData) int {
-	var Types = L.NewTable()
-	if len(obj.Types) > 0 {
-		for _, gv := range obj.Types {
-			var Types_item = converter.GoAnyToLuaValue(L, gv)
-			Types.Append(Types_item)
-		}
-	}
-	L.Push(Types)
-	return 1
-}
-
-// lua_TemplateData_Types_setter 设置 TemplateData.Types 字段值
-// Lua 用法: obj.Types = value
-func lua_TemplateData_Types_setter(L *lua.LState, obj *generator.TemplateData, index int) int {
-	var Types = []*parser.VarInfo{}
-	if tb, ok := (L.Get(index)).(*lua.LTable); ok {
-		for i, len := 1, tb.Len(); i <= len; i++ {
-			var gv = converter.LuaValueToGoAny(L, tb.RawGetInt(i)).(*parser.VarInfo)
-			Types = append(Types, gv)
-		}
-	}
-	obj.Types = Types
-	return 0
-}
-
 // lua_TemplateData_Functions_getter 获取 TemplateData.Functions 字段值
 // Lua 用法: local value = obj.Functions
-func lua_TemplateData_Functions_getter(L *lua.LState, obj *generator.TemplateData) int {
+func lua_TemplateData_Functions_getter(L *lua.LState, obj *generator.TemplateData) lua.LValue {
 	var Functions = L.NewTable()
 	if len(obj.Functions) > 0 {
 		for _, gv := range obj.Functions {
-			var Functions_item = converter.GoAnyToLuaValue(L, gv)
+			var Functions_item = converter.GoGenericToLuaValue(L, gv)
 			Functions.Append(Functions_item)
 		}
 	}
-	L.Push(Functions)
-	return 1
+	return Functions
 }
 
 // lua_TemplateData_Functions_setter 设置 TemplateData.Functions 字段值
@@ -599,7 +497,7 @@ func lua_TemplateData_Functions_setter(L *lua.LState, obj *generator.TemplateDat
 	var Functions = []*parser.VarInfo{}
 	if tb, ok := (L.Get(index)).(*lua.LTable); ok {
 		for i, len := 1, tb.Len(); i <= len; i++ {
-			var gv = converter.LuaValueToGoAny(L, tb.RawGetInt(i)).(*parser.VarInfo)
+			var gv = converter.LuaValueToGoGeneric[*parser.VarInfo](L, tb.RawGetInt(i))
 			Functions = append(Functions, gv)
 		}
 	}
@@ -609,16 +507,15 @@ func lua_TemplateData_Functions_setter(L *lua.LState, obj *generator.TemplateDat
 
 // lua_TemplateData_Interfaces_getter 获取 TemplateData.Interfaces 字段值
 // Lua 用法: local value = obj.Interfaces
-func lua_TemplateData_Interfaces_getter(L *lua.LState, obj *generator.TemplateData) int {
+func lua_TemplateData_Interfaces_getter(L *lua.LState, obj *generator.TemplateData) lua.LValue {
 	var Interfaces = L.NewTable()
 	if len(obj.Interfaces) > 0 {
 		for _, gv := range obj.Interfaces {
-			var Interfaces_item = converter.GoAnyToLuaValue(L, gv)
+			var Interfaces_item = converter.GoGenericToLuaValue(L, gv)
 			Interfaces.Append(Interfaces_item)
 		}
 	}
-	L.Push(Interfaces)
-	return 1
+	return Interfaces
 }
 
 // lua_TemplateData_Interfaces_setter 设置 TemplateData.Interfaces 字段值
@@ -627,7 +524,7 @@ func lua_TemplateData_Interfaces_setter(L *lua.LState, obj *generator.TemplateDa
 	var Interfaces = []*parser.VarInfo{}
 	if tb, ok := (L.Get(index)).(*lua.LTable); ok {
 		for i, len := 1, tb.Len(); i <= len; i++ {
-			var gv = converter.LuaValueToGoAny(L, tb.RawGetInt(i)).(*parser.VarInfo)
+			var gv = converter.LuaValueToGoGeneric[*parser.VarInfo](L, tb.RawGetInt(i))
 			Interfaces = append(Interfaces, gv)
 		}
 	}
@@ -635,18 +532,74 @@ func lua_TemplateData_Interfaces_setter(L *lua.LState, obj *generator.TemplateDa
 	return 0
 }
 
+// lua_TemplateData_PackageInfo_getter 获取 TemplateData.PackageInfo 字段值
+// Lua 用法: local value = obj.PackageInfo
+func lua_TemplateData_PackageInfo_getter(L *lua.LState, obj *generator.TemplateData) lua.LValue {
+	var PackageInfo = converter.GoGenericToLuaValue(L, obj.PackageInfo)
+	return PackageInfo
+}
+
+// lua_TemplateData_PackageInfo_setter 设置 TemplateData.PackageInfo 字段值
+// Lua 用法: obj.PackageInfo = value
+func lua_TemplateData_PackageInfo_setter(L *lua.LState, obj *generator.TemplateData, index int) int {
+	var PackageInfo = converter.LuaValueToGoGeneric[*parser.PackageInfo](L, L.Get(index))
+	obj.PackageInfo = PackageInfo
+	return 0
+}
+
+// lua_TemplateData_PackageName_getter 获取 TemplateData.PackageName 字段值
+// Lua 用法: local value = obj.PackageName
+func lua_TemplateData_PackageName_getter(L *lua.LState, obj *generator.TemplateData) lua.LValue {
+	var PackageName = lua.LString(obj.PackageName)
+	return PackageName
+}
+
+// lua_TemplateData_PackageName_setter 设置 TemplateData.PackageName 字段值
+// Lua 用法: obj.PackageName = value
+func lua_TemplateData_PackageName_setter(L *lua.LState, obj *generator.TemplateData, index int) int {
+	var PackageName = (string)(lua.LVAsString(L.Get(index)))
+	obj.PackageName = PackageName
+	return 0
+}
+
+// lua_TemplateData_Types_getter 获取 TemplateData.Types 字段值
+// Lua 用法: local value = obj.Types
+func lua_TemplateData_Types_getter(L *lua.LState, obj *generator.TemplateData) lua.LValue {
+	var Types = L.NewTable()
+	if len(obj.Types) > 0 {
+		for _, gv := range obj.Types {
+			var Types_item = converter.GoGenericToLuaValue(L, gv)
+			Types.Append(Types_item)
+		}
+	}
+	return Types
+}
+
+// lua_TemplateData_Types_setter 设置 TemplateData.Types 字段值
+// Lua 用法: obj.Types = value
+func lua_TemplateData_Types_setter(L *lua.LState, obj *generator.TemplateData, index int) int {
+	var Types = []*parser.VarInfo{}
+	if tb, ok := (L.Get(index)).(*lua.LTable); ok {
+		for i, len := 1, tb.Len(); i <= len; i++ {
+			var gv = converter.LuaValueToGoGeneric[*parser.VarInfo](L, tb.RawGetInt(i))
+			Types = append(Types, gv)
+		}
+	}
+	obj.Types = Types
+	return 0
+}
+
 // lua_TemplateData_Variables_getter 获取 TemplateData.Variables 字段值
 // Lua 用法: local value = obj.Variables
-func lua_TemplateData_Variables_getter(L *lua.LState, obj *generator.TemplateData) int {
+func lua_TemplateData_Variables_getter(L *lua.LState, obj *generator.TemplateData) lua.LValue {
 	var Variables = L.NewTable()
 	if len(obj.Variables) > 0 {
 		for _, gv := range obj.Variables {
-			var Variables_item = converter.GoAnyToLuaValue(L, gv)
+			var Variables_item = converter.GoGenericToLuaValue(L, gv)
 			Variables.Append(Variables_item)
 		}
 	}
-	L.Push(Variables)
-	return 1
+	return Variables
 }
 
 // lua_TemplateData_Variables_setter 设置 TemplateData.Variables 字段值
@@ -655,7 +608,7 @@ func lua_TemplateData_Variables_setter(L *lua.LState, obj *generator.TemplateDat
 	var Variables = []*parser.VarInfo{}
 	if tb, ok := (L.Get(index)).(*lua.LTable); ok {
 		for i, len := 1, tb.Len(); i <= len; i++ {
-			var gv = converter.LuaValueToGoAny(L, tb.RawGetInt(i)).(*parser.VarInfo)
+			var gv = converter.LuaValueToGoGeneric[*parser.VarInfo](L, tb.RawGetInt(i))
 			Variables = append(Variables, gv)
 		}
 	}
@@ -663,100 +616,44 @@ func lua_TemplateData_Variables_setter(L *lua.LState, obj *generator.TemplateDat
 	return 0
 }
 
-// lua_TemplateData_Constants_getter 获取 TemplateData.Constants 字段值
-// Lua 用法: local value = obj.Constants
-func lua_TemplateData_Constants_getter(L *lua.LState, obj *generator.TemplateData) int {
-	var Constants = L.NewTable()
-	if len(obj.Constants) > 0 {
-		for _, gv := range obj.Constants {
-			var Constants_item = converter.GoAnyToLuaValue(L, gv)
-			Constants.Append(Constants_item)
-		}
-	}
-	L.Push(Constants)
-	return 1
-}
-
-// lua_TemplateData_Constants_setter 设置 TemplateData.Constants 字段值
-// Lua 用法: obj.Constants = value
-func lua_TemplateData_Constants_setter(L *lua.LState, obj *generator.TemplateData, index int) int {
-	var Constants = []*parser.VarInfo{}
-	if tb, ok := (L.Get(index)).(*lua.LTable); ok {
-		for i, len := 1, tb.Len(); i <= len; i++ {
-			var gv = converter.LuaValueToGoAny(L, tb.RawGetInt(i)).(*parser.VarInfo)
-			Constants = append(Constants, gv)
-		}
-	}
-	obj.Constants = Constants
-	return 0
-}
-
 // registerTemplateData 注册 TemplateData 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerTemplateData(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("generator.TemplateData")
+
+	mt := converter.RegisterTypeMetatable[*generator.TemplateData](L)
+	L.SetField(mt, "__metatable", lua.LString("generator.TemplateData"))
+	getter := map[string]func(L *lua.LState, obj *generator.TemplateData) lua.LValue{
+		"Constants":   lua_TemplateData_Constants_getter,
+		"Doc":         lua_TemplateData_Doc_getter,
+		"Functions":   lua_TemplateData_Functions_getter,
+		"Interfaces":  lua_TemplateData_Interfaces_getter,
+		"PackageInfo": lua_TemplateData_PackageInfo_getter,
+		"PackageName": lua_TemplateData_PackageName_getter,
+		"Types":       lua_TemplateData_Types_getter,
+		"Variables":   lua_TemplateData_Variables_getter,
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToTemplateData(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "PackageName":
-				return lua_TemplateData_PackageName_getter(L, obj)
-			case "PackageInfo":
-				return lua_TemplateData_PackageInfo_getter(L, obj)
-			case "Doc":
-				return lua_TemplateData_Doc_getter(L, obj)
-			case "Types":
-				return lua_TemplateData_Types_getter(L, obj)
-			case "Functions":
-				return lua_TemplateData_Functions_getter(L, obj)
-			case "Interfaces":
-				return lua_TemplateData_Interfaces_getter(L, obj)
-			case "Variables":
-				return lua_TemplateData_Variables_getter(L, obj)
-			case "Constants":
-				return lua_TemplateData_Constants_getter(L, obj)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToTemplateData)))
+
+	setter := map[string]func(L *lua.LState, obj *generator.TemplateData, idx int) int{
+		"Constants":   lua_TemplateData_Constants_setter,
+		"Doc":         lua_TemplateData_Doc_setter,
+		"Functions":   lua_TemplateData_Functions_setter,
+		"Interfaces":  lua_TemplateData_Interfaces_setter,
+		"PackageInfo": lua_TemplateData_PackageInfo_setter,
+		"PackageName": lua_TemplateData_PackageName_setter,
+		"Types":       lua_TemplateData_Types_setter,
+		"Variables":   lua_TemplateData_Variables_setter,
+	}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToTemplateData(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "PackageName":
-				return lua_TemplateData_PackageName_setter(L, obj, 3)
-			case "PackageInfo":
-				return lua_TemplateData_PackageInfo_setter(L, obj, 3)
-			case "Doc":
-				return lua_TemplateData_Doc_setter(L, obj, 3)
-			case "Types":
-				return lua_TemplateData_Types_setter(L, obj, 3)
-			case "Functions":
-				return lua_TemplateData_Functions_setter(L, obj, 3)
-			case "Interfaces":
-				return lua_TemplateData_Interfaces_setter(L, obj, 3)
-			case "Variables":
-				return lua_TemplateData_Variables_setter(L, obj, 3)
-			case "Constants":
-				return lua_TemplateData_Constants_setter(L, obj, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToTemplateData)))
 
 	// 注册构造方法
 	creatorFunc := func() *generator.TemplateData { return new(generator.TemplateData) }
 	convertFunc := TemplateDataToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("TemplateData"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*generator.TemplateData](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -776,7 +673,7 @@ func lua_At(L *lua.LState) int {
 
 	result1 := generator.At(arg1, arg2)
 
-	var lresult1 = converter.GoAnyToLuaValue(L, result1)
+	var lresult1 = converter.GoGenericToLuaValue(L, result1)
 	L.Push(lresult1)
 	return 1
 }
@@ -819,7 +716,7 @@ func lua_IsFirstLetterUpper(L *lua.LState) int {
 }
 
 func lua_NewGenerator(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(*parser.ParseResult)
+	var arg1 = converter.LuaValueToGoGeneric[*parser.ParseResult](L, L.Get(1))
 	var arg2 *generator.Config
 	if value := LuaValueToConfig(L, L.Get(2)); value != nil {
 		arg2 = value
@@ -851,7 +748,7 @@ func lua_ParseList(L *lua.LState) int {
 }
 
 func lua_Qualifier(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(*types.Package)
+	var arg1 = converter.LuaValueToGoGeneric[*types.Package](L, L.Get(1))
 
 	result1 := generator.Qualifier(arg1)
 
@@ -872,28 +769,14 @@ func loader(L *lua.LState) int {
 
 	// 创建 metatable 用于访问变量和常量
 	mt := L.NewTypeMetatable(LuaPackageName)
+	L.SetField(mt, "__name", lua.LString(LuaPackageName))
+	getter := map[string]func(L *lua.LState) lua.LValue{}
 	// __index 元方法: 读取变量和常量
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+	setter := map[string]func(L *lua.LState, idx int) int{}
 	// __newindex 元方法: 写入变量
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
 	L.SetMetatable(tb, mt)
 
 	// 注册包级函数
@@ -910,6 +793,7 @@ func loader(L *lua.LState) int {
 	registerGenerator(L, tb)
 	registerTemplateData(L, tb)
 
+	L.Push(tb)
 	return 1
 }
 

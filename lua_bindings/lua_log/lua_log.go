@@ -8,6 +8,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+// require的包名
 var LuaPackageName = "log"
 
 // ============================================================
@@ -27,17 +28,7 @@ var LuaPackageName = "log"
 // 返回:
 //   - *log.Logger: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToLogger(L *lua.LState, lv lua.LValue) *log.Logger {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*log.Logger)
-	if !ok {
-		L.ArgError(1, "is not '*log.Logger'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*log.Logger](L, lv)
 }
 
 // LoggerToLuaValue 将 Go *log.Logger 对象转换为 Lua 值
@@ -48,83 +39,7 @@ func LuaValueToLogger(L *lua.LState, lv lua.LValue) *log.Logger {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func LoggerToLuaValue(L *lua.LState, obj *log.Logger) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "log.Logger")
-}
-
-func lua_Logger_SetOutput(L *lua.LState) int {
-	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(io.Writer)
-
-		obj.SetOutput(arg1)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'SetOutput'")
-	return 0
-}
-
-func lua_Logger_Output(L *lua.LState) int {
-	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
-		var arg1 = (int)(lua.LVAsNumber(L.Get(2)))
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-
-		result1 := obj.Output(arg1, arg2)
-
-		var lresult1 = converter.GoErrorToLuaValue(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Output'")
-	return 0
-}
-
-func lua_Logger_Print(L *lua.LState) int {
-	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
-		var arg1 = []any{}
-		for i, top := 2, L.GetTop(); i <= top; i++ {
-			var gv = converter.LuaValueToGoAny(L, L.Get(i))
-			arg1 = append(arg1, gv)
-		}
-
-		obj.Print(arg1...)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Print'")
-	return 0
-}
-
-func lua_Logger_Printf(L *lua.LState) int {
-	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 = []any{}
-		for i, top := 3, L.GetTop(); i <= top; i++ {
-			var gv = converter.LuaValueToGoAny(L, L.Get(i))
-			arg2 = append(arg2, gv)
-		}
-
-		obj.Printf(arg1, arg2...)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Printf'")
-	return 0
-}
-
-func lua_Logger_Println(L *lua.LState) int {
-	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
-		var arg1 = []any{}
-		for i, top := 2, L.GetTop(); i <= top; i++ {
-			var gv = converter.LuaValueToGoAny(L, L.Get(i))
-			arg1 = append(arg1, gv)
-		}
-
-		obj.Println(arg1...)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Println'")
-	return 0
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Logger_Fatal(L *lua.LState) int {
@@ -173,6 +88,34 @@ func lua_Logger_Fatalln(L *lua.LState) int {
 		return 0
 	}
 	L.ArgError(1, "does not 'Fatalln'")
+	return 0
+}
+
+func lua_Logger_Flags(L *lua.LState) int {
+	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
+
+		result1 := obj.Flags()
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Flags'")
+	return 0
+}
+
+func lua_Logger_Output(L *lua.LState) int {
+	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
+		var arg1 = (int)(lua.LVAsNumber(L.Get(2)))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+
+		result1 := obj.Output(arg1, arg2)
+
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Output'")
 	return 0
 }
 
@@ -225,16 +168,65 @@ func lua_Logger_Panicln(L *lua.LState) int {
 	return 0
 }
 
-func lua_Logger_Flags(L *lua.LState) int {
+func lua_Logger_Prefix(L *lua.LState) int {
 	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
 
-		result1 := obj.Flags()
+		result1 := obj.Prefix()
 
-		var lresult1 = lua.LNumber(result1)
+		var lresult1 = lua.LString(result1)
 		L.Push(lresult1)
 		return 1
 	}
-	L.ArgError(1, "does not 'Flags'")
+	L.ArgError(1, "does not 'Prefix'")
+	return 0
+}
+
+func lua_Logger_Print(L *lua.LState) int {
+	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
+		var arg1 = []any{}
+		for i, top := 2, L.GetTop(); i <= top; i++ {
+			var gv = converter.LuaValueToGoAny(L, L.Get(i))
+			arg1 = append(arg1, gv)
+		}
+
+		obj.Print(arg1...)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Print'")
+	return 0
+}
+
+func lua_Logger_Printf(L *lua.LState) int {
+	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 = []any{}
+		for i, top := 3, L.GetTop(); i <= top; i++ {
+			var gv = converter.LuaValueToGoAny(L, L.Get(i))
+			arg2 = append(arg2, gv)
+		}
+
+		obj.Printf(arg1, arg2...)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Printf'")
+	return 0
+}
+
+func lua_Logger_Println(L *lua.LState) int {
+	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
+		var arg1 = []any{}
+		for i, top := 2, L.GetTop(); i <= top; i++ {
+			var gv = converter.LuaValueToGoAny(L, L.Get(i))
+			arg1 = append(arg1, gv)
+		}
+
+		obj.Println(arg1...)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Println'")
 	return 0
 }
 
@@ -250,16 +242,15 @@ func lua_Logger_SetFlags(L *lua.LState) int {
 	return 0
 }
 
-func lua_Logger_Prefix(L *lua.LState) int {
+func lua_Logger_SetOutput(L *lua.LState) int {
 	if obj := LuaValueToLogger(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[io.Writer](L, L.Get(2))
 
-		result1 := obj.Prefix()
+		obj.SetOutput(arg1)
 
-		var lresult1 = lua.LString(result1)
-		L.Push(lresult1)
-		return 1
+		return 0
 	}
-	L.ArgError(1, "does not 'Prefix'")
+	L.ArgError(1, "does not 'SetOutput'")
 	return 0
 }
 
@@ -280,7 +271,7 @@ func lua_Logger_Writer(L *lua.LState) int {
 
 		result1 := obj.Writer()
 
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
 		L.Push(lresult1)
 		return 1
 	}
@@ -291,85 +282,40 @@ func lua_Logger_Writer(L *lua.LState) int {
 // registerLogger 注册 Logger 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerLogger(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("log.Logger")
+
+	mt := converter.RegisterTypeMetatable[*log.Logger](L)
+	L.SetField(mt, "__metatable", lua.LString("log.Logger"))
+	getter := map[string]func(L *lua.LState, obj *log.Logger) lua.LValue{
+		"Fatal":     func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Fatal) },
+		"Fatalf":    func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Fatalf) },
+		"Fatalln":   func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Fatalln) },
+		"Flags":     func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Flags) },
+		"Output":    func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Output) },
+		"Panic":     func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Panic) },
+		"Panicf":    func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Panicf) },
+		"Panicln":   func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Panicln) },
+		"Prefix":    func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Prefix) },
+		"Print":     func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Print) },
+		"Printf":    func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Printf) },
+		"Println":   func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Println) },
+		"SetFlags":  func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_SetFlags) },
+		"SetOutput": func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_SetOutput) },
+		"SetPrefix": func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_SetPrefix) },
+		"Writer":    func(L *lua.LState, obj *log.Logger) lua.LValue { return L.NewFunction(lua_Logger_Writer) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToLogger(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "SetOutput":
-				L.Push(L.NewFunction(lua_Logger_SetOutput))
-				return 1
-			case "Output":
-				L.Push(L.NewFunction(lua_Logger_Output))
-				return 1
-			case "Print":
-				L.Push(L.NewFunction(lua_Logger_Print))
-				return 1
-			case "Printf":
-				L.Push(L.NewFunction(lua_Logger_Printf))
-				return 1
-			case "Println":
-				L.Push(L.NewFunction(lua_Logger_Println))
-				return 1
-			case "Fatal":
-				L.Push(L.NewFunction(lua_Logger_Fatal))
-				return 1
-			case "Fatalf":
-				L.Push(L.NewFunction(lua_Logger_Fatalf))
-				return 1
-			case "Fatalln":
-				L.Push(L.NewFunction(lua_Logger_Fatalln))
-				return 1
-			case "Panic":
-				L.Push(L.NewFunction(lua_Logger_Panic))
-				return 1
-			case "Panicf":
-				L.Push(L.NewFunction(lua_Logger_Panicf))
-				return 1
-			case "Panicln":
-				L.Push(L.NewFunction(lua_Logger_Panicln))
-				return 1
-			case "Flags":
-				L.Push(L.NewFunction(lua_Logger_Flags))
-				return 1
-			case "SetFlags":
-				L.Push(L.NewFunction(lua_Logger_SetFlags))
-				return 1
-			case "Prefix":
-				L.Push(L.NewFunction(lua_Logger_Prefix))
-				return 1
-			case "SetPrefix":
-				L.Push(L.NewFunction(lua_Logger_SetPrefix))
-				return 1
-			case "Writer":
-				L.Push(L.NewFunction(lua_Logger_Writer))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToLogger)))
+
+	setter := map[string]func(L *lua.LState, obj *log.Logger, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToLogger(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToLogger)))
 
 	// 注册构造方法
 	creatorFunc := func() *log.Logger { return new(log.Logger) }
 	convertFunc := LoggerToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Logger"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*log.Logger](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -433,7 +379,7 @@ func lua_Flags(L *lua.LState) int {
 }
 
 func lua_New(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(io.Writer)
+	var arg1 = converter.LuaValueToGoGeneric[io.Writer](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 = (int)(lua.LVAsNumber(L.Get(3)))
 
@@ -547,7 +493,7 @@ func lua_SetFlags(L *lua.LState) int {
 }
 
 func lua_SetOutput(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(io.Writer)
+	var arg1 = converter.LuaValueToGoGeneric[io.Writer](L, L.Get(1))
 
 	log.SetOutput(arg1)
 
@@ -566,7 +512,7 @@ func lua_Writer(L *lua.LState) int {
 
 	result1 := log.Writer()
 
-	var lresult1 = converter.GoAnyToLuaValue(L, result1)
+	var lresult1 = converter.GoGenericToLuaValue(L, result1)
 	L.Push(lresult1)
 	return 1
 }
@@ -574,73 +520,65 @@ func lua_Writer(L *lua.LState) int {
 // lua_LUTC_getter 获取常量 LUTC 的值
 // Lua 用法: local value = mypkg.LUTC
 // 注意: 常量只读，无 setter
-func lua_LUTC_getter(L *lua.LState) int {
+func lua_LUTC_getter(L *lua.LState) lua.LValue {
 	var LUTC = lua.LNumber(log.LUTC)
-	L.Push(LUTC)
-	return 1
+	return LUTC
 }
 
 // lua_Ldate_getter 获取常量 Ldate 的值
 // Lua 用法: local value = mypkg.Ldate
 // 注意: 常量只读，无 setter
-func lua_Ldate_getter(L *lua.LState) int {
+func lua_Ldate_getter(L *lua.LState) lua.LValue {
 	var Ldate = lua.LNumber(log.Ldate)
-	L.Push(Ldate)
-	return 1
+	return Ldate
 }
 
 // lua_Llongfile_getter 获取常量 Llongfile 的值
 // Lua 用法: local value = mypkg.Llongfile
 // 注意: 常量只读，无 setter
-func lua_Llongfile_getter(L *lua.LState) int {
+func lua_Llongfile_getter(L *lua.LState) lua.LValue {
 	var Llongfile = lua.LNumber(log.Llongfile)
-	L.Push(Llongfile)
-	return 1
+	return Llongfile
 }
 
 // lua_Lmicroseconds_getter 获取常量 Lmicroseconds 的值
 // Lua 用法: local value = mypkg.Lmicroseconds
 // 注意: 常量只读，无 setter
-func lua_Lmicroseconds_getter(L *lua.LState) int {
+func lua_Lmicroseconds_getter(L *lua.LState) lua.LValue {
 	var Lmicroseconds = lua.LNumber(log.Lmicroseconds)
-	L.Push(Lmicroseconds)
-	return 1
+	return Lmicroseconds
 }
 
 // lua_Lmsgprefix_getter 获取常量 Lmsgprefix 的值
 // Lua 用法: local value = mypkg.Lmsgprefix
 // 注意: 常量只读，无 setter
-func lua_Lmsgprefix_getter(L *lua.LState) int {
+func lua_Lmsgprefix_getter(L *lua.LState) lua.LValue {
 	var Lmsgprefix = lua.LNumber(log.Lmsgprefix)
-	L.Push(Lmsgprefix)
-	return 1
+	return Lmsgprefix
 }
 
 // lua_Lshortfile_getter 获取常量 Lshortfile 的值
 // Lua 用法: local value = mypkg.Lshortfile
 // 注意: 常量只读，无 setter
-func lua_Lshortfile_getter(L *lua.LState) int {
+func lua_Lshortfile_getter(L *lua.LState) lua.LValue {
 	var Lshortfile = lua.LNumber(log.Lshortfile)
-	L.Push(Lshortfile)
-	return 1
+	return Lshortfile
 }
 
 // lua_LstdFlags_getter 获取常量 LstdFlags 的值
 // Lua 用法: local value = mypkg.LstdFlags
 // 注意: 常量只读，无 setter
-func lua_LstdFlags_getter(L *lua.LState) int {
+func lua_LstdFlags_getter(L *lua.LState) lua.LValue {
 	var LstdFlags = lua.LNumber(log.LstdFlags)
-	L.Push(LstdFlags)
-	return 1
+	return LstdFlags
 }
 
 // lua_Ltime_getter 获取常量 Ltime 的值
 // Lua 用法: local value = mypkg.Ltime
 // 注意: 常量只读，无 setter
-func lua_Ltime_getter(L *lua.LState) int {
+func lua_Ltime_getter(L *lua.LState) lua.LValue {
 	var Ltime = lua.LNumber(log.Ltime)
-	L.Push(Ltime)
-	return 1
+	return Ltime
 }
 
 // loader 模块加载函数
@@ -655,44 +593,23 @@ func loader(L *lua.LState) int {
 
 	// 创建 metatable 用于访问变量和常量
 	mt := L.NewTypeMetatable(LuaPackageName)
+	L.SetField(mt, "__name", lua.LString(LuaPackageName))
+	getter := map[string]func(L *lua.LState) lua.LValue{
+		"LUTC":          lua_LUTC_getter,
+		"Ldate":         lua_Ldate_getter,
+		"Llongfile":     lua_Llongfile_getter,
+		"Lmicroseconds": lua_Lmicroseconds_getter,
+		"Lmsgprefix":    lua_Lmsgprefix_getter,
+		"Lshortfile":    lua_Lshortfile_getter,
+		"LstdFlags":     lua_LstdFlags_getter,
+		"Ltime":         lua_Ltime_getter,
+	}
 	// __index 元方法: 读取变量和常量
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "LUTC":
-				return lua_LUTC_getter(L)
-			case "Ldate":
-				return lua_Ldate_getter(L)
-			case "Llongfile":
-				return lua_Llongfile_getter(L)
-			case "Lmicroseconds":
-				return lua_Lmicroseconds_getter(L)
-			case "Lmsgprefix":
-				return lua_Lmsgprefix_getter(L)
-			case "Lshortfile":
-				return lua_Lshortfile_getter(L)
-			case "LstdFlags":
-				return lua_LstdFlags_getter(L)
-			case "Ltime":
-				return lua_Ltime_getter(L)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+	setter := map[string]func(L *lua.LState, idx int) int{}
 	// __newindex 元方法: 写入变量
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
 	L.SetMetatable(tb, mt)
 
 	// 注册包级函数
@@ -718,6 +635,7 @@ func loader(L *lua.LState) int {
 	// 注册所有类型
 	registerLogger(L, tb)
 
+	L.Push(tb)
 	return 1
 }
 

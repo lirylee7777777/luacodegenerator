@@ -2,36 +2,34 @@
 ---@class LuaDeclareGenerator
 local LuaDeclareGenerator = {}
 
+local function formatName(name)
+    local names = {
+        "and", "break", "do", "else", "elseif", "end",
+        "false", "for", "function", "goto", "if", "in",
+        "local", "nil", "not", "or", "repeat", "return",
+        "then", "true", "until", "while", }
+    for _, n in ipairs(names) do
+        if n == name then
+            return "_" .. name
+        end
+    end
+    return name
+end
+
 ---gLuaType
 ---@param varInfo parser.VarInfo
 function LuaDeclareGenerator.gLuaType(varInfo)
     local packageName = varInfo.CommonInfo.PackageName
     local name = varInfo.CommonInfo.Name
     local text = ""
-    text = text .. string.format("---@class %s.%s\n", packageName, name)
-    text = text .. string.format("local %s = {}\n", name)
-    text = text .. string.format("%s.%s = %s\n", packageName, name, name)
-    text = text .. "\n"
-
-    local createName = { "New", "NewFromTable", "NewFromJson", "NewFromUserData" }
-    local createType = { "any", "table", "string", "userdata" }
-    for i = 1, #createName, 1 do
-        local name = createName[i]
-        local typ = createType[i]
-        text = text .. string.format("---create Go %s.%s\n", varInfo.CommonInfo.PackageName, varInfo.CommonInfo.Name)
-        text = text .. string.format("---@param value? %s\n", typ)
-        text = text .. string.format("---@return %s.%s \"%s\" \n", varInfo.CommonInfo.PackageName,
-            varInfo.CommonInfo.Name, varInfo.CommonInfo.Name)
-        text = text .. string.format("function %s.%s(value) end\n\n", varInfo.CommonInfo.Name, name)
-    end
 
     local fields = nil
     local methods = nil
-    if varInfo.StructInfo ~= nil then
+    if varInfo.VarType == "struct" then
         fields = varInfo.StructInfo.Fields
         methods = varInfo.StructInfo.Methods
     end
-    if varInfo.InterfaceInfo ~= nil then
+    if varInfo.VarType == "interface" then
         methods = varInfo.InterfaceInfo.Methods
     end
     if fields ~= nil then
@@ -67,7 +65,7 @@ function LuaDeclareGenerator.gLuaFunction(varInfo, name, isMethod)
             TypeName = varInfo.CommonInfo.GoTypeName
         end
         text = text .. string.format("---%s\n", TypeName)
-        if #varInfo.CommonInfo.Doc > 0 then
+        if varInfo.CommonInfo.Doc ~= nil and #varInfo.CommonInfo.Doc > 0 then
             text = text .. string.format("%s\n", strings.ReplaceAll(varInfo.CommonInfo.Doc, "//", "--"))
         end
         local params = ""
@@ -75,20 +73,26 @@ function LuaDeclareGenerator.gLuaFunction(varInfo, name, isMethod)
         if paramsInfo ~= nil then
             for j = 1, #paramsInfo, 1 do
                 local paramInfo = paramsInfo[j]
-                local paramName = paramInfo.CommonInfo.Name
-                if strings.HasPrefix(paramName, "...") then
-                    paramName = "..."
+                if paramInfo.CommonInfo.TypeName == "*lua.LState" then
+
+                else
+                    local paramName = paramInfo.CommonInfo.Name
+                    if strings.HasPrefix(paramName, "...") then
+                        paramName = "..."
+                    end
+                    if #paramName <= 0 then
+                        paramName = string.format("a%d", j)
+                    end
+                    paramName = formatName(paramName)
+                    local TypeName = paramInfo.CommonInfo.TypeName
+                    if #TypeName <= 0 then
+                        TypeName = paramInfo.CommonInfo.GoTypeName
+                    end
+                    text = text ..
+                        string.format("---@param %s %s|any \"%s\"\n", paramName, paramInfo.CommonInfo.LuaTypeName,
+                            TypeName)
+                    params = params .. paramName .. ", "
                 end
-                if #paramName <= 0 then
-                    paramName = string.format("a%d", j)
-                end
-                local TypeName = paramInfo.CommonInfo.TypeName
-                if #TypeName <= 0 then
-                    TypeName = paramInfo.CommonInfo.GoTypeName
-                end
-                text = text ..
-                    string.format("---@param %s %s \"%s\"\n", paramName, paramInfo.CommonInfo.LuaTypeName, TypeName)
-                params = params .. paramName .. ", "
             end
         end
         local resultsInfo = funcInfo.ResultsInfo
@@ -101,11 +105,11 @@ function LuaDeclareGenerator.gLuaFunction(varInfo, name, isMethod)
                 end
                 if #resultInfo.CommonInfo.Name > 0 then
                     text = text ..
-                        string.format("---@return %s %s \"%s\"\n", resultInfo.CommonInfo.LuaTypeName,
+                        string.format("---@return %s|any %s \"%s\"\n", resultInfo.CommonInfo.LuaTypeName,
                             resultInfo.CommonInfo.Name, TypeName)
                 else
                     text = text ..
-                        string.format("---@return %s r%d \"%s\"\n", resultInfo.CommonInfo.LuaTypeName, j, TypeName)
+                        string.format("---@return %s|any r%d \"%s\"\n", resultInfo.CommonInfo.LuaTypeName, j, TypeName)
                 end
             end
         end
@@ -139,7 +143,7 @@ function LuaDeclareGenerator.gLuaVariable(varInfo, name)
     if #varInfo.CommonInfo.Doc > 0 then
         text = text .. string.format("%s\n", strings.ReplaceAll(varInfo.CommonInfo.Doc, "//", "--"))
     end
-    text = text .. string.format("---@type %s\n", varInfo.CommonInfo.LuaTypeName)
+    text = text .. string.format("---@type %s|any\n", varInfo.CommonInfo.LuaTypeName)
     text = text .. string.format("%s.%s = nil\n", name, varInfo.CommonInfo.Name)
     return text
 end

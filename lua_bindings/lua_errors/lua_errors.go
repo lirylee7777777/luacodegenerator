@@ -7,6 +7,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+// require的包名
 var LuaPackageName = "errors"
 
 func lua_As(L *lua.LState) int {
@@ -67,10 +68,9 @@ func lua_Unwrap(L *lua.LState) int {
 
 // lua_ErrUnsupported_getter 获取 ErrUnsupported 字段值
 // Lua 用法: local value = obj.ErrUnsupported
-func lua_ErrUnsupported_getter(L *lua.LState) int {
+func lua_ErrUnsupported_getter(L *lua.LState) lua.LValue {
 	var ErrUnsupported = converter.GoErrorToLuaValue(errors.ErrUnsupported)
-	L.Push(ErrUnsupported)
-	return 1
+	return ErrUnsupported
 }
 
 // lua_ErrUnsupported_setter 设置 ErrUnsupported 字段值
@@ -93,32 +93,18 @@ func loader(L *lua.LState) int {
 
 	// 创建 metatable 用于访问变量和常量
 	mt := L.NewTypeMetatable(LuaPackageName)
+	L.SetField(mt, "__name", lua.LString(LuaPackageName))
+	getter := map[string]func(L *lua.LState) lua.LValue{
+		"ErrUnsupported": lua_ErrUnsupported_getter,
+	}
 	// __index 元方法: 读取变量和常量
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "ErrUnsupported":
-				return lua_ErrUnsupported_getter(L)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+	setter := map[string]func(L *lua.LState, idx int) int{
+		"ErrUnsupported": lua_ErrUnsupported_setter,
+	}
 	// __newindex 元方法: 写入变量
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "ErrUnsupported":
-				return lua_ErrUnsupported_setter(L, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
 	L.SetMetatable(tb, mt)
 
 	// 注册包级函数
@@ -130,6 +116,7 @@ func loader(L *lua.LState) int {
 
 	// 注册所有类型
 
+	L.Push(tb)
 	return 1
 }
 

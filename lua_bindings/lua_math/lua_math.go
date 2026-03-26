@@ -1,11 +1,13 @@
 package lua_math
 
 import (
+	"luacodegenerator/pkg/converter"
 	"math"
 
 	lua "github.com/yuin/gopher-lua"
 )
 
+// require的包名
 var LuaPackageName = "math"
 
 func lua_Abs(L *lua.LState) int {
@@ -705,271 +707,241 @@ func lua_Yn(L *lua.LState) int {
 // lua_E_getter 获取常量 E 的值
 // Lua 用法: local value = mypkg.E
 // 注意: 常量只读，无 setter
-func lua_E_getter(L *lua.LState) int {
+func lua_E_getter(L *lua.LState) lua.LValue {
 	var E = lua.LNumber(math.E)
-	L.Push(E)
-	return 1
+	return E
 }
 
 // lua_Ln10_getter 获取常量 Ln10 的值
 // Lua 用法: local value = mypkg.Ln10
 // 注意: 常量只读，无 setter
-func lua_Ln10_getter(L *lua.LState) int {
+func lua_Ln10_getter(L *lua.LState) lua.LValue {
 	var Ln10 = lua.LNumber(math.Ln10)
-	L.Push(Ln10)
-	return 1
+	return Ln10
 }
 
 // lua_Ln2_getter 获取常量 Ln2 的值
 // Lua 用法: local value = mypkg.Ln2
 // 注意: 常量只读，无 setter
-func lua_Ln2_getter(L *lua.LState) int {
+func lua_Ln2_getter(L *lua.LState) lua.LValue {
 	var Ln2 = lua.LNumber(math.Ln2)
-	L.Push(Ln2)
-	return 1
+	return Ln2
 }
 
 // lua_Log10E_getter 获取常量 Log10E 的值
 // Lua 用法: local value = mypkg.Log10E
 // 注意: 常量只读，无 setter
-func lua_Log10E_getter(L *lua.LState) int {
+func lua_Log10E_getter(L *lua.LState) lua.LValue {
 	var Log10E = lua.LNumber(math.Log10E)
-	L.Push(Log10E)
-	return 1
+	return Log10E
 }
 
 // lua_Log2E_getter 获取常量 Log2E 的值
 // Lua 用法: local value = mypkg.Log2E
 // 注意: 常量只读，无 setter
-func lua_Log2E_getter(L *lua.LState) int {
+func lua_Log2E_getter(L *lua.LState) lua.LValue {
 	var Log2E = lua.LNumber(math.Log2E)
-	L.Push(Log2E)
-	return 1
+	return Log2E
 }
 
 // lua_MaxFloat32_getter 获取常量 MaxFloat32 的值
 // Lua 用法: local value = mypkg.MaxFloat32
 // 注意: 常量只读，无 setter
-func lua_MaxFloat32_getter(L *lua.LState) int {
+func lua_MaxFloat32_getter(L *lua.LState) lua.LValue {
 	var MaxFloat32 = lua.LNumber(math.MaxFloat32)
-	L.Push(MaxFloat32)
-	return 1
+	return MaxFloat32
 }
 
 // lua_MaxFloat64_getter 获取常量 MaxFloat64 的值
 // Lua 用法: local value = mypkg.MaxFloat64
 // 注意: 常量只读，无 setter
-func lua_MaxFloat64_getter(L *lua.LState) int {
+func lua_MaxFloat64_getter(L *lua.LState) lua.LValue {
 	var MaxFloat64 = lua.LNumber(math.MaxFloat64)
-	L.Push(MaxFloat64)
-	return 1
+	return MaxFloat64
 }
 
 // lua_MaxInt_getter 获取常量 MaxInt 的值
 // Lua 用法: local value = mypkg.MaxInt
 // 注意: 常量只读，无 setter
-func lua_MaxInt_getter(L *lua.LState) int {
+func lua_MaxInt_getter(L *lua.LState) lua.LValue {
 	var MaxInt = lua.LNumber(math.MaxInt)
-	L.Push(MaxInt)
-	return 1
+	return MaxInt
 }
 
 // lua_MaxInt16_getter 获取常量 MaxInt16 的值
 // Lua 用法: local value = mypkg.MaxInt16
 // 注意: 常量只读，无 setter
-func lua_MaxInt16_getter(L *lua.LState) int {
+func lua_MaxInt16_getter(L *lua.LState) lua.LValue {
 	var MaxInt16 = lua.LNumber(math.MaxInt16)
-	L.Push(MaxInt16)
-	return 1
+	return MaxInt16
 }
 
 // lua_MaxInt32_getter 获取常量 MaxInt32 的值
 // Lua 用法: local value = mypkg.MaxInt32
 // 注意: 常量只读，无 setter
-func lua_MaxInt32_getter(L *lua.LState) int {
+func lua_MaxInt32_getter(L *lua.LState) lua.LValue {
 	var MaxInt32 = lua.LNumber(math.MaxInt32)
-	L.Push(MaxInt32)
-	return 1
+	return MaxInt32
 }
 
 // lua_MaxInt64_getter 获取常量 MaxInt64 的值
 // Lua 用法: local value = mypkg.MaxInt64
 // 注意: 常量只读，无 setter
-func lua_MaxInt64_getter(L *lua.LState) int {
+func lua_MaxInt64_getter(L *lua.LState) lua.LValue {
 	var MaxInt64 = lua.LNumber(math.MaxInt64)
-	L.Push(MaxInt64)
-	return 1
+	return MaxInt64
 }
 
 // lua_MaxInt8_getter 获取常量 MaxInt8 的值
 // Lua 用法: local value = mypkg.MaxInt8
 // 注意: 常量只读，无 setter
-func lua_MaxInt8_getter(L *lua.LState) int {
+func lua_MaxInt8_getter(L *lua.LState) lua.LValue {
 	var MaxInt8 = lua.LNumber(math.MaxInt8)
-	L.Push(MaxInt8)
-	return 1
+	return MaxInt8
 }
 
 // lua_MaxUint_getter 获取常量 MaxUint 的值
 // Lua 用法: local value = mypkg.MaxUint
 // 注意: 常量只读，无 setter
-func lua_MaxUint_getter(L *lua.LState) int {
+func lua_MaxUint_getter(L *lua.LState) lua.LValue {
 	var MaxUint = lua.LNumber(math.MaxUint)
-	L.Push(MaxUint)
-	return 1
+	return MaxUint
 }
 
 // lua_MaxUint16_getter 获取常量 MaxUint16 的值
 // Lua 用法: local value = mypkg.MaxUint16
 // 注意: 常量只读，无 setter
-func lua_MaxUint16_getter(L *lua.LState) int {
+func lua_MaxUint16_getter(L *lua.LState) lua.LValue {
 	var MaxUint16 = lua.LNumber(math.MaxUint16)
-	L.Push(MaxUint16)
-	return 1
+	return MaxUint16
 }
 
 // lua_MaxUint32_getter 获取常量 MaxUint32 的值
 // Lua 用法: local value = mypkg.MaxUint32
 // 注意: 常量只读，无 setter
-func lua_MaxUint32_getter(L *lua.LState) int {
+func lua_MaxUint32_getter(L *lua.LState) lua.LValue {
 	var MaxUint32 = lua.LNumber(math.MaxUint32)
-	L.Push(MaxUint32)
-	return 1
+	return MaxUint32
 }
 
 // lua_MaxUint64_getter 获取常量 MaxUint64 的值
 // Lua 用法: local value = mypkg.MaxUint64
 // 注意: 常量只读，无 setter
-func lua_MaxUint64_getter(L *lua.LState) int {
+func lua_MaxUint64_getter(L *lua.LState) lua.LValue {
 	var MaxUint64 = lua.LNumber(math.MaxUint64)
-	L.Push(MaxUint64)
-	return 1
+	return MaxUint64
 }
 
 // lua_MaxUint8_getter 获取常量 MaxUint8 的值
 // Lua 用法: local value = mypkg.MaxUint8
 // 注意: 常量只读，无 setter
-func lua_MaxUint8_getter(L *lua.LState) int {
+func lua_MaxUint8_getter(L *lua.LState) lua.LValue {
 	var MaxUint8 = lua.LNumber(math.MaxUint8)
-	L.Push(MaxUint8)
-	return 1
+	return MaxUint8
 }
 
 // lua_MinInt_getter 获取常量 MinInt 的值
 // Lua 用法: local value = mypkg.MinInt
 // 注意: 常量只读，无 setter
-func lua_MinInt_getter(L *lua.LState) int {
+func lua_MinInt_getter(L *lua.LState) lua.LValue {
 	var MinInt = lua.LNumber(math.MinInt)
-	L.Push(MinInt)
-	return 1
+	return MinInt
 }
 
 // lua_MinInt16_getter 获取常量 MinInt16 的值
 // Lua 用法: local value = mypkg.MinInt16
 // 注意: 常量只读，无 setter
-func lua_MinInt16_getter(L *lua.LState) int {
+func lua_MinInt16_getter(L *lua.LState) lua.LValue {
 	var MinInt16 = lua.LNumber(math.MinInt16)
-	L.Push(MinInt16)
-	return 1
+	return MinInt16
 }
 
 // lua_MinInt32_getter 获取常量 MinInt32 的值
 // Lua 用法: local value = mypkg.MinInt32
 // 注意: 常量只读，无 setter
-func lua_MinInt32_getter(L *lua.LState) int {
+func lua_MinInt32_getter(L *lua.LState) lua.LValue {
 	var MinInt32 = lua.LNumber(math.MinInt32)
-	L.Push(MinInt32)
-	return 1
+	return MinInt32
 }
 
 // lua_MinInt64_getter 获取常量 MinInt64 的值
 // Lua 用法: local value = mypkg.MinInt64
 // 注意: 常量只读，无 setter
-func lua_MinInt64_getter(L *lua.LState) int {
+func lua_MinInt64_getter(L *lua.LState) lua.LValue {
 	var MinInt64 = lua.LNumber(math.MinInt64)
-	L.Push(MinInt64)
-	return 1
+	return MinInt64
 }
 
 // lua_MinInt8_getter 获取常量 MinInt8 的值
 // Lua 用法: local value = mypkg.MinInt8
 // 注意: 常量只读，无 setter
-func lua_MinInt8_getter(L *lua.LState) int {
+func lua_MinInt8_getter(L *lua.LState) lua.LValue {
 	var MinInt8 = lua.LNumber(math.MinInt8)
-	L.Push(MinInt8)
-	return 1
+	return MinInt8
 }
 
 // lua_Phi_getter 获取常量 Phi 的值
 // Lua 用法: local value = mypkg.Phi
 // 注意: 常量只读，无 setter
-func lua_Phi_getter(L *lua.LState) int {
+func lua_Phi_getter(L *lua.LState) lua.LValue {
 	var Phi = lua.LNumber(math.Phi)
-	L.Push(Phi)
-	return 1
+	return Phi
 }
 
 // lua_Pi_getter 获取常量 Pi 的值
 // Lua 用法: local value = mypkg.Pi
 // 注意: 常量只读，无 setter
-func lua_Pi_getter(L *lua.LState) int {
+func lua_Pi_getter(L *lua.LState) lua.LValue {
 	var Pi = lua.LNumber(math.Pi)
-	L.Push(Pi)
-	return 1
+	return Pi
 }
 
 // lua_SmallestNonzeroFloat32_getter 获取常量 SmallestNonzeroFloat32 的值
 // Lua 用法: local value = mypkg.SmallestNonzeroFloat32
 // 注意: 常量只读，无 setter
-func lua_SmallestNonzeroFloat32_getter(L *lua.LState) int {
+func lua_SmallestNonzeroFloat32_getter(L *lua.LState) lua.LValue {
 	var SmallestNonzeroFloat32 = lua.LNumber(math.SmallestNonzeroFloat32)
-	L.Push(SmallestNonzeroFloat32)
-	return 1
+	return SmallestNonzeroFloat32
 }
 
 // lua_SmallestNonzeroFloat64_getter 获取常量 SmallestNonzeroFloat64 的值
 // Lua 用法: local value = mypkg.SmallestNonzeroFloat64
 // 注意: 常量只读，无 setter
-func lua_SmallestNonzeroFloat64_getter(L *lua.LState) int {
+func lua_SmallestNonzeroFloat64_getter(L *lua.LState) lua.LValue {
 	var SmallestNonzeroFloat64 = lua.LNumber(math.SmallestNonzeroFloat64)
-	L.Push(SmallestNonzeroFloat64)
-	return 1
+	return SmallestNonzeroFloat64
 }
 
 // lua_Sqrt2_getter 获取常量 Sqrt2 的值
 // Lua 用法: local value = mypkg.Sqrt2
 // 注意: 常量只读，无 setter
-func lua_Sqrt2_getter(L *lua.LState) int {
+func lua_Sqrt2_getter(L *lua.LState) lua.LValue {
 	var Sqrt2 = lua.LNumber(math.Sqrt2)
-	L.Push(Sqrt2)
-	return 1
+	return Sqrt2
 }
 
 // lua_SqrtE_getter 获取常量 SqrtE 的值
 // Lua 用法: local value = mypkg.SqrtE
 // 注意: 常量只读，无 setter
-func lua_SqrtE_getter(L *lua.LState) int {
+func lua_SqrtE_getter(L *lua.LState) lua.LValue {
 	var SqrtE = lua.LNumber(math.SqrtE)
-	L.Push(SqrtE)
-	return 1
+	return SqrtE
 }
 
 // lua_SqrtPhi_getter 获取常量 SqrtPhi 的值
 // Lua 用法: local value = mypkg.SqrtPhi
 // 注意: 常量只读，无 setter
-func lua_SqrtPhi_getter(L *lua.LState) int {
+func lua_SqrtPhi_getter(L *lua.LState) lua.LValue {
 	var SqrtPhi = lua.LNumber(math.SqrtPhi)
-	L.Push(SqrtPhi)
-	return 1
+	return SqrtPhi
 }
 
 // lua_SqrtPi_getter 获取常量 SqrtPi 的值
 // Lua 用法: local value = mypkg.SqrtPi
 // 注意: 常量只读，无 setter
-func lua_SqrtPi_getter(L *lua.LState) int {
+func lua_SqrtPi_getter(L *lua.LState) lua.LValue {
 	var SqrtPi = lua.LNumber(math.SqrtPi)
-	L.Push(SqrtPi)
-	return 1
+	return SqrtPi
 }
 
 // loader 模块加载函数
@@ -984,88 +956,45 @@ func loader(L *lua.LState) int {
 
 	// 创建 metatable 用于访问变量和常量
 	mt := L.NewTypeMetatable(LuaPackageName)
+	L.SetField(mt, "__name", lua.LString(LuaPackageName))
+	getter := map[string]func(L *lua.LState) lua.LValue{
+		"E":                      lua_E_getter,
+		"Ln10":                   lua_Ln10_getter,
+		"Ln2":                    lua_Ln2_getter,
+		"Log10E":                 lua_Log10E_getter,
+		"Log2E":                  lua_Log2E_getter,
+		"MaxFloat32":             lua_MaxFloat32_getter,
+		"MaxFloat64":             lua_MaxFloat64_getter,
+		"MaxInt":                 lua_MaxInt_getter,
+		"MaxInt16":               lua_MaxInt16_getter,
+		"MaxInt32":               lua_MaxInt32_getter,
+		"MaxInt64":               lua_MaxInt64_getter,
+		"MaxInt8":                lua_MaxInt8_getter,
+		"MaxUint":                lua_MaxUint_getter,
+		"MaxUint16":              lua_MaxUint16_getter,
+		"MaxUint32":              lua_MaxUint32_getter,
+		"MaxUint64":              lua_MaxUint64_getter,
+		"MaxUint8":               lua_MaxUint8_getter,
+		"MinInt":                 lua_MinInt_getter,
+		"MinInt16":               lua_MinInt16_getter,
+		"MinInt32":               lua_MinInt32_getter,
+		"MinInt64":               lua_MinInt64_getter,
+		"MinInt8":                lua_MinInt8_getter,
+		"Phi":                    lua_Phi_getter,
+		"Pi":                     lua_Pi_getter,
+		"SmallestNonzeroFloat32": lua_SmallestNonzeroFloat32_getter,
+		"SmallestNonzeroFloat64": lua_SmallestNonzeroFloat64_getter,
+		"Sqrt2":                  lua_Sqrt2_getter,
+		"SqrtE":                  lua_SqrtE_getter,
+		"SqrtPhi":                lua_SqrtPhi_getter,
+		"SqrtPi":                 lua_SqrtPi_getter,
+	}
 	// __index 元方法: 读取变量和常量
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "E":
-				return lua_E_getter(L)
-			case "Ln10":
-				return lua_Ln10_getter(L)
-			case "Ln2":
-				return lua_Ln2_getter(L)
-			case "Log10E":
-				return lua_Log10E_getter(L)
-			case "Log2E":
-				return lua_Log2E_getter(L)
-			case "MaxFloat32":
-				return lua_MaxFloat32_getter(L)
-			case "MaxFloat64":
-				return lua_MaxFloat64_getter(L)
-			case "MaxInt":
-				return lua_MaxInt_getter(L)
-			case "MaxInt16":
-				return lua_MaxInt16_getter(L)
-			case "MaxInt32":
-				return lua_MaxInt32_getter(L)
-			case "MaxInt64":
-				return lua_MaxInt64_getter(L)
-			case "MaxInt8":
-				return lua_MaxInt8_getter(L)
-			case "MaxUint":
-				return lua_MaxUint_getter(L)
-			case "MaxUint16":
-				return lua_MaxUint16_getter(L)
-			case "MaxUint32":
-				return lua_MaxUint32_getter(L)
-			case "MaxUint64":
-				return lua_MaxUint64_getter(L)
-			case "MaxUint8":
-				return lua_MaxUint8_getter(L)
-			case "MinInt":
-				return lua_MinInt_getter(L)
-			case "MinInt16":
-				return lua_MinInt16_getter(L)
-			case "MinInt32":
-				return lua_MinInt32_getter(L)
-			case "MinInt64":
-				return lua_MinInt64_getter(L)
-			case "MinInt8":
-				return lua_MinInt8_getter(L)
-			case "Phi":
-				return lua_Phi_getter(L)
-			case "Pi":
-				return lua_Pi_getter(L)
-			case "SmallestNonzeroFloat32":
-				return lua_SmallestNonzeroFloat32_getter(L)
-			case "SmallestNonzeroFloat64":
-				return lua_SmallestNonzeroFloat64_getter(L)
-			case "Sqrt2":
-				return lua_Sqrt2_getter(L)
-			case "SqrtE":
-				return lua_SqrtE_getter(L)
-			case "SqrtPhi":
-				return lua_SqrtPhi_getter(L)
-			case "SqrtPi":
-				return lua_SqrtPi_getter(L)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+	setter := map[string]func(L *lua.LState, idx int) int{}
 	// __newindex 元方法: 写入变量
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
 	L.SetMetatable(tb, mt)
 
 	// 注册包级函数
@@ -1139,6 +1068,7 @@ func loader(L *lua.LState) int {
 
 	// 注册所有类型
 
+	L.Push(tb)
 	return 1
 }
 

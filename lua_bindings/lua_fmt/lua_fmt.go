@@ -8,6 +8,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+// require的包名
 var LuaPackageName = "fmt"
 
 // ============================================================
@@ -27,17 +28,7 @@ var LuaPackageName = "fmt"
 // 返回:
 //   - fmt.Formatter: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToFormatter(L *lua.LState, lv lua.LValue) fmt.Formatter {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(fmt.Formatter)
-	if !ok {
-		L.ArgError(1, "is not 'fmt.Formatter'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[fmt.Formatter](L, lv)
 }
 
 // FormatterToLuaValue 将 Go fmt.Formatter 对象转换为 Lua 值
@@ -48,7 +39,7 @@ func LuaValueToFormatter(L *lua.LState, lv lua.LValue) fmt.Formatter {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func FormatterToLuaValue(L *lua.LState, obj fmt.Formatter) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "fmt.Formatter")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Formatter_Format(L *lua.LState) int {
@@ -70,40 +61,25 @@ func lua_Formatter_Format(L *lua.LState) int {
 // registerFormatter 注册 Formatter 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerFormatter(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("fmt.Formatter")
+
+	mt := converter.RegisterTypeMetatable[fmt.Formatter](L)
+	L.SetField(mt, "__metatable", lua.LString("fmt.Formatter"))
+	getter := map[string]func(L *lua.LState, obj fmt.Formatter) lua.LValue{
+		"Format": func(L *lua.LState, obj fmt.Formatter) lua.LValue { return L.NewFunction(lua_Formatter_Format) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToFormatter(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Format":
-				L.Push(L.NewFunction(lua_Formatter_Format))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToFormatter)))
+
+	setter := map[string]func(L *lua.LState, obj fmt.Formatter, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToFormatter(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToFormatter)))
 
 	// 注册构造方法
 	creatorFunc := func() fmt.Formatter { return nil }
 	convertFunc := FormatterToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Formatter"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[fmt.Formatter](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -128,17 +104,7 @@ func registerFormatter(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - fmt.GoStringer: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToGoStringer(L *lua.LState, lv lua.LValue) fmt.GoStringer {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(fmt.GoStringer)
-	if !ok {
-		L.ArgError(1, "is not 'fmt.GoStringer'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[fmt.GoStringer](L, lv)
 }
 
 // GoStringerToLuaValue 将 Go fmt.GoStringer 对象转换为 Lua 值
@@ -149,7 +115,7 @@ func LuaValueToGoStringer(L *lua.LState, lv lua.LValue) fmt.GoStringer {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func GoStringerToLuaValue(L *lua.LState, obj fmt.GoStringer) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "fmt.GoStringer")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_GoStringer_GoString(L *lua.LState) int {
@@ -168,40 +134,25 @@ func lua_GoStringer_GoString(L *lua.LState) int {
 // registerGoStringer 注册 GoStringer 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerGoStringer(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("fmt.GoStringer")
+
+	mt := converter.RegisterTypeMetatable[fmt.GoStringer](L)
+	L.SetField(mt, "__metatable", lua.LString("fmt.GoStringer"))
+	getter := map[string]func(L *lua.LState, obj fmt.GoStringer) lua.LValue{
+		"GoString": func(L *lua.LState, obj fmt.GoStringer) lua.LValue { return L.NewFunction(lua_GoStringer_GoString) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToGoStringer(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "GoString":
-				L.Push(L.NewFunction(lua_GoStringer_GoString))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToGoStringer)))
+
+	setter := map[string]func(L *lua.LState, obj fmt.GoStringer, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToGoStringer(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToGoStringer)))
 
 	// 注册构造方法
 	creatorFunc := func() fmt.GoStringer { return nil }
 	convertFunc := GoStringerToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("GoStringer"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[fmt.GoStringer](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -226,17 +177,7 @@ func registerGoStringer(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - fmt.ScanState: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToScanState(L *lua.LState, lv lua.LValue) fmt.ScanState {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(fmt.ScanState)
-	if !ok {
-		L.ArgError(1, "is not 'fmt.ScanState'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[fmt.ScanState](L, lv)
 }
 
 // ScanStateToLuaValue 将 Go fmt.ScanState 对象转换为 Lua 值
@@ -247,7 +188,23 @@ func LuaValueToScanState(L *lua.LState, lv lua.LValue) fmt.ScanState {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func ScanStateToLuaValue(L *lua.LState, obj fmt.ScanState) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "fmt.ScanState")
+	return converter.GoGenericToLuaValue(L, obj)
+}
+
+func lua_ScanState_Read(L *lua.LState) int {
+	if obj := LuaValueToScanState(L, L.Get(1)); obj != nil {
+		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
+
+		result1, result2 := obj.Read(arg1)
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'Read'")
+	return 0
 }
 
 func lua_ScanState_ReadRune(L *lua.LState) int {
@@ -267,19 +224,6 @@ func lua_ScanState_ReadRune(L *lua.LState) int {
 	return 0
 }
 
-func lua_ScanState_UnreadRune(L *lua.LState) int {
-	if obj := LuaValueToScanState(L, L.Get(1)); obj != nil {
-
-		result1 := obj.UnreadRune()
-
-		var lresult1 = converter.GoErrorToLuaValue(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'UnreadRune'")
-	return 0
-}
-
 func lua_ScanState_SkipSpace(L *lua.LState) int {
 	if obj := LuaValueToScanState(L, L.Get(1)); obj != nil {
 
@@ -296,7 +240,15 @@ func lua_ScanState_Token(L *lua.LState) int {
 		var arg1 = (bool)(lua.LVAsBool(L.Get(2)))
 		var arg2 func(rune) bool
 		if value, ok := (L.Get(3)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
 			arg2 = func(a1 rune) bool {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
 				luaArgs := []lua.LValue{}
 				var arg1 = lua.LNumber(a1)
 				luaArgs = append(luaArgs, arg1)
@@ -322,6 +274,19 @@ func lua_ScanState_Token(L *lua.LState) int {
 	return 0
 }
 
+func lua_ScanState_UnreadRune(L *lua.LState) int {
+	if obj := LuaValueToScanState(L, L.Get(1)); obj != nil {
+
+		result1 := obj.UnreadRune()
+
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'UnreadRune'")
+	return 0
+}
+
 func lua_ScanState_Width(L *lua.LState) int {
 	if obj := LuaValueToScanState(L, L.Get(1)); obj != nil {
 
@@ -337,74 +302,33 @@ func lua_ScanState_Width(L *lua.LState) int {
 	return 0
 }
 
-func lua_ScanState_Read(L *lua.LState) int {
-	if obj := LuaValueToScanState(L, L.Get(1)); obj != nil {
-		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
-
-		result1, result2 := obj.Read(arg1)
-
-		var lresult1 = lua.LNumber(result1)
-		L.Push(lresult1)
-		var lresult2 = converter.GoErrorToLuaValue(result2)
-		L.Push(lresult2)
-		return 2
-	}
-	L.ArgError(1, "does not 'Read'")
-	return 0
-}
-
 // registerScanState 注册 ScanState 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerScanState(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("fmt.ScanState")
+
+	mt := converter.RegisterTypeMetatable[fmt.ScanState](L)
+	L.SetField(mt, "__metatable", lua.LString("fmt.ScanState"))
+	getter := map[string]func(L *lua.LState, obj fmt.ScanState) lua.LValue{
+		"Read":       func(L *lua.LState, obj fmt.ScanState) lua.LValue { return L.NewFunction(lua_ScanState_Read) },
+		"ReadRune":   func(L *lua.LState, obj fmt.ScanState) lua.LValue { return L.NewFunction(lua_ScanState_ReadRune) },
+		"SkipSpace":  func(L *lua.LState, obj fmt.ScanState) lua.LValue { return L.NewFunction(lua_ScanState_SkipSpace) },
+		"Token":      func(L *lua.LState, obj fmt.ScanState) lua.LValue { return L.NewFunction(lua_ScanState_Token) },
+		"UnreadRune": func(L *lua.LState, obj fmt.ScanState) lua.LValue { return L.NewFunction(lua_ScanState_UnreadRune) },
+		"Width":      func(L *lua.LState, obj fmt.ScanState) lua.LValue { return L.NewFunction(lua_ScanState_Width) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToScanState(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "ReadRune":
-				L.Push(L.NewFunction(lua_ScanState_ReadRune))
-				return 1
-			case "UnreadRune":
-				L.Push(L.NewFunction(lua_ScanState_UnreadRune))
-				return 1
-			case "SkipSpace":
-				L.Push(L.NewFunction(lua_ScanState_SkipSpace))
-				return 1
-			case "Token":
-				L.Push(L.NewFunction(lua_ScanState_Token))
-				return 1
-			case "Width":
-				L.Push(L.NewFunction(lua_ScanState_Width))
-				return 1
-			case "Read":
-				L.Push(L.NewFunction(lua_ScanState_Read))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToScanState)))
+
+	setter := map[string]func(L *lua.LState, obj fmt.ScanState, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToScanState(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToScanState)))
 
 	// 注册构造方法
 	creatorFunc := func() fmt.ScanState { return nil }
 	convertFunc := ScanStateToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("ScanState"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[fmt.ScanState](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -429,17 +353,7 @@ func registerScanState(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - fmt.Scanner: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToScanner(L *lua.LState, lv lua.LValue) fmt.Scanner {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(fmt.Scanner)
-	if !ok {
-		L.ArgError(1, "is not 'fmt.Scanner'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[fmt.Scanner](L, lv)
 }
 
 // ScannerToLuaValue 将 Go fmt.Scanner 对象转换为 Lua 值
@@ -450,7 +364,7 @@ func LuaValueToScanner(L *lua.LState, lv lua.LValue) fmt.Scanner {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func ScannerToLuaValue(L *lua.LState, obj fmt.Scanner) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "fmt.Scanner")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Scanner_Scan(L *lua.LState) int {
@@ -474,40 +388,25 @@ func lua_Scanner_Scan(L *lua.LState) int {
 // registerScanner 注册 Scanner 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerScanner(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("fmt.Scanner")
+
+	mt := converter.RegisterTypeMetatable[fmt.Scanner](L)
+	L.SetField(mt, "__metatable", lua.LString("fmt.Scanner"))
+	getter := map[string]func(L *lua.LState, obj fmt.Scanner) lua.LValue{
+		"Scan": func(L *lua.LState, obj fmt.Scanner) lua.LValue { return L.NewFunction(lua_Scanner_Scan) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToScanner(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Scan":
-				L.Push(L.NewFunction(lua_Scanner_Scan))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToScanner)))
+
+	setter := map[string]func(L *lua.LState, obj fmt.Scanner, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToScanner(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToScanner)))
 
 	// 注册构造方法
 	creatorFunc := func() fmt.Scanner { return nil }
 	convertFunc := ScannerToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Scanner"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[fmt.Scanner](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -532,17 +431,7 @@ func registerScanner(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - fmt.State: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToState(L *lua.LState, lv lua.LValue) fmt.State {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(fmt.State)
-	if !ok {
-		L.ArgError(1, "is not 'fmt.State'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[fmt.State](L, lv)
 }
 
 // StateToLuaValue 将 Go fmt.State 对象转换为 Lua 值
@@ -553,37 +442,20 @@ func LuaValueToState(L *lua.LState, lv lua.LValue) fmt.State {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func StateToLuaValue(L *lua.LState, obj fmt.State) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "fmt.State")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
-func lua_State_Write(L *lua.LState) int {
+func lua_State_Flag(L *lua.LState) int {
 	if obj := LuaValueToState(L, L.Get(1)); obj != nil {
-		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
+		var arg1 = (int)(lua.LVAsNumber(L.Get(2)))
 
-		result1, result2 := obj.Write(arg1)
+		result1 := obj.Flag(arg1)
 
-		var lresult1 = lua.LNumber(result1)
+		var lresult1 = lua.LBool(result1)
 		L.Push(lresult1)
-		var lresult2 = converter.GoErrorToLuaValue(result2)
-		L.Push(lresult2)
-		return 2
+		return 1
 	}
-	L.ArgError(1, "does not 'Write'")
-	return 0
-}
-
-func lua_State_Width(L *lua.LState) int {
-	if obj := LuaValueToState(L, L.Get(1)); obj != nil {
-
-		result1, result2 := obj.Width()
-
-		var lresult1 = lua.LNumber(result1)
-		L.Push(lresult1)
-		var lresult2 = lua.LBool(result2)
-		L.Push(lresult2)
-		return 2
-	}
-	L.ArgError(1, "does not 'Width'")
+	L.ArgError(1, "does not 'Flag'")
 	return 0
 }
 
@@ -602,66 +474,62 @@ func lua_State_Precision(L *lua.LState) int {
 	return 0
 }
 
-func lua_State_Flag(L *lua.LState) int {
+func lua_State_Width(L *lua.LState) int {
 	if obj := LuaValueToState(L, L.Get(1)); obj != nil {
-		var arg1 = (int)(lua.LVAsNumber(L.Get(2)))
 
-		result1 := obj.Flag(arg1)
+		result1, result2 := obj.Width()
 
-		var lresult1 = lua.LBool(result1)
+		var lresult1 = lua.LNumber(result1)
 		L.Push(lresult1)
-		return 1
+		var lresult2 = lua.LBool(result2)
+		L.Push(lresult2)
+		return 2
 	}
-	L.ArgError(1, "does not 'Flag'")
+	L.ArgError(1, "does not 'Width'")
+	return 0
+}
+
+func lua_State_Write(L *lua.LState) int {
+	if obj := LuaValueToState(L, L.Get(1)); obj != nil {
+		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
+
+		result1, result2 := obj.Write(arg1)
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'Write'")
 	return 0
 }
 
 // registerState 注册 State 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerState(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("fmt.State")
+
+	mt := converter.RegisterTypeMetatable[fmt.State](L)
+	L.SetField(mt, "__metatable", lua.LString("fmt.State"))
+	getter := map[string]func(L *lua.LState, obj fmt.State) lua.LValue{
+		"Flag":      func(L *lua.LState, obj fmt.State) lua.LValue { return L.NewFunction(lua_State_Flag) },
+		"Precision": func(L *lua.LState, obj fmt.State) lua.LValue { return L.NewFunction(lua_State_Precision) },
+		"Width":     func(L *lua.LState, obj fmt.State) lua.LValue { return L.NewFunction(lua_State_Width) },
+		"Write":     func(L *lua.LState, obj fmt.State) lua.LValue { return L.NewFunction(lua_State_Write) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToState(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Write":
-				L.Push(L.NewFunction(lua_State_Write))
-				return 1
-			case "Width":
-				L.Push(L.NewFunction(lua_State_Width))
-				return 1
-			case "Precision":
-				L.Push(L.NewFunction(lua_State_Precision))
-				return 1
-			case "Flag":
-				L.Push(L.NewFunction(lua_State_Flag))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToState)))
+
+	setter := map[string]func(L *lua.LState, obj fmt.State, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToState(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToState)))
 
 	// 注册构造方法
 	creatorFunc := func() fmt.State { return nil }
 	convertFunc := StateToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("State"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[fmt.State](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -686,17 +554,7 @@ func registerState(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - fmt.Stringer: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToStringer(L *lua.LState, lv lua.LValue) fmt.Stringer {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(fmt.Stringer)
-	if !ok {
-		L.ArgError(1, "is not 'fmt.Stringer'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[fmt.Stringer](L, lv)
 }
 
 // StringerToLuaValue 将 Go fmt.Stringer 对象转换为 Lua 值
@@ -707,7 +565,7 @@ func LuaValueToStringer(L *lua.LState, lv lua.LValue) fmt.Stringer {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func StringerToLuaValue(L *lua.LState, obj fmt.Stringer) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "fmt.Stringer")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Stringer_String(L *lua.LState) int {
@@ -726,40 +584,25 @@ func lua_Stringer_String(L *lua.LState) int {
 // registerStringer 注册 Stringer 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerStringer(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("fmt.Stringer")
+
+	mt := converter.RegisterTypeMetatable[fmt.Stringer](L)
+	L.SetField(mt, "__metatable", lua.LString("fmt.Stringer"))
+	getter := map[string]func(L *lua.LState, obj fmt.Stringer) lua.LValue{
+		"String": func(L *lua.LState, obj fmt.Stringer) lua.LValue { return L.NewFunction(lua_Stringer_String) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToStringer(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "String":
-				L.Push(L.NewFunction(lua_Stringer_String))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToStringer)))
+
+	setter := map[string]func(L *lua.LState, obj fmt.Stringer, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToStringer(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToStringer)))
 
 	// 注册构造方法
 	creatorFunc := func() fmt.Stringer { return nil }
 	convertFunc := StringerToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Stringer"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[fmt.Stringer](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -843,7 +686,7 @@ func lua_FormatString(L *lua.LState) int {
 }
 
 func lua_Fprint(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(io.Writer)
+	var arg1 = converter.LuaValueToGoGeneric[io.Writer](L, L.Get(1))
 	var arg2 = []any{}
 	for i, top := 2, L.GetTop(); i <= top; i++ {
 		var gv = converter.LuaValueToGoAny(L, L.Get(i))
@@ -860,7 +703,7 @@ func lua_Fprint(L *lua.LState) int {
 }
 
 func lua_Fprintf(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(io.Writer)
+	var arg1 = converter.LuaValueToGoGeneric[io.Writer](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 = []any{}
 	for i, top := 3, L.GetTop(); i <= top; i++ {
@@ -878,7 +721,7 @@ func lua_Fprintf(L *lua.LState) int {
 }
 
 func lua_Fprintln(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(io.Writer)
+	var arg1 = converter.LuaValueToGoGeneric[io.Writer](L, L.Get(1))
 	var arg2 = []any{}
 	for i, top := 2, L.GetTop(); i <= top; i++ {
 		var gv = converter.LuaValueToGoAny(L, L.Get(i))
@@ -895,7 +738,7 @@ func lua_Fprintln(L *lua.LState) int {
 }
 
 func lua_Fscan(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(io.Reader)
+	var arg1 = converter.LuaValueToGoGeneric[io.Reader](L, L.Get(1))
 	var arg2 = []any{}
 	for i, top := 2, L.GetTop(); i <= top; i++ {
 		var gv = converter.LuaValueToGoAny(L, L.Get(i))
@@ -912,7 +755,7 @@ func lua_Fscan(L *lua.LState) int {
 }
 
 func lua_Fscanf(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(io.Reader)
+	var arg1 = converter.LuaValueToGoGeneric[io.Reader](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 = []any{}
 	for i, top := 3, L.GetTop(); i <= top; i++ {
@@ -930,7 +773,7 @@ func lua_Fscanf(L *lua.LState) int {
 }
 
 func lua_Fscanln(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(io.Reader)
+	var arg1 = converter.LuaValueToGoGeneric[io.Reader](L, L.Get(1))
 	var arg2 = []any{}
 	for i, top := 2, L.GetTop(); i <= top; i++ {
 		var gv = converter.LuaValueToGoAny(L, L.Get(i))
@@ -1151,28 +994,14 @@ func loader(L *lua.LState) int {
 
 	// 创建 metatable 用于访问变量和常量
 	mt := L.NewTypeMetatable(LuaPackageName)
+	L.SetField(mt, "__name", lua.LString(LuaPackageName))
+	getter := map[string]func(L *lua.LState) lua.LValue{}
 	// __index 元方法: 读取变量和常量
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+	setter := map[string]func(L *lua.LState, idx int) int{}
 	// __newindex 元方法: 写入变量
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
 	L.SetMetatable(tb, mt)
 
 	// 注册包级函数
@@ -1208,6 +1037,7 @@ func loader(L *lua.LState) int {
 	registerState(L, tb)
 	registerStringer(L, tb)
 
+	L.Push(tb)
 	return 1
 }
 

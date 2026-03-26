@@ -32,19 +32,22 @@
 {{if isExportField .}}
 {{$fieldName := .CommonInfo.Name}}
 {{$valueName := print .CommonInfo.PackageName "." .CommonInfo.Name}}
+{{$fieldValue := $fieldName}}
+{{if eq $fieldValue "L"}}
+{{$fieldValue = "_L"}}
+{{end}}
 // lua_{{$fieldName}}_getter 获取 {{$fieldName}} 字段值
 // Lua 用法: local value = obj.{{$fieldName}}
-func lua_{{$fieldName}}_getter(L *lua.LState) int {
-   {{goValueToLuaValue . $valueName $fieldName}}
-   L.Push({{$fieldName}})
-   return 1
+func lua_{{$fieldName}}_getter(L *lua.LState) lua.LValue {
+   {{goValueToLuaValue . $valueName $fieldValue}}
+   return {{$fieldValue}}
 }
 
 // lua_{{$fieldName}}_setter 设置 {{$fieldName}} 字段值
 // Lua 用法: obj.{{$fieldName}} = value
 func lua_{{$fieldName}}_setter(L *lua.LState, index int) int {
-   {{luaValueToGoValue . $fieldName $fieldName}}
-   {{$valueName}} = {{$fieldName}}
+   {{luaValueToGoValue . $fieldValue $fieldName}}
+   {{$valueName}} = {{$fieldValue}}
    return 0
 }
 {{end}}
@@ -60,10 +63,9 @@ func lua_{{$fieldName}}_setter(L *lua.LState, index int) int {
 // lua_{{$fieldName}}_getter 获取常量 {{$fieldName}} 的值
 // Lua 用法: local value = mypkg.{{$fieldName}}
 // 注意: 常量只读，无 setter
-func lua_{{$fieldName}}_getter(L *lua.LState) int {
+func lua_{{$fieldName}}_getter(L *lua.LState) lua.LValue {
    {{goValueToLuaValue . $valueName $fieldName}}
-   L.Push({{$fieldName}})
-   return 1
+   return {{$fieldName}}
 }
 {{end}}
 {{end -}}
@@ -83,46 +85,31 @@ func loader(L *lua.LState) int {
 
    // 创建 metatable 用于访问变量和常量
    mt := L.NewTypeMetatable(LuaPackageName)
+   L.SetField(mt, "__name", lua.LString(LuaPackageName))
+   getter := map[string]func(L *lua.LState) lua.LValue{
+      {{- range .Variables -}}
+      {{if isExportField .}}
+     "{{.CommonInfo.Name}}": lua_{{.CommonInfo.Name}}_getter,
+      {{- end -}}
+      {{end}}
+      {{- range .Constants -}}
+      {{if isExportField .}}
+      "{{.CommonInfo.Name}}": lua_{{.CommonInfo.Name}}_getter,
+      {{- end -}}
+      {{end}}
+   }
    // __index 元方法: 读取变量和常量
-   L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-      key := L.CheckString(2)
-      if len(key) > 0 {
-            switch key {
-               {{- range .Variables -}}
-               {{if isExportField .}}
-               case "{{.CommonInfo.Name}}":
-                  return lua_{{.CommonInfo.Name}}_getter(L)
-               {{- end -}}
-               {{end}}
-               {{- range .Constants -}}
-               {{if isExportField .}}
-               case "{{.CommonInfo.Name}}":
-                  return lua_{{.CommonInfo.Name}}_getter(L)
-               {{- end -}}
-               {{end}}
-               default:
-                  L.ArgError(2, "'"+key+"' does not exist.")
-            }
-      }
-      return 0
-   }))
+   L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+   setter := map[string]func(L *lua.LState, idx int) int{
+      {{- range .Variables -}}
+      {{if isExportField .}}
+      "{{.CommonInfo.Name}}": lua_{{.CommonInfo.Name}}_setter,
+      {{- end -}}
+      {{end}}
+   }
    // __newindex 元方法: 写入变量
-   L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-      key := L.CheckString(2)
-      if len(key) > 0 {
-            switch key {
-               {{- range .Variables -}}
-               {{if isExportField .}}
-               case "{{.CommonInfo.Name}}":
-                  return lua_{{.CommonInfo.Name}}_setter(L, 3)
-               {{- end -}}
-               {{end}}
-               default:
-                  L.ArgError(2, "'"+key+"' does not exist.")
-            }
-      }
-      return 0
-   }))
+   L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
    L.SetMetatable(tb, mt)
 
    // 注册包级函数
@@ -135,10 +122,15 @@ func loader(L *lua.LState) int {
    // 注册所有类型
    {{- range .Types -}}
    {{if isExportType .}}
+   {{- $oriTypeName := print .CommonInfo.PackageName "." .CommonInfo.GoTypeName -}}
+   {{if eq .VarType "struct"}}
+   {{- $oriTypeName = print "*" $oriTypeName -}}
+   {{end}}
    register{{.CommonInfo.Name}}(L, tb)
    {{- end -}}
    {{end}}
 
+   L.Push(tb)
    return 1
 }
 

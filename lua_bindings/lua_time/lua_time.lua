@@ -6,7 +6,6 @@ error("DO NOT REQUIRE THIS FILE")
 ---@class time
 time = {}
 
-
 -- A Duration represents the elapsed time between two instants
 -- as an int64 nanosecond count. The representation limits the
 -- largest representable duration to approximately 290 years.
@@ -14,86 +13,74 @@ time = {}
 local Duration = {}
 time.Duration = Duration
 
----create Go time.Duration
+---check Type "*time.Duration"
 ---@param value? any
----@return time.Duration "Duration" 
+---@return boolean
+function Duration.Check(value) end
+
+---create Go "time.Duration"
+---@param value? any
+---@return time.Duration|any "*time.Duration"
 function Duration.New(value) end
 
----create Go time.Duration
----@param value? table
----@return time.Duration "Duration" 
+---create Go "time.Duration"
+---@param value? table|any
+---@return time.Duration|any "*time.Duration"
 function Duration.NewFromTable(value) end
 
----create Go time.Duration
----@param value? string
----@return time.Duration "Duration" 
+---create Go "time.Duration"
+---@param value? string|any
+---@return time.Duration|any "*time.Duration"
 function Duration.NewFromJson(value) end
 
----create Go time.Duration
----@param value? userdata
----@return time.Duration "Duration" 
+---create Go "time.Duration"
+---@param value? userdata|any
+---@return time.Duration|any "*time.Duration"
 function Duration.NewFromUserData(value) end
 
 
----String
----func() string
--- String returns a string representing the duration in the form "72h3m0.5s".
--- Leading zero units are omitted. As a special case, durations less than one
--- second format use a smaller unit (milli-, micro-, or nanoseconds) to ensure
--- that the leading digit is non-zero. The zero duration formats as 0s.
----@return string r1 "string"
-function Duration:String() end
+---Abs
+---func() time.Duration
+-- Abs returns the absolute value of d.
+-- As a special case, Duration([math.MinInt64]) is converted to Duration([math.MaxInt64]),
+-- reducing its magnitude by 1 nanosecond.
+---@return number|any r1 "time.Duration"
+function Duration:Abs() end
 
 
----Nanoseconds
----func() int64
--- Nanoseconds returns the duration as an integer nanosecond count.
----@return number r1 "int64"
-function Duration:Nanoseconds() end
+---Hours
+---func() float64
+-- Hours returns the duration as a floating point number of hours.
+---@return number|any r1 "float64"
+function Duration:Hours() end
 
 
 ---Microseconds
 ---func() int64
 -- Microseconds returns the duration as an integer microsecond count.
----@return number r1 "int64"
+---@return number|any r1 "int64"
 function Duration:Microseconds() end
 
 
 ---Milliseconds
 ---func() int64
 -- Milliseconds returns the duration as an integer millisecond count.
----@return number r1 "int64"
+---@return number|any r1 "int64"
 function Duration:Milliseconds() end
-
-
----Seconds
----func() float64
--- Seconds returns the duration as a floating point number of seconds.
----@return number r1 "float64"
-function Duration:Seconds() end
 
 
 ---Minutes
 ---func() float64
 -- Minutes returns the duration as a floating point number of minutes.
----@return number r1 "float64"
+---@return number|any r1 "float64"
 function Duration:Minutes() end
 
 
----Hours
----func() float64
--- Hours returns the duration as a floating point number of hours.
----@return number r1 "float64"
-function Duration:Hours() end
-
-
----Truncate
----func(time.Duration) time.Duration
--- Truncate returns the result of rounding d toward zero to a multiple of m.
--- If m <= 0, Truncate returns d unchanged.
----@param m number "time.Duration"
----@return number r1 "time.Duration"
-function Duration:Truncate(m) end
+---Nanoseconds
+---func() int64
+-- Nanoseconds returns the duration as an integer nanosecond count.
+---@return number|any r1 "int64"
+function Duration:Nanoseconds() end
 
 
 ---Round
@@ -104,19 +91,35 @@ function Duration:Truncate(m) end
 -- value that can be stored in a [Duration],
 -- Round returns the maximum (or minimum) duration.
 -- If m <= 0, Round returns d unchanged.
----@param m number "time.Duration"
----@return number r1 "time.Duration"
+---@param m number|any "time.Duration"
+---@return number|any r1 "time.Duration"
 function Duration:Round(m) end
 
 
----Abs
----func() time.Duration
--- Abs returns the absolute value of d.
--- As a special case, Duration([math.MinInt64]) is converted to Duration([math.MaxInt64]),
--- reducing its magnitude by 1 nanosecond.
----@return number r1 "time.Duration"
-function Duration:Abs() end
+---Seconds
+---func() float64
+-- Seconds returns the duration as a floating point number of seconds.
+---@return number|any r1 "float64"
+function Duration:Seconds() end
 
+
+---String
+---func() string
+-- String returns a string representing the duration in the form "72h3m0.5s".
+-- Leading zero units are omitted. As a special case, durations less than one
+-- second format use a smaller unit (milli-, micro-, or nanoseconds) to ensure
+-- that the leading digit is non-zero. The zero duration formats as 0s.
+---@return string|any r1 "string"
+function Duration:String() end
+
+
+---Truncate
+---func(time.Duration) time.Duration
+-- Truncate returns the result of rounding d toward zero to a multiple of m.
+-- If m <= 0, Truncate returns d unchanged.
+---@param m number|any "time.Duration"
+---@return number|any r1 "time.Duration"
+function Duration:Truncate(m) end
 
 -- A Location maps time instants to the zone in use at that time.
 -- Typically, the Location represents the collection of time offsets
@@ -130,24 +133,29 @@ function Duration:Abs() end
 local Location = {}
 time.Location = Location
 
----create Go time.Location
+---check Type "*time.Location"
 ---@param value? any
----@return time.Location "Location" 
+---@return boolean
+function Location.Check(value) end
+
+---create Go "time.Location"
+---@param value? any
+---@return time.Location|any "*time.Location"
 function Location.New(value) end
 
----create Go time.Location
----@param value? table
----@return time.Location "Location" 
+---create Go "time.Location"
+---@param value? table|any
+---@return time.Location|any "*time.Location"
 function Location.NewFromTable(value) end
 
----create Go time.Location
----@param value? string
----@return time.Location "Location" 
+---create Go "time.Location"
+---@param value? string|any
+---@return time.Location|any "*time.Location"
 function Location.NewFromJson(value) end
 
----create Go time.Location
----@param value? userdata
----@return time.Location "Location" 
+---create Go "time.Location"
+---@param value? userdata|any
+---@return time.Location|any "*time.Location"
 function Location.NewFromUserData(value) end
 
 
@@ -155,100 +163,107 @@ function Location.NewFromUserData(value) end
 ---func() string
 -- String returns a descriptive name for the time zone information,
 -- corresponding to the name argument to [LoadLocation] or [FixedZone].
----@return string r1 "string"
+---@return string|any r1 "string"
 function Location:String() end
-
 
 -- A Month specifies a month of the year (January = 1, ...).
 ---@class time.Month
 local Month = {}
 time.Month = Month
 
----create Go time.Month
+---check Type "*time.Month"
 ---@param value? any
----@return time.Month "Month" 
+---@return boolean
+function Month.Check(value) end
+
+---create Go "time.Month"
+---@param value? any
+---@return time.Month|any "*time.Month"
 function Month.New(value) end
 
----create Go time.Month
----@param value? table
----@return time.Month "Month" 
+---create Go "time.Month"
+---@param value? table|any
+---@return time.Month|any "*time.Month"
 function Month.NewFromTable(value) end
 
----create Go time.Month
----@param value? string
----@return time.Month "Month" 
+---create Go "time.Month"
+---@param value? string|any
+---@return time.Month|any "*time.Month"
 function Month.NewFromJson(value) end
 
----create Go time.Month
----@param value? userdata
----@return time.Month "Month" 
+---create Go "time.Month"
+---@param value? userdata|any
+---@return time.Month|any "*time.Month"
 function Month.NewFromUserData(value) end
 
 
 ---String
 ---func() string
 -- String returns the English name of the month ("January", "February", ...).
----@return string r1 "string"
+---@return string|any r1 "string"
 function Month:String() end
-
 
 -- ParseError describes a problem parsing a time string.
 ---@class time.ParseError
 local ParseError = {}
 time.ParseError = ParseError
 
----create Go time.ParseError
+---check Type "*time.ParseError"
 ---@param value? any
----@return time.ParseError "ParseError" 
+---@return boolean
+function ParseError.Check(value) end
+
+---create Go "time.ParseError"
+---@param value? any
+---@return time.ParseError|any "*time.ParseError"
 function ParseError.New(value) end
 
----create Go time.ParseError
----@param value? table
----@return time.ParseError "ParseError" 
+---create Go "time.ParseError"
+---@param value? table|any
+---@return time.ParseError|any "*time.ParseError"
 function ParseError.NewFromTable(value) end
 
----create Go time.ParseError
----@param value? string
----@return time.ParseError "ParseError" 
+---create Go "time.ParseError"
+---@param value? string|any
+---@return time.ParseError|any "*time.ParseError"
 function ParseError.NewFromJson(value) end
 
----create Go time.ParseError
----@param value? userdata
----@return time.ParseError "ParseError" 
+---create Go "time.ParseError"
+---@param value? userdata|any
+---@return time.ParseError|any "*time.ParseError"
 function ParseError.NewFromUserData(value) end
 
 ---Layout
 ---string
----@type string
+---@type string|any
 ParseError.Layout = nil
-
----Value
----string
----@type string
-ParseError.Value = nil
 
 ---LayoutElem
 ---string
----@type string
+---@type string|any
 ParseError.LayoutElem = nil
-
----ValueElem
----string
----@type string
-ParseError.ValueElem = nil
 
 ---Message
 ---string
----@type string
+---@type string|any
 ParseError.Message = nil
+
+---Value
+---string
+---@type string|any
+ParseError.Value = nil
+
+---ValueElem
+---string
+---@type string|any
+ParseError.ValueElem = nil
 
 
 ---Error
 ---func() string
 -- Error returns the string representation of a ParseError.
----@return string r1 "string"
+---@return string|any r1 "string"
 function ParseError:Error() end
-
 
 -- A Ticker holds a channel that delivers “ticks” of a clock
 -- at intervals.
@@ -256,31 +271,45 @@ function ParseError:Error() end
 local Ticker = {}
 time.Ticker = Ticker
 
----create Go time.Ticker
+---check Type "*time.Ticker"
 ---@param value? any
----@return time.Ticker "Ticker" 
+---@return boolean
+function Ticker.Check(value) end
+
+---create Go "time.Ticker"
+---@param value? any
+---@return time.Ticker|any "*time.Ticker"
 function Ticker.New(value) end
 
----create Go time.Ticker
----@param value? table
----@return time.Ticker "Ticker" 
+---create Go "time.Ticker"
+---@param value? table|any
+---@return time.Ticker|any "*time.Ticker"
 function Ticker.NewFromTable(value) end
 
----create Go time.Ticker
----@param value? string
----@return time.Ticker "Ticker" 
+---create Go "time.Ticker"
+---@param value? string|any
+---@return time.Ticker|any "*time.Ticker"
 function Ticker.NewFromJson(value) end
 
----create Go time.Ticker
----@param value? userdata
----@return time.Ticker "Ticker" 
+---create Go "time.Ticker"
+---@param value? userdata|any
+---@return time.Ticker|any "*time.Ticker"
 function Ticker.NewFromUserData(value) end
 
 ---C
 ---<-chan time.Time
 -- The channel on which the ticks are delivered.
----@type chan
+---@type chan|any
 Ticker.C = nil
+
+
+---Reset
+---func(time.Duration)
+-- Reset stops a ticker and resets its period to the specified duration.
+-- The next tick will arrive after the new period elapses. The duration d
+-- must be greater than zero; if not, Reset will panic.
+---@param d number|any "time.Duration"
+function Ticker:Reset(d) end
 
 
 ---Stop
@@ -289,16 +318,6 @@ Ticker.C = nil
 -- Stop does not close the channel, to prevent a concurrent goroutine
 -- reading from the channel from seeing an erroneous "tick".
 function Ticker:Stop() end
-
-
----Reset
----func(time.Duration)
--- Reset stops a ticker and resets its period to the specified duration.
--- The next tick will arrive after the new period elapses. The duration d
--- must be greater than zero; if not, Reset will panic.
----@param d number "time.Duration"
-function Ticker:Reset(d) end
-
 
 -- A Time represents an instant in time with nanosecond precision.
 -- 
@@ -345,183 +364,38 @@ function Ticker:Reset(d) end
 local Time = {}
 time.Time = Time
 
----create Go time.Time
+---check Type "*time.Time"
 ---@param value? any
----@return time.Time "Time" 
+---@return boolean
+function Time.Check(value) end
+
+---create Go "time.Time"
+---@param value? any
+---@return time.Time|any "*time.Time"
 function Time.New(value) end
 
----create Go time.Time
----@param value? table
----@return time.Time "Time" 
+---create Go "time.Time"
+---@param value? table|any
+---@return time.Time|any "*time.Time"
 function Time.NewFromTable(value) end
 
----create Go time.Time
----@param value? string
----@return time.Time "Time" 
+---create Go "time.Time"
+---@param value? string|any
+---@return time.Time|any "*time.Time"
 function Time.NewFromJson(value) end
 
----create Go time.Time
----@param value? userdata
----@return time.Time "Time" 
+---create Go "time.Time"
+---@param value? userdata|any
+---@return time.Time|any "*time.Time"
 function Time.NewFromUserData(value) end
-
-
----IsZero
----func() bool
--- IsZero reports whether t represents the zero time instant,
--- January 1, year 1, 00:00:00 UTC.
----@return boolean r1 "bool"
-function Time:IsZero() end
-
-
----After
----func(time.Time) bool
--- After reports whether the time instant t is after u.
----@param u time.Time "time.Time"
----@return boolean r1 "bool"
-function Time:After(u) end
-
-
----Before
----func(time.Time) bool
--- Before reports whether the time instant t is before u.
----@param u time.Time "time.Time"
----@return boolean r1 "bool"
-function Time:Before(u) end
-
-
----Compare
----func(time.Time) int
--- Compare compares the time instant t with u. If t is before u, it returns -1;
--- if t is after u, it returns +1; if they're the same, it returns 0.
----@param u time.Time "time.Time"
----@return number r1 "int"
-function Time:Compare(u) end
-
-
----Equal
----func(time.Time) bool
--- Equal reports whether t and u represent the same time instant.
--- Two times can be equal even if they are in different locations.
--- For example, 6:00 +0200 and 4:00 UTC are Equal.
--- See the documentation on the Time type for the pitfalls of using == with
--- Time values; most code should use Equal instead.
----@param u time.Time "time.Time"
----@return boolean r1 "bool"
-function Time:Equal(u) end
-
-
----Date
----func() (int, time.Month, int)
--- Date returns the year, month, and day in which t occurs.
----@return number year "int"
----@return number month "time.Month"
----@return number day "int"
-function Time:Date() end
-
-
----Year
----func() int
--- Year returns the year in which t occurs.
----@return number r1 "int"
-function Time:Year() end
-
-
----Month
----func() time.Month
--- Month returns the month of the year specified by t.
----@return number r1 "time.Month"
-function Time:Month() end
-
-
----Day
----func() int
--- Day returns the day of the month specified by t.
----@return number r1 "int"
-function Time:Day() end
-
-
----Weekday
----func() time.Weekday
--- Weekday returns the day of the week specified by t.
----@return number r1 "time.Weekday"
-function Time:Weekday() end
-
-
----ISOWeek
----func() (int, int)
--- ISOWeek returns the ISO 8601 year and week number in which t occurs.
--- Week ranges from 1 to 53. Jan 01 to Jan 03 of year n might belong to
--- week 52 or 53 of year n-1, and Dec 29 to Dec 31 might belong to week 1
--- of year n+1.
----@return number year "int"
----@return number week "int"
-function Time:ISOWeek() end
-
-
----Clock
----func() (int, int, int)
--- Clock returns the hour, minute, and second within the day specified by t.
----@return number hour "int"
----@return number min "int"
----@return number sec "int"
-function Time:Clock() end
-
-
----Hour
----func() int
--- Hour returns the hour within the day specified by t, in the range [0, 23].
----@return number r1 "int"
-function Time:Hour() end
-
-
----Minute
----func() int
--- Minute returns the minute offset within the hour specified by t, in the range [0, 59].
----@return number r1 "int"
-function Time:Minute() end
-
-
----Second
----func() int
--- Second returns the second offset within the minute specified by t, in the range [0, 59].
----@return number r1 "int"
-function Time:Second() end
-
-
----Nanosecond
----func() int
--- Nanosecond returns the nanosecond offset within the second specified by t,
--- in the range [0, 999999999].
----@return number r1 "int"
-function Time:Nanosecond() end
-
-
----YearDay
----func() int
--- YearDay returns the day of the year specified by t, in the range [1,365] for non-leap years,
--- and [1,366] in leap years.
----@return number r1 "int"
-function Time:YearDay() end
 
 
 ---Add
 ---func(time.Duration) time.Time
 -- Add returns the time t+d.
----@param d number "time.Duration"
----@return time.Time r1 "time.Time"
+---@param d number|any "time.Duration"
+---@return time.Time|any r1 "time.Time"
 function Time:Add(d) end
-
-
----Sub
----func(time.Time) time.Duration
--- Sub returns the duration t-u. If the result exceeds the maximum (or minimum)
--- value that can be stored in a [Duration], the maximum (or minimum) duration
--- will be returned.
--- To compute t-d for a duration d, use t.Add(-d).
----@param u time.Time "time.Time"
----@return number r1 "time.Duration"
-function Time:Sub(u) end
 
 
 ---AddDate
@@ -543,25 +417,159 @@ function Time:Sub(u) end
 -- AddDate normalizes its result in the same way that Date does,
 -- so, for example, adding one month to October 31 yields
 -- December 1, the normalized form for November 31.
----@param years number "int"
----@param months number "int"
----@param days number "int"
----@return time.Time r1 "time.Time"
+---@param years number|any "int"
+---@param months number|any "int"
+---@param days number|any "int"
+---@return time.Time|any r1 "time.Time"
 function Time:AddDate(years, months, days) end
 
 
----UTC
----func() time.Time
--- UTC returns t with the location set to UTC.
----@return time.Time r1 "time.Time"
-function Time:UTC() end
+---After
+---func(time.Time) bool
+-- After reports whether the time instant t is after u.
+---@param u time.Time|any "time.Time"
+---@return boolean|any r1 "bool"
+function Time:After(u) end
 
 
----Local
----func() time.Time
--- Local returns t with the location set to local time.
----@return time.Time r1 "time.Time"
-function Time:Local() end
+---AppendBinary
+---func([]byte) ([]byte, error)
+-- AppendBinary implements the [encoding.BinaryAppender] interface.
+---@param b string|any "[]byte"
+---@return string|any r1 "[]byte"
+---@return string|nil|any r2 "error"
+function Time:AppendBinary(b) end
+
+
+---AppendFormat
+---func([]byte, string) []byte
+-- AppendFormat is like [Time.Format] but appends the textual
+-- representation to b and returns the extended buffer.
+---@param b string|any "[]byte"
+---@param layout string|any "string"
+---@return string|any r1 "[]byte"
+function Time:AppendFormat(b, layout) end
+
+
+---AppendText
+---func([]byte) ([]byte, error)
+-- AppendText implements the [encoding.TextAppender] interface.
+-- The time is formatted in RFC 3339 format with sub-second precision.
+-- If the timestamp cannot be represented as valid RFC 3339
+-- (e.g., the year is out of range), then an error is returned.
+---@param b string|any "[]byte"
+---@return string|any r1 "[]byte"
+---@return string|nil|any r2 "error"
+function Time:AppendText(b) end
+
+
+---Before
+---func(time.Time) bool
+-- Before reports whether the time instant t is before u.
+---@param u time.Time|any "time.Time"
+---@return boolean|any r1 "bool"
+function Time:Before(u) end
+
+
+---Clock
+---func() (int, int, int)
+-- Clock returns the hour, minute, and second within the day specified by t.
+---@return number|any hour "int"
+---@return number|any min "int"
+---@return number|any sec "int"
+function Time:Clock() end
+
+
+---Compare
+---func(time.Time) int
+-- Compare compares the time instant t with u. If t is before u, it returns -1;
+-- if t is after u, it returns +1; if they're the same, it returns 0.
+---@param u time.Time|any "time.Time"
+---@return number|any r1 "int"
+function Time:Compare(u) end
+
+
+---Date
+---func() (int, time.Month, int)
+-- Date returns the year, month, and day in which t occurs.
+---@return number|any year "int"
+---@return number|any month "time.Month"
+---@return number|any day "int"
+function Time:Date() end
+
+
+---Day
+---func() int
+-- Day returns the day of the month specified by t.
+---@return number|any r1 "int"
+function Time:Day() end
+
+
+---Equal
+---func(time.Time) bool
+-- Equal reports whether t and u represent the same time instant.
+-- Two times can be equal even if they are in different locations.
+-- For example, 6:00 +0200 and 4:00 UTC are Equal.
+-- See the documentation on the Time type for the pitfalls of using == with
+-- Time values; most code should use Equal instead.
+---@param u time.Time|any "time.Time"
+---@return boolean|any r1 "bool"
+function Time:Equal(u) end
+
+
+---Format
+---func(string) string
+-- Format returns a textual representation of the time value formatted according
+-- to the layout defined by the argument. See the documentation for the
+-- constant called [Layout] to see how to represent the layout format.
+-- 
+-- The executable example for [Time.Format] demonstrates the working
+-- of the layout string in detail and is a good reference.
+---@param layout string|any "string"
+---@return string|any r1 "string"
+function Time:Format(layout) end
+
+
+---GoString
+---func() string
+-- GoString implements [fmt.GoStringer] and formats t to be printed in Go source
+-- code.
+---@return string|any r1 "string"
+function Time:GoString() end
+
+
+---GobDecode
+---func([]byte) error
+-- GobDecode implements the gob.GobDecoder interface.
+---@param data string|any "[]byte"
+---@return string|nil|any r1 "error"
+function Time:GobDecode(data) end
+
+
+---GobEncode
+---func() ([]byte, error)
+-- GobEncode implements the gob.GobEncoder interface.
+---@return string|any r1 "[]byte"
+---@return string|nil|any r2 "error"
+function Time:GobEncode() end
+
+
+---Hour
+---func() int
+-- Hour returns the hour within the day specified by t, in the range [0, 23].
+---@return number|any r1 "int"
+function Time:Hour() end
+
+
+---ISOWeek
+---func() (int, int)
+-- ISOWeek returns the ISO 8601 year and week number in which t occurs.
+-- Week ranges from 1 to 53. Jan 01 to Jan 03 of year n might belong to
+-- week 52 or 53 of year n-1, and Dec 29 to Dec 31 might belong to week 1
+-- of year n+1.
+---@return number|any year "int"
+---@return number|any week "int"
+function Time:ISOWeek() end
 
 
 ---In
@@ -571,124 +579,46 @@ function Time:Local() end
 -- purposes.
 -- 
 -- In panics if loc is nil.
----@param loc time.Location "*time.Location"
----@return time.Time r1 "time.Time"
+---@param loc time.Location|any "*time.Location"
+---@return time.Time|any r1 "time.Time"
 function Time:In(loc) end
+
+
+---IsDST
+---func() bool
+-- IsDST reports whether the time in the configured location is in Daylight Savings Time.
+---@return boolean|any r1 "bool"
+function Time:IsDST() end
+
+
+---IsZero
+---func() bool
+-- IsZero reports whether t represents the zero time instant,
+-- January 1, year 1, 00:00:00 UTC.
+---@return boolean|any r1 "bool"
+function Time:IsZero() end
+
+
+---Local
+---func() time.Time
+-- Local returns t with the location set to local time.
+---@return time.Time|any r1 "time.Time"
+function Time:Local() end
 
 
 ---Location
 ---func() *time.Location
 -- Location returns the time zone information associated with t.
----@return time.Location r1 "*time.Location"
+---@return time.Location|any r1 "*time.Location"
 function Time:Location() end
-
-
----Zone
----func() (string, int)
--- Zone computes the time zone in effect at time t, returning the abbreviated
--- name of the zone (such as "CET") and its offset in seconds east of UTC.
----@return string name "string"
----@return number offset "int"
-function Time:Zone() end
-
-
----ZoneBounds
----func() (time.Time, time.Time)
--- ZoneBounds returns the bounds of the time zone in effect at time t.
--- The zone begins at start and the next zone begins at end.
--- If the zone begins at the beginning of time, start will be returned as a zero Time.
--- If the zone goes on forever, end will be returned as a zero Time.
--- The Location of the returned times will be the same as t.
----@return time.Time start "time.Time"
----@return time.Time end "time.Time"
-function Time:ZoneBounds() end
-
-
----Unix
----func() int64
--- Unix returns t as a Unix time, the number of seconds elapsed
--- since January 1, 1970 UTC. The result does not depend on the
--- location associated with t.
--- Unix-like operating systems often record time as a 32-bit
--- count of seconds, but since the method here returns a 64-bit
--- value it is valid for billions of years into the past or future.
----@return number r1 "int64"
-function Time:Unix() end
-
-
----UnixMilli
----func() int64
--- UnixMilli returns t as a Unix time, the number of milliseconds elapsed since
--- January 1, 1970 UTC. The result is undefined if the Unix time in
--- milliseconds cannot be represented by an int64 (a date more than 292 million
--- years before or after 1970). The result does not depend on the
--- location associated with t.
----@return number r1 "int64"
-function Time:UnixMilli() end
-
-
----UnixMicro
----func() int64
--- UnixMicro returns t as a Unix time, the number of microseconds elapsed since
--- January 1, 1970 UTC. The result is undefined if the Unix time in
--- microseconds cannot be represented by an int64 (a date before year -290307 or
--- after year 294246). The result does not depend on the location associated
--- with t.
----@return number r1 "int64"
-function Time:UnixMicro() end
-
-
----UnixNano
----func() int64
--- UnixNano returns t as a Unix time, the number of nanoseconds elapsed
--- since January 1, 1970 UTC. The result is undefined if the Unix time
--- in nanoseconds cannot be represented by an int64 (a date before the year
--- 1678 or after 2262). Note that this means the result of calling UnixNano
--- on the zero Time is undefined. The result does not depend on the
--- location associated with t.
----@return number r1 "int64"
-function Time:UnixNano() end
-
-
----AppendBinary
----func([]byte) ([]byte, error)
--- AppendBinary implements the [encoding.BinaryAppender] interface.
----@param b string "[]byte"
----@return string r1 "[]byte"
----@return string|nil r2 "error"
-function Time:AppendBinary(b) end
 
 
 ---MarshalBinary
 ---func() ([]byte, error)
 -- MarshalBinary implements the [encoding.BinaryMarshaler] interface.
----@return string r1 "[]byte"
----@return string|nil r2 "error"
+---@return string|any r1 "[]byte"
+---@return string|nil|any r2 "error"
 function Time:MarshalBinary() end
-
-
----UnmarshalBinary
----func([]byte) error
--- UnmarshalBinary implements the [encoding.BinaryUnmarshaler] interface.
----@param data string "[]byte"
----@return string|nil r1 "error"
-function Time:UnmarshalBinary(data) end
-
-
----GobEncode
----func() ([]byte, error)
--- GobEncode implements the gob.GobEncoder interface.
----@return string r1 "[]byte"
----@return string|nil r2 "error"
-function Time:GobEncode() end
-
-
----GobDecode
----func([]byte) error
--- GobDecode implements the gob.GobDecoder interface.
----@param data string "[]byte"
----@return string|nil r1 "error"
-function Time:GobDecode(data) end
 
 
 ---MarshalJSON
@@ -697,30 +627,9 @@ function Time:GobDecode(data) end
 -- The time is a quoted string in the RFC 3339 format with sub-second precision.
 -- If the timestamp cannot be represented as valid RFC 3339
 -- (e.g., the year is out of range), then an error is reported.
----@return string r1 "[]byte"
----@return string|nil r2 "error"
+---@return string|any r1 "[]byte"
+---@return string|nil|any r2 "error"
 function Time:MarshalJSON() end
-
-
----UnmarshalJSON
----func([]byte) error
--- UnmarshalJSON implements the [encoding/json.Unmarshaler] interface.
--- The time must be a quoted string in the RFC 3339 format.
----@param data string "[]byte"
----@return string|nil r1 "error"
-function Time:UnmarshalJSON(data) end
-
-
----AppendText
----func([]byte) ([]byte, error)
--- AppendText implements the [encoding.TextAppender] interface.
--- The time is formatted in RFC 3339 format with sub-second precision.
--- If the timestamp cannot be represented as valid RFC 3339
--- (e.g., the year is out of range), then an error is returned.
----@param b string "[]byte"
----@return string r1 "[]byte"
----@return string|nil r2 "error"
-function Time:AppendText(b) end
 
 
 ---MarshalText
@@ -729,39 +638,31 @@ function Time:AppendText(b) end
 -- matches that of calling the [Time.AppendText] method.
 -- 
 -- See [Time.AppendText] for more information.
----@return string r1 "[]byte"
----@return string|nil r2 "error"
+---@return string|any r1 "[]byte"
+---@return string|nil|any r2 "error"
 function Time:MarshalText() end
 
 
----UnmarshalText
----func([]byte) error
--- UnmarshalText implements the [encoding.TextUnmarshaler] interface.
--- The time must be in the RFC 3339 format.
----@param data string "[]byte"
----@return string|nil r1 "error"
-function Time:UnmarshalText(data) end
+---Minute
+---func() int
+-- Minute returns the minute offset within the hour specified by t, in the range [0, 59].
+---@return number|any r1 "int"
+function Time:Minute() end
 
 
----IsDST
----func() bool
--- IsDST reports whether the time in the configured location is in Daylight Savings Time.
----@return boolean r1 "bool"
-function Time:IsDST() end
+---Month
+---func() time.Month
+-- Month returns the month of the year specified by t.
+---@return number|any r1 "time.Month"
+function Time:Month() end
 
 
----Truncate
----func(time.Duration) time.Time
--- Truncate returns the result of rounding t down to a multiple of d (since the zero time).
--- If d <= 0, Truncate returns t stripped of any monotonic clock reading but otherwise unchanged.
--- 
--- Truncate operates on the time as an absolute duration since the
--- zero time; it does not operate on the presentation form of the
--- time. Thus, Truncate(Hour) may return a time with a non-zero
--- minute, depending on the time's Location.
----@param d number "time.Duration"
----@return time.Time r1 "time.Time"
-function Time:Truncate(d) end
+---Nanosecond
+---func() int
+-- Nanosecond returns the nanosecond offset within the second specified by t,
+-- in the range [0, 999999999].
+---@return number|any r1 "int"
+function Time:Nanosecond() end
 
 
 ---Round
@@ -774,9 +675,16 @@ function Time:Truncate(d) end
 -- zero time; it does not operate on the presentation form of the
 -- time. Thus, Round(Hour) may return a time with a non-zero
 -- minute, depending on the time's Location.
----@param d number "time.Duration"
----@return time.Time r1 "time.Time"
+---@param d number|any "time.Duration"
+---@return time.Time|any r1 "time.Time"
 function Time:Round(d) end
+
+
+---Second
+---func() int
+-- Second returns the second offset within the minute specified by t, in the range [0, 59].
+---@return number|any r1 "int"
+function Time:Second() end
 
 
 ---String
@@ -792,40 +700,155 @@ function Time:Round(d) end
 -- The returned string is meant for debugging; for a stable serialized
 -- representation, use t.MarshalText, t.MarshalBinary, or t.Format
 -- with an explicit format string.
----@return string r1 "string"
+---@return string|any r1 "string"
 function Time:String() end
 
 
----GoString
----func() string
--- GoString implements [fmt.GoStringer] and formats t to be printed in Go source
--- code.
----@return string r1 "string"
-function Time:GoString() end
+---Sub
+---func(time.Time) time.Duration
+-- Sub returns the duration t-u. If the result exceeds the maximum (or minimum)
+-- value that can be stored in a [Duration], the maximum (or minimum) duration
+-- will be returned.
+-- To compute t-d for a duration d, use t.Add(-d).
+---@param u time.Time|any "time.Time"
+---@return number|any r1 "time.Duration"
+function Time:Sub(u) end
 
 
----Format
----func(string) string
--- Format returns a textual representation of the time value formatted according
--- to the layout defined by the argument. See the documentation for the
--- constant called [Layout] to see how to represent the layout format.
+---Truncate
+---func(time.Duration) time.Time
+-- Truncate returns the result of rounding t down to a multiple of d (since the zero time).
+-- If d <= 0, Truncate returns t stripped of any monotonic clock reading but otherwise unchanged.
 -- 
--- The executable example for [Time.Format] demonstrates the working
--- of the layout string in detail and is a good reference.
----@param layout string "string"
----@return string r1 "string"
-function Time:Format(layout) end
+-- Truncate operates on the time as an absolute duration since the
+-- zero time; it does not operate on the presentation form of the
+-- time. Thus, Truncate(Hour) may return a time with a non-zero
+-- minute, depending on the time's Location.
+---@param d number|any "time.Duration"
+---@return time.Time|any r1 "time.Time"
+function Time:Truncate(d) end
 
 
----AppendFormat
----func([]byte, string) []byte
--- AppendFormat is like [Time.Format] but appends the textual
--- representation to b and returns the extended buffer.
----@param b string "[]byte"
----@param layout string "string"
----@return string r1 "[]byte"
-function Time:AppendFormat(b, layout) end
+---UTC
+---func() time.Time
+-- UTC returns t with the location set to UTC.
+---@return time.Time|any r1 "time.Time"
+function Time:UTC() end
 
+
+---Unix
+---func() int64
+-- Unix returns t as a Unix time, the number of seconds elapsed
+-- since January 1, 1970 UTC. The result does not depend on the
+-- location associated with t.
+-- Unix-like operating systems often record time as a 32-bit
+-- count of seconds, but since the method here returns a 64-bit
+-- value it is valid for billions of years into the past or future.
+---@return number|any r1 "int64"
+function Time:Unix() end
+
+
+---UnixMicro
+---func() int64
+-- UnixMicro returns t as a Unix time, the number of microseconds elapsed since
+-- January 1, 1970 UTC. The result is undefined if the Unix time in
+-- microseconds cannot be represented by an int64 (a date before year -290307 or
+-- after year 294246). The result does not depend on the location associated
+-- with t.
+---@return number|any r1 "int64"
+function Time:UnixMicro() end
+
+
+---UnixMilli
+---func() int64
+-- UnixMilli returns t as a Unix time, the number of milliseconds elapsed since
+-- January 1, 1970 UTC. The result is undefined if the Unix time in
+-- milliseconds cannot be represented by an int64 (a date more than 292 million
+-- years before or after 1970). The result does not depend on the
+-- location associated with t.
+---@return number|any r1 "int64"
+function Time:UnixMilli() end
+
+
+---UnixNano
+---func() int64
+-- UnixNano returns t as a Unix time, the number of nanoseconds elapsed
+-- since January 1, 1970 UTC. The result is undefined if the Unix time
+-- in nanoseconds cannot be represented by an int64 (a date before the year
+-- 1678 or after 2262). Note that this means the result of calling UnixNano
+-- on the zero Time is undefined. The result does not depend on the
+-- location associated with t.
+---@return number|any r1 "int64"
+function Time:UnixNano() end
+
+
+---UnmarshalBinary
+---func([]byte) error
+-- UnmarshalBinary implements the [encoding.BinaryUnmarshaler] interface.
+---@param data string|any "[]byte"
+---@return string|nil|any r1 "error"
+function Time:UnmarshalBinary(data) end
+
+
+---UnmarshalJSON
+---func([]byte) error
+-- UnmarshalJSON implements the [encoding/json.Unmarshaler] interface.
+-- The time must be a quoted string in the RFC 3339 format.
+---@param data string|any "[]byte"
+---@return string|nil|any r1 "error"
+function Time:UnmarshalJSON(data) end
+
+
+---UnmarshalText
+---func([]byte) error
+-- UnmarshalText implements the [encoding.TextUnmarshaler] interface.
+-- The time must be in the RFC 3339 format.
+---@param data string|any "[]byte"
+---@return string|nil|any r1 "error"
+function Time:UnmarshalText(data) end
+
+
+---Weekday
+---func() time.Weekday
+-- Weekday returns the day of the week specified by t.
+---@return number|any r1 "time.Weekday"
+function Time:Weekday() end
+
+
+---Year
+---func() int
+-- Year returns the year in which t occurs.
+---@return number|any r1 "int"
+function Time:Year() end
+
+
+---YearDay
+---func() int
+-- YearDay returns the day of the year specified by t, in the range [1,365] for non-leap years,
+-- and [1,366] in leap years.
+---@return number|any r1 "int"
+function Time:YearDay() end
+
+
+---Zone
+---func() (string, int)
+-- Zone computes the time zone in effect at time t, returning the abbreviated
+-- name of the zone (such as "CET") and its offset in seconds east of UTC.
+---@return string|any name "string"
+---@return number|any offset "int"
+function Time:Zone() end
+
+
+---ZoneBounds
+---func() (time.Time, time.Time)
+-- ZoneBounds returns the bounds of the time zone in effect at time t.
+-- The zone begins at start and the next zone begins at end.
+-- If the zone begins at the beginning of time, start will be returned as a zero Time.
+-- If the zone goes on forever, end will be returned as a zero Time.
+-- The Location of the returned times will be the same as t.
+---@return time.Time|any start "time.Time"
+---@return time.Time|any end "time.Time"
+function Time:ZoneBounds() end
 
 -- The Timer type represents a single event.
 -- When the Timer expires, the current time will be sent on C,
@@ -835,55 +858,35 @@ function Time:AppendFormat(b, layout) end
 local Timer = {}
 time.Timer = Timer
 
----create Go time.Timer
+---check Type "*time.Timer"
 ---@param value? any
----@return time.Timer "Timer" 
+---@return boolean
+function Timer.Check(value) end
+
+---create Go "time.Timer"
+---@param value? any
+---@return time.Timer|any "*time.Timer"
 function Timer.New(value) end
 
----create Go time.Timer
----@param value? table
----@return time.Timer "Timer" 
+---create Go "time.Timer"
+---@param value? table|any
+---@return time.Timer|any "*time.Timer"
 function Timer.NewFromTable(value) end
 
----create Go time.Timer
----@param value? string
----@return time.Timer "Timer" 
+---create Go "time.Timer"
+---@param value? string|any
+---@return time.Timer|any "*time.Timer"
 function Timer.NewFromJson(value) end
 
----create Go time.Timer
----@param value? userdata
----@return time.Timer "Timer" 
+---create Go "time.Timer"
+---@param value? userdata|any
+---@return time.Timer|any "*time.Timer"
 function Timer.NewFromUserData(value) end
 
 ---C
 ---<-chan time.Time
----@type chan
+---@type chan|any
 Timer.C = nil
-
-
----Stop
----func() bool
--- Stop prevents the [Timer] from firing.
--- It returns true if the call stops the timer, false if the timer has already
--- expired or been stopped.
--- 
--- For a func-based timer created with [AfterFunc](d, f),
--- if t.Stop returns false, then the timer has already expired
--- and the function f has been started in its own goroutine;
--- Stop does not wait for f to complete before returning.
--- If the caller needs to know whether f is completed,
--- it must coordinate with f explicitly.
--- 
--- For a chan-based timer created with NewTimer(d), as of Go 1.23,
--- any receive from t.C after Stop has returned is guaranteed to block
--- rather than receive a stale time value from before the Stop;
--- if the program has not received from t.C already and the timer is
--- running, Stop is guaranteed to return true.
--- Before Go 1.23, the only safe way to use Stop was insert an extra
--- <-t.C if Stop returned false to drain a potential stale value.
--- See the [NewTimer] documentation for more details.
----@return boolean r1 "bool"
-function Timer:Stop() end
 
 
 ---Reset
@@ -909,41 +912,70 @@ function Timer:Stop() end
 -- Before Go 1.23, the only safe way to use Reset was to call [Timer.Stop]
 -- and explicitly drain the timer first.
 -- See the [NewTimer] documentation for more details.
----@param d number "time.Duration"
----@return boolean r1 "bool"
+---@param d number|any "time.Duration"
+---@return boolean|any r1 "bool"
 function Timer:Reset(d) end
 
+
+---Stop
+---func() bool
+-- Stop prevents the [Timer] from firing.
+-- It returns true if the call stops the timer, false if the timer has already
+-- expired or been stopped.
+-- 
+-- For a func-based timer created with [AfterFunc](d, f),
+-- if t.Stop returns false, then the timer has already expired
+-- and the function f has been started in its own goroutine;
+-- Stop does not wait for f to complete before returning.
+-- If the caller needs to know whether f is completed,
+-- it must coordinate with f explicitly.
+-- 
+-- For a chan-based timer created with NewTimer(d), as of Go 1.23,
+-- any receive from t.C after Stop has returned is guaranteed to block
+-- rather than receive a stale time value from before the Stop;
+-- if the program has not received from t.C already and the timer is
+-- running, Stop is guaranteed to return true.
+-- Before Go 1.23, the only safe way to use Stop was insert an extra
+-- <-t.C if Stop returned false to drain a potential stale value.
+-- See the [NewTimer] documentation for more details.
+---@return boolean|any r1 "bool"
+function Timer:Stop() end
 
 -- A Weekday specifies a day of the week (Sunday = 0, ...).
 ---@class time.Weekday
 local Weekday = {}
 time.Weekday = Weekday
 
----create Go time.Weekday
+---check Type "*time.Weekday"
 ---@param value? any
----@return time.Weekday "Weekday" 
+---@return boolean
+function Weekday.Check(value) end
+
+---create Go "time.Weekday"
+---@param value? any
+---@return time.Weekday|any "*time.Weekday"
 function Weekday.New(value) end
 
----create Go time.Weekday
----@param value? table
----@return time.Weekday "Weekday" 
+---create Go "time.Weekday"
+---@param value? table|any
+---@return time.Weekday|any "*time.Weekday"
 function Weekday.NewFromTable(value) end
 
----create Go time.Weekday
----@param value? string
----@return time.Weekday "Weekday" 
+---create Go "time.Weekday"
+---@param value? string|any
+---@return time.Weekday|any "*time.Weekday"
 function Weekday.NewFromJson(value) end
 
----create Go time.Weekday
----@param value? userdata
----@return time.Weekday "Weekday" 
+---create Go "time.Weekday"
+---@param value? userdata|any
+---@return time.Weekday|any "*time.Weekday"
 function Weekday.NewFromUserData(value) end
 
 
 ---String
 ---func() string
 -- String returns the English name of the day ("Sunday", "Monday", ...).
----@return string r1 "string"
+---@return string|any r1 "string"
 function Weekday:String() end
 
 
@@ -970,8 +1002,8 @@ function Weekday:String() end
 -- NewTimer instead and call [Timer.Stop] if the timer is no longer needed.
 -- As of Go 1.23, the garbage collector can recover unreferenced,
 -- unstopped timers. There is no reason to prefer NewTimer when After will do.
----@param d number "time.Duration"
----@return chan r1 "<-chan time.Time"
+---@param d number|any "time.Duration"
+---@return chan|any r1 "<-chan time.Time"
 function time.After(d) end
 
 
@@ -986,9 +1018,9 @@ function time.After(d) end
 -- in its own goroutine. It returns a [Timer] that can
 -- be used to cancel the call using its Stop method.
 -- The returned Timer's C field is not used and will be nil.
----@param d number "time.Duration"
----@param f function "func()"
----@return time.Timer r1 "*time.Timer"
+---@param d number|any "time.Duration"
+---@param f function|any "func()"
+---@return time.Timer|any r1 "*time.Timer"
 function time.AfterFunc(d, f) end
 
 
@@ -1031,15 +1063,15 @@ function time.AfterFunc(d, f) end
 -- in the transition, but it does not guarantee which.
 -- 
 -- Date panics if loc is nil.
----@param year number "int"
----@param month number "time.Month"
----@param day number "int"
----@param hour number "int"
----@param min number "int"
----@param sec number "int"
----@param nsec number "int"
----@param loc time.Location "*time.Location"
----@return time.Time r1 "time.Time"
+---@param year number|any "int"
+---@param month number|any "time.Month"
+---@param day number|any "int"
+---@param hour number|any "int"
+---@param min number|any "int"
+---@param sec number|any "int"
+---@param nsec number|any "int"
+---@param loc time.Location|any "*time.Location"
+---@return time.Time|any r1 "time.Time"
 function time.Date(year, month, day, hour, min, sec, nsec, loc) end
 
 
@@ -1050,9 +1082,9 @@ function time.Date(year, month, day, hour, min, sec, nsec, loc) end
 ---func(string, int) *time.Location
 -- FixedZone returns a [Location] that always uses
 -- the given zone name and offset (seconds east of UTC).
----@param name string "string"
----@param offset number "int"
----@return time.Location r1 "*time.Location"
+---@param name string|any "string"
+---@param offset number|any "int"
+---@return time.Location|any r1 "*time.Location"
 function time.FixedZone(name, offset) end
 
 
@@ -1089,9 +1121,9 @@ function time.FixedZone(name, offset) end
 --   - on a Unix system, the system standard installation location
 --   - $GOROOT/lib/time/zoneinfo.zip
 --   - the time/tzdata package, if it was imported
----@param name string "string"
----@return time.Location r1 "*time.Location"
----@return string|nil r2 "error"
+---@param name string|any "string"
+---@return time.Location|any r1 "*time.Location"
+---@return string|nil|any r2 "error"
 function time.LoadLocation(name) end
 
 
@@ -1106,10 +1138,10 @@ function time.LoadLocation(name) end
 -- initialized from the IANA Time Zone database-formatted data.
 -- The data should be in the format of a standard IANA time zone file
 -- (for example, the content of /etc/localtime on Unix systems).
----@param name string "string"
----@param data string "[]byte"
----@return time.Location r1 "*time.Location"
----@return string|nil r2 "error"
+---@param name string|any "string"
+---@param data string|any "[]byte"
+---@return time.Location|any r1 "*time.Location"
+---@return string|nil|any r2 "error"
 function time.LoadLocationFromTZData(name, data) end
 
 
@@ -1146,8 +1178,8 @@ function time.LoadLocationFromTZData(name, data) end
 -- tickers, even if they haven't been stopped.
 -- The Stop method is no longer necessary to help the garbage collector.
 -- (Code may of course still want to call Stop to stop the ticker for other reasons.)
----@param d number "time.Duration"
----@return time.Ticker r1 "*time.Ticker"
+---@param d number|any "time.Duration"
+---@return time.Ticker|any r1 "*time.Ticker"
 function time.NewTicker(d) end
 
 
@@ -1200,8 +1232,8 @@ function time.NewTicker(d) end
 -- behaviors: when set, unexpired timers won't be garbage collected, and
 -- channels will have buffered capacity. This setting may be removed
 -- in Go 1.27 or later.
----@param d number "time.Duration"
----@return time.Timer r1 "*time.Timer"
+---@param d number|any "time.Duration"
+---@return time.Timer|any r1 "*time.Timer"
 function time.NewTimer(d) end
 
 
@@ -1210,7 +1242,7 @@ function time.NewTimer(d) end
 ---Now
 ---func() time.Time
 -- Now returns the current local time.
----@return time.Time r1 "time.Time"
+---@return time.Time|any r1 "time.Time"
 function time.Now() end
 
 
@@ -1301,10 +1333,10 @@ function time.Now() end
 -- same layout losslessly, but the exact instant used in the representation will
 -- differ by the actual zone offset. To avoid such problems, prefer time layouts
 -- that use a numeric zone offset, or use [ParseInLocation].
----@param layout string "string"
----@param value string "string"
----@return time.Time r1 "time.Time"
----@return string|nil r2 "error"
+---@param layout string|any "string"
+---@param value string|any "string"
+---@return time.Time|any r1 "time.Time"
+---@return string|nil|any r2 "error"
 function time.Parse(layout, value) end
 
 
@@ -1321,9 +1353,9 @@ function time.Parse(layout, value) end
 -- decimal numbers, each with optional fraction and a unit suffix,
 -- such as "300ms", "-1.5h" or "2h45m".
 -- Valid time units are "ns", "us" (or "µs"), "ms", "s", "m", "h".
----@param s string "string"
----@return number r1 "time.Duration"
----@return string|nil r2 "error"
+---@param s string|any "string"
+---@return number|any r1 "time.Duration"
+---@return string|nil|any r2 "error"
 function time.ParseDuration(s) end
 
 
@@ -1340,11 +1372,11 @@ function time.ParseDuration(s) end
 -- ParseInLocation interprets the time as in the given location.
 -- Second, when given a zone offset or abbreviation, Parse tries to match it
 -- against the Local location; ParseInLocation uses the given location.
----@param layout string "string"
----@param value string "string"
----@param loc time.Location "*time.Location"
----@return time.Time r1 "time.Time"
----@return string|nil r2 "error"
+---@param layout string|any "string"
+---@param value string|any "string"
+---@param loc time.Location|any "*time.Location"
+---@return time.Time|any r1 "time.Time"
+---@return string|nil|any r2 "error"
 function time.ParseInLocation(layout, value, loc) end
 
 
@@ -1355,8 +1387,8 @@ function time.ParseInLocation(layout, value, loc) end
 ---func(time.Time) time.Duration
 -- Since returns the time elapsed since t.
 -- It is shorthand for time.Now().Sub(t).
----@param t time.Time "time.Time"
----@return number r1 "time.Duration"
+---@param t time.Time|any "time.Time"
+---@return number|any r1 "time.Duration"
 function time.Since(t) end
 
 
@@ -1367,7 +1399,7 @@ function time.Since(t) end
 ---func(time.Duration)
 -- Sleep pauses the current goroutine for at least the duration d.
 -- A negative or zero duration causes Sleep to return immediately.
----@param d number "time.Duration"
+---@param d number|any "time.Duration"
 function time.Sleep(d) end
 
 
@@ -1396,8 +1428,8 @@ function time.Sleep(d) end
 -- tickers, even if they haven't been stopped.
 -- The Stop method is no longer necessary to help the garbage collector.
 -- There is no longer any reason to prefer NewTicker when Tick will do.
----@param d number "time.Duration"
----@return chan r1 "<-chan time.Time"
+---@param d number|any "time.Duration"
+---@return chan|any r1 "<-chan time.Time"
 function time.Tick(d) end
 
 
@@ -1414,9 +1446,9 @@ function time.Tick(d) end
 -- It is valid to pass nsec outside the range [0, 999999999].
 -- Not all sec values have a corresponding time value. One such
 -- value is 1<<63-1 (the largest int64 value).
----@param sec number "int64"
----@param nsec number "int64"
----@return time.Time r1 "time.Time"
+---@param sec number|any "int64"
+---@param nsec number|any "int64"
+---@return time.Time|any r1 "time.Time"
 function time.Unix(sec, nsec) end
 
 
@@ -1427,8 +1459,8 @@ function time.Unix(sec, nsec) end
 ---func(int64) time.Time
 -- UnixMicro returns the local Time corresponding to the given Unix time,
 -- usec microseconds since January 1, 1970 UTC.
----@param usec number "int64"
----@return time.Time r1 "time.Time"
+---@param usec number|any "int64"
+---@return time.Time|any r1 "time.Time"
 function time.UnixMicro(usec) end
 
 
@@ -1439,8 +1471,8 @@ function time.UnixMicro(usec) end
 ---func(int64) time.Time
 -- UnixMilli returns the local Time corresponding to the given Unix time,
 -- msec milliseconds since January 1, 1970 UTC.
----@param msec number "int64"
----@return time.Time r1 "time.Time"
+---@param msec number|any "int64"
+---@return time.Time|any r1 "time.Time"
 function time.UnixMilli(msec) end
 
 
@@ -1451,8 +1483,8 @@ function time.UnixMilli(msec) end
 ---func(time.Time) time.Duration
 -- Until returns the duration until t.
 -- It is shorthand for t.Sub(time.Now()).
----@param t time.Time "time.Time"
----@return number r1 "time.Duration"
+---@param t time.Time|any "time.Time"
+---@return number|any r1 "time.Duration"
 function time.Until(t) end
 
 
@@ -1464,13 +1496,13 @@ function time.Until(t) end
 -- use the system default /etc/localtime.
 -- TZ="" means use UTC.
 -- TZ="foo" means use file foo in the system timezone directory.
----@type time.Location
+---@type time.Location|any
 time.Local = nil
 
 ---UTC
 ---*time.Location
 -- UTC represents Universal Coordinated Time (UTC).
----@type time.Location
+---@type time.Location|any
 time.UTC = nil
 
 ---ANSIC
@@ -1571,17 +1603,17 @@ time.UTC = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.ANSIC = nil
 
 ---April
 ---time.Month
----@type number
+---@type number|any
 time.April = nil
 
 ---August
 ---time.Month
----@type number
+---@type number|any
 time.August = nil
 
 ---DateOnly
@@ -1682,7 +1714,7 @@ time.August = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.DateOnly = nil
 
 ---DateTime
@@ -1783,22 +1815,22 @@ time.DateOnly = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.DateTime = nil
 
 ---December
 ---time.Month
----@type number
+---@type number|any
 time.December = nil
 
 ---February
 ---time.Month
----@type number
+---@type number|any
 time.February = nil
 
 ---Friday
 ---time.Weekday
----@type number
+---@type number|any
 time.Friday = nil
 
 ---Hour
@@ -1815,22 +1847,22 @@ time.Friday = nil
 -- 
 -- 	seconds := 10
 -- 	fmt.Print(time.Duration(seconds)*time.Second) -- prints 10s
----@type number
+---@type number|any
 time.Hour = nil
 
 ---January
 ---time.Month
----@type number
+---@type number|any
 time.January = nil
 
 ---July
 ---time.Month
----@type number
+---@type number|any
 time.July = nil
 
 ---June
 ---time.Month
----@type number
+---@type number|any
 time.June = nil
 
 ---Kitchen
@@ -1931,7 +1963,7 @@ time.June = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.Kitchen = nil
 
 ---Layout
@@ -2032,17 +2064,17 @@ time.Kitchen = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.Layout = nil
 
 ---March
 ---time.Month
----@type number
+---@type number|any
 time.March = nil
 
 ---May
 ---time.Month
----@type number
+---@type number|any
 time.May = nil
 
 ---Microsecond
@@ -2059,7 +2091,7 @@ time.May = nil
 -- 
 -- 	seconds := 10
 -- 	fmt.Print(time.Duration(seconds)*time.Second) -- prints 10s
----@type number
+---@type number|any
 time.Microsecond = nil
 
 ---Millisecond
@@ -2076,7 +2108,7 @@ time.Microsecond = nil
 -- 
 -- 	seconds := 10
 -- 	fmt.Print(time.Duration(seconds)*time.Second) -- prints 10s
----@type number
+---@type number|any
 time.Millisecond = nil
 
 ---Minute
@@ -2093,12 +2125,12 @@ time.Millisecond = nil
 -- 
 -- 	seconds := 10
 -- 	fmt.Print(time.Duration(seconds)*time.Second) -- prints 10s
----@type number
+---@type number|any
 time.Minute = nil
 
 ---Monday
 ---time.Weekday
----@type number
+---@type number|any
 time.Monday = nil
 
 ---Nanosecond
@@ -2115,17 +2147,17 @@ time.Monday = nil
 -- 
 -- 	seconds := 10
 -- 	fmt.Print(time.Duration(seconds)*time.Second) -- prints 10s
----@type number
+---@type number|any
 time.Nanosecond = nil
 
 ---November
 ---time.Month
----@type number
+---@type number|any
 time.November = nil
 
 ---October
 ---time.Month
----@type number
+---@type number|any
 time.October = nil
 
 ---RFC1123
@@ -2226,7 +2258,7 @@ time.October = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.RFC1123 = nil
 
 ---RFC1123Z
@@ -2327,7 +2359,7 @@ time.RFC1123 = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.RFC1123Z = nil
 
 ---RFC3339
@@ -2428,7 +2460,7 @@ time.RFC1123Z = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.RFC3339 = nil
 
 ---RFC3339Nano
@@ -2529,7 +2561,7 @@ time.RFC3339 = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.RFC3339Nano = nil
 
 ---RFC822
@@ -2630,7 +2662,7 @@ time.RFC3339Nano = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.RFC822 = nil
 
 ---RFC822Z
@@ -2731,7 +2763,7 @@ time.RFC822 = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.RFC822Z = nil
 
 ---RFC850
@@ -2832,7 +2864,7 @@ time.RFC822Z = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.RFC850 = nil
 
 ---RubyDate
@@ -2933,12 +2965,12 @@ time.RFC850 = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.RubyDate = nil
 
 ---Saturday
 ---time.Weekday
----@type number
+---@type number|any
 time.Saturday = nil
 
 ---Second
@@ -2955,18 +2987,18 @@ time.Saturday = nil
 -- 
 -- 	seconds := 10
 -- 	fmt.Print(time.Duration(seconds)*time.Second) -- prints 10s
----@type number
+---@type number|any
 time.Second = nil
 
 ---September
 ---time.Month
----@type number
+---@type number|any
 time.September = nil
 
 ---Stamp
 ---untyped string
 -- Handy time stamps.
----@type string
+---@type string|any
 time.Stamp = nil
 
 ---StampMicro
@@ -3067,7 +3099,7 @@ time.Stamp = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.StampMicro = nil
 
 ---StampMilli
@@ -3168,7 +3200,7 @@ time.StampMicro = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.StampMilli = nil
 
 ---StampNano
@@ -3269,17 +3301,17 @@ time.StampMilli = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.StampNano = nil
 
 ---Sunday
 ---time.Weekday
----@type number
+---@type number|any
 time.Sunday = nil
 
 ---Thursday
 ---time.Weekday
----@type number
+---@type number|any
 time.Thursday = nil
 
 ---TimeOnly
@@ -3380,12 +3412,12 @@ time.Thursday = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.TimeOnly = nil
 
 ---Tuesday
 ---time.Weekday
----@type number
+---@type number|any
 time.Tuesday = nil
 
 ---UnixDate
@@ -3486,23 +3518,13 @@ time.Tuesday = nil
 -- 
 -- Some valid layouts are invalid time values for time.Parse, due to formats
 -- such as _ for space padding and Z for zone information.
----@type string
+---@type string|any
 time.UnixDate = nil
 
 ---Wednesday
 ---time.Weekday
----@type number
+---@type number|any
 time.Wednesday = nil
-
-
-
-
-
-
-
-
-
-
 
 
 return time

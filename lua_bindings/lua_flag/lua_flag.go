@@ -10,6 +10,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+// require的包名
 var LuaPackageName = "flag"
 
 // ============================================================
@@ -29,17 +30,7 @@ var LuaPackageName = "flag"
 // 返回:
 //   - *flag.ErrorHandling: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToErrorHandling(L *lua.LState, lv lua.LValue) *flag.ErrorHandling {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*flag.ErrorHandling)
-	if !ok {
-		L.ArgError(1, "is not '*flag.ErrorHandling'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*flag.ErrorHandling](L, lv)
 }
 
 // ErrorHandlingToLuaValue 将 Go *flag.ErrorHandling 对象转换为 Lua 值
@@ -50,41 +41,29 @@ func LuaValueToErrorHandling(L *lua.LState, lv lua.LValue) *flag.ErrorHandling {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func ErrorHandlingToLuaValue(L *lua.LState, obj *flag.ErrorHandling) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "flag.ErrorHandling")
-} // registerErrorHandling 注册 ErrorHandling 类型到 Lua
+	return converter.GoGenericToLuaValue(L, obj)
+}
+
+// registerErrorHandling 注册 ErrorHandling 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerErrorHandling(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("flag.ErrorHandling")
+
+	mt := converter.RegisterTypeMetatable[*flag.ErrorHandling](L)
+	L.SetField(mt, "__metatable", lua.LString("flag.ErrorHandling"))
+	getter := map[string]func(L *lua.LState, obj *flag.ErrorHandling) lua.LValue{}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToErrorHandling(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToErrorHandling)))
+
+	setter := map[string]func(L *lua.LState, obj *flag.ErrorHandling, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToErrorHandling(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToErrorHandling)))
 
 	// 注册构造方法
 	creatorFunc := func() *flag.ErrorHandling { return new(flag.ErrorHandling) }
 	convertFunc := ErrorHandlingToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("ErrorHandling"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*flag.ErrorHandling](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -109,17 +88,7 @@ func registerErrorHandling(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *flag.Flag: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToFlag(L *lua.LState, lv lua.LValue) *flag.Flag {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*flag.Flag)
-	if !ok {
-		L.ArgError(1, "is not '*flag.Flag'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*flag.Flag](L, lv)
 }
 
 // FlagToLuaValue 将 Go *flag.Flag 对象转换为 Lua 值
@@ -130,15 +99,29 @@ func LuaValueToFlag(L *lua.LState, lv lua.LValue) *flag.Flag {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func FlagToLuaValue(L *lua.LState, obj *flag.Flag) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "flag.Flag")
+	return converter.GoGenericToLuaValue(L, obj)
+}
+
+// lua_Flag_DefValue_getter 获取 Flag.DefValue 字段值
+// Lua 用法: local value = obj.DefValue
+func lua_Flag_DefValue_getter(L *lua.LState, obj *flag.Flag) lua.LValue {
+	var DefValue = lua.LString(obj.DefValue)
+	return DefValue
+}
+
+// lua_Flag_DefValue_setter 设置 Flag.DefValue 字段值
+// Lua 用法: obj.DefValue = value
+func lua_Flag_DefValue_setter(L *lua.LState, obj *flag.Flag, index int) int {
+	var DefValue = (string)(lua.LVAsString(L.Get(index)))
+	obj.DefValue = DefValue
+	return 0
 }
 
 // lua_Flag_Name_getter 获取 Flag.Name 字段值
 // Lua 用法: local value = obj.Name
-func lua_Flag_Name_getter(L *lua.LState, obj *flag.Flag) int {
+func lua_Flag_Name_getter(L *lua.LState, obj *flag.Flag) lua.LValue {
 	var Name = lua.LString(obj.Name)
-	L.Push(Name)
-	return 1
+	return Name
 }
 
 // lua_Flag_Name_setter 设置 Flag.Name 字段值
@@ -151,10 +134,9 @@ func lua_Flag_Name_setter(L *lua.LState, obj *flag.Flag, index int) int {
 
 // lua_Flag_Usage_getter 获取 Flag.Usage 字段值
 // Lua 用法: local value = obj.Usage
-func lua_Flag_Usage_getter(L *lua.LState, obj *flag.Flag) int {
+func lua_Flag_Usage_getter(L *lua.LState, obj *flag.Flag) lua.LValue {
 	var Usage = lua.LString(obj.Usage)
-	L.Push(Usage)
-	return 1
+	return Usage
 }
 
 // lua_Flag_Usage_setter 设置 Flag.Usage 字段值
@@ -167,10 +149,9 @@ func lua_Flag_Usage_setter(L *lua.LState, obj *flag.Flag, index int) int {
 
 // lua_Flag_Value_getter 获取 Flag.Value 字段值
 // Lua 用法: local value = obj.Value
-func lua_Flag_Value_getter(L *lua.LState, obj *flag.Flag) int {
+func lua_Flag_Value_getter(L *lua.LState, obj *flag.Flag) lua.LValue {
 	var Value = ValueToLuaValue(L, obj.Value)
-	L.Push(Value)
-	return 1
+	return Value
 }
 
 // lua_Flag_Value_setter 设置 Flag.Value 字段值
@@ -184,72 +165,36 @@ func lua_Flag_Value_setter(L *lua.LState, obj *flag.Flag, index int) int {
 	return 0
 }
 
-// lua_Flag_DefValue_getter 获取 Flag.DefValue 字段值
-// Lua 用法: local value = obj.DefValue
-func lua_Flag_DefValue_getter(L *lua.LState, obj *flag.Flag) int {
-	var DefValue = lua.LString(obj.DefValue)
-	L.Push(DefValue)
-	return 1
-}
-
-// lua_Flag_DefValue_setter 设置 Flag.DefValue 字段值
-// Lua 用法: obj.DefValue = value
-func lua_Flag_DefValue_setter(L *lua.LState, obj *flag.Flag, index int) int {
-	var DefValue = (string)(lua.LVAsString(L.Get(index)))
-	obj.DefValue = DefValue
-	return 0
-}
-
 // registerFlag 注册 Flag 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerFlag(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("flag.Flag")
+
+	mt := converter.RegisterTypeMetatable[*flag.Flag](L)
+	L.SetField(mt, "__metatable", lua.LString("flag.Flag"))
+	getter := map[string]func(L *lua.LState, obj *flag.Flag) lua.LValue{
+		"DefValue": lua_Flag_DefValue_getter,
+		"Name":     lua_Flag_Name_getter,
+		"Usage":    lua_Flag_Usage_getter,
+		"Value":    lua_Flag_Value_getter,
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToFlag(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Name":
-				return lua_Flag_Name_getter(L, obj)
-			case "Usage":
-				return lua_Flag_Usage_getter(L, obj)
-			case "Value":
-				return lua_Flag_Value_getter(L, obj)
-			case "DefValue":
-				return lua_Flag_DefValue_getter(L, obj)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToFlag)))
+
+	setter := map[string]func(L *lua.LState, obj *flag.Flag, idx int) int{
+		"DefValue": lua_Flag_DefValue_setter,
+		"Name":     lua_Flag_Name_setter,
+		"Usage":    lua_Flag_Usage_setter,
+		"Value":    lua_Flag_Value_setter,
+	}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToFlag(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Name":
-				return lua_Flag_Name_setter(L, obj, 3)
-			case "Usage":
-				return lua_Flag_Usage_setter(L, obj, 3)
-			case "Value":
-				return lua_Flag_Value_setter(L, obj, 3)
-			case "DefValue":
-				return lua_Flag_DefValue_setter(L, obj, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToFlag)))
 
 	// 注册构造方法
 	creatorFunc := func() *flag.Flag { return new(flag.Flag) }
 	convertFunc := FlagToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Flag"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*flag.Flag](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -274,17 +219,7 @@ func registerFlag(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *flag.FlagSet: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToFlagSet(L *lua.LState, lv lua.LValue) *flag.FlagSet {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*flag.FlagSet)
-	if !ok {
-		L.ArgError(1, "is not '*flag.FlagSet'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*flag.FlagSet](L, lv)
 }
 
 // FlagSetToLuaValue 将 Go *flag.FlagSet 对象转换为 Lua 值
@@ -295,20 +230,19 @@ func LuaValueToFlagSet(L *lua.LState, lv lua.LValue) *flag.FlagSet {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func FlagSetToLuaValue(L *lua.LState, obj *flag.FlagSet) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "flag.FlagSet")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 // lua_FlagSet_Usage_getter 获取 FlagSet.Usage 字段值
 // Lua 用法: local value = obj.Usage
-func lua_FlagSet_Usage_getter(L *lua.LState, obj *flag.FlagSet) int {
+func lua_FlagSet_Usage_getter(L *lua.LState, obj *flag.FlagSet) lua.LValue {
 	var Usage = L.NewFunction(func(L *lua.LState) int {
 
 		obj.Usage()
 
 		return 0
 	})
-	L.Push(Usage)
-	return 1
+	return Usage
 }
 
 // lua_FlagSet_Usage_setter 设置 FlagSet.Usage 字段值
@@ -316,7 +250,15 @@ func lua_FlagSet_Usage_getter(L *lua.LState, obj *flag.FlagSet) int {
 func lua_FlagSet_Usage_setter(L *lua.LState, obj *flag.FlagSet, index int) int {
 	var Usage func()
 	if value, ok := (L.Get(index)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		Usage = func() {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var err = L.CallByParam(lua.P{Fn: value, NRet: 0, Protect: true}, luaArgs...)
 			if err != nil {
@@ -327,160 +269,6 @@ func lua_FlagSet_Usage_setter(L *lua.LState, obj *flag.FlagSet, index int) int {
 		}
 	}
 	obj.Usage = Usage
-	return 0
-}
-
-func lua_FlagSet_Output(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-
-		result1 := obj.Output()
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Output'")
-	return 0
-}
-
-func lua_FlagSet_Name(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-
-		result1 := obj.Name()
-
-		var lresult1 = lua.LString(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Name'")
-	return 0
-}
-
-func lua_FlagSet_ErrorHandling(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-
-		result1 := obj.ErrorHandling()
-
-		var lresult1 = lua.LNumber(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'ErrorHandling'")
-	return 0
-}
-
-func lua_FlagSet_SetOutput(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(io.Writer)
-
-		obj.SetOutput(arg1)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'SetOutput'")
-	return 0
-}
-
-func lua_FlagSet_VisitAll(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 func(*flag.Flag)
-		if value, ok := (L.Get(2)).(*lua.LFunction); ok {
-			arg1 = func(a1 *flag.Flag) {
-				luaArgs := []lua.LValue{}
-				var arg1 = FlagToLuaValue(L, a1)
-				luaArgs = append(luaArgs, arg1)
-				var err = L.CallByParam(lua.P{Fn: value, NRet: 0, Protect: true}, luaArgs...)
-				if err != nil {
-					L.RaiseError("CallByParam Err %s\n", err.Error())
-				}
-				L.Pop(0)
-				return
-			}
-		}
-
-		obj.VisitAll(arg1)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'VisitAll'")
-	return 0
-}
-
-func lua_FlagSet_Visit(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 func(*flag.Flag)
-		if value, ok := (L.Get(2)).(*lua.LFunction); ok {
-			arg1 = func(a1 *flag.Flag) {
-				luaArgs := []lua.LValue{}
-				var arg1 = FlagToLuaValue(L, a1)
-				luaArgs = append(luaArgs, arg1)
-				var err = L.CallByParam(lua.P{Fn: value, NRet: 0, Protect: true}, luaArgs...)
-				if err != nil {
-					L.RaiseError("CallByParam Err %s\n", err.Error())
-				}
-				L.Pop(0)
-				return
-			}
-		}
-
-		obj.Visit(arg1)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Visit'")
-	return 0
-}
-
-func lua_FlagSet_Lookup(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-
-		result1 := obj.Lookup(arg1)
-
-		var lresult1 = FlagToLuaValue(L, result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Lookup'")
-	return 0
-}
-
-func lua_FlagSet_Set(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-
-		result1 := obj.Set(arg1, arg2)
-
-		var lresult1 = converter.GoErrorToLuaValue(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Set'")
-	return 0
-}
-
-func lua_FlagSet_PrintDefaults(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-
-		obj.PrintDefaults()
-
-		return 0
-	}
-	L.ArgError(1, "does not 'PrintDefaults'")
-	return 0
-}
-
-func lua_FlagSet_NFlag(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-
-		result1 := obj.NFlag()
-
-		var lresult1 = lua.LNumber(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'NFlag'")
 	return 0
 }
 
@@ -495,19 +283,6 @@ func lua_FlagSet_Arg(L *lua.LState) int {
 		return 1
 	}
 	L.ArgError(1, "does not 'Arg'")
-	return 0
-}
-
-func lua_FlagSet_NArg(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-
-		result1 := obj.NArg()
-
-		var lresult1 = lua.LNumber(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'NArg'")
 	return 0
 }
 
@@ -530,21 +305,6 @@ func lua_FlagSet_Args(L *lua.LState) int {
 	return 0
 }
 
-func lua_FlagSet_BoolVar(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(*bool)
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 = (bool)(lua.LVAsBool(L.Get(4)))
-		var arg4 = (string)(lua.LVAsString(L.Get(5)))
-
-		obj.BoolVar(arg1, arg2, arg3, arg4)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'BoolVar'")
-	return 0
-}
-
 func lua_FlagSet_Bool(L *lua.LState) int {
 	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
 		var arg1 = (string)(lua.LVAsString(L.Get(2)))
@@ -553,271 +313,11 @@ func lua_FlagSet_Bool(L *lua.LState) int {
 
 		result1 := obj.Bool(arg1, arg2, arg3)
 
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
 		L.Push(lresult1)
 		return 1
 	}
 	L.ArgError(1, "does not 'Bool'")
-	return 0
-}
-
-func lua_FlagSet_IntVar(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(*int)
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 = (int)(lua.LVAsNumber(L.Get(4)))
-		var arg4 = (string)(lua.LVAsString(L.Get(5)))
-
-		obj.IntVar(arg1, arg2, arg3, arg4)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'IntVar'")
-	return 0
-}
-
-func lua_FlagSet_Int(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 = (int)(lua.LVAsNumber(L.Get(3)))
-		var arg3 = (string)(lua.LVAsString(L.Get(4)))
-
-		result1 := obj.Int(arg1, arg2, arg3)
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Int'")
-	return 0
-}
-
-func lua_FlagSet_Int64Var(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(*int64)
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 = (int64)(lua.LVAsNumber(L.Get(4)))
-		var arg4 = (string)(lua.LVAsString(L.Get(5)))
-
-		obj.Int64Var(arg1, arg2, arg3, arg4)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Int64Var'")
-	return 0
-}
-
-func lua_FlagSet_Int64(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 = (int64)(lua.LVAsNumber(L.Get(3)))
-		var arg3 = (string)(lua.LVAsString(L.Get(4)))
-
-		result1 := obj.Int64(arg1, arg2, arg3)
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Int64'")
-	return 0
-}
-
-func lua_FlagSet_UintVar(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(*uint)
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 = (uint)(lua.LVAsNumber(L.Get(4)))
-		var arg4 = (string)(lua.LVAsString(L.Get(5)))
-
-		obj.UintVar(arg1, arg2, arg3, arg4)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'UintVar'")
-	return 0
-}
-
-func lua_FlagSet_Uint(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 = (uint)(lua.LVAsNumber(L.Get(3)))
-		var arg3 = (string)(lua.LVAsString(L.Get(4)))
-
-		result1 := obj.Uint(arg1, arg2, arg3)
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Uint'")
-	return 0
-}
-
-func lua_FlagSet_Uint64Var(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(*uint64)
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 = (uint64)(lua.LVAsNumber(L.Get(4)))
-		var arg4 = (string)(lua.LVAsString(L.Get(5)))
-
-		obj.Uint64Var(arg1, arg2, arg3, arg4)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Uint64Var'")
-	return 0
-}
-
-func lua_FlagSet_Uint64(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 = (uint64)(lua.LVAsNumber(L.Get(3)))
-		var arg3 = (string)(lua.LVAsString(L.Get(4)))
-
-		result1 := obj.Uint64(arg1, arg2, arg3)
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Uint64'")
-	return 0
-}
-
-func lua_FlagSet_StringVar(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(*string)
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 = (string)(lua.LVAsString(L.Get(4)))
-		var arg4 = (string)(lua.LVAsString(L.Get(5)))
-
-		obj.StringVar(arg1, arg2, arg3, arg4)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'StringVar'")
-	return 0
-}
-
-func lua_FlagSet_String(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 = (string)(lua.LVAsString(L.Get(4)))
-
-		result1 := obj.String(arg1, arg2, arg3)
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'String'")
-	return 0
-}
-
-func lua_FlagSet_Float64Var(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(*float64)
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 = (float64)(lua.LVAsNumber(L.Get(4)))
-		var arg4 = (string)(lua.LVAsString(L.Get(5)))
-
-		obj.Float64Var(arg1, arg2, arg3, arg4)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Float64Var'")
-	return 0
-}
-
-func lua_FlagSet_Float64(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 = (float64)(lua.LVAsNumber(L.Get(3)))
-		var arg3 = (string)(lua.LVAsString(L.Get(4)))
-
-		result1 := obj.Float64(arg1, arg2, arg3)
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Float64'")
-	return 0
-}
-
-func lua_FlagSet_DurationVar(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(*time.Duration)
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 = (time.Duration)(lua.LVAsNumber(L.Get(4)))
-		var arg4 = (string)(lua.LVAsString(L.Get(5)))
-
-		obj.DurationVar(arg1, arg2, arg3, arg4)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'DurationVar'")
-	return 0
-}
-
-func lua_FlagSet_Duration(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 = (time.Duration)(lua.LVAsNumber(L.Get(3)))
-		var arg3 = (string)(lua.LVAsString(L.Get(4)))
-
-		result1 := obj.Duration(arg1, arg2, arg3)
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Duration'")
-	return 0
-}
-
-func lua_FlagSet_TextVar(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(encoding.TextUnmarshaler)
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 = converter.LuaValueToGoAny(L, L.Get(4)).(encoding.TextMarshaler)
-		var arg4 = (string)(lua.LVAsString(L.Get(5)))
-
-		obj.TextVar(arg1, arg2, arg3, arg4)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'TextVar'")
-	return 0
-}
-
-func lua_FlagSet_Func(L *lua.LState) int {
-	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 func(string) error
-		if value, ok := (L.Get(4)).(*lua.LFunction); ok {
-			arg3 = func(a1 string) error {
-				luaArgs := []lua.LValue{}
-				var arg1 = lua.LString(a1)
-				luaArgs = append(luaArgs, arg1)
-				var err = L.CallByParam(lua.P{Fn: value, NRet: 1, Protect: true}, luaArgs...)
-				if err != nil {
-					L.RaiseError("CallByParam Err %s\n", err.Error())
-				}
-				var r1 = converter.LuaValueToGoError(L, L.Get(-1))
-				L.Pop(1)
-				return r1
-			}
-		}
-
-		obj.Func(arg1, arg2, arg3)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Func'")
 	return 0
 }
 
@@ -827,7 +327,15 @@ func lua_FlagSet_BoolFunc(L *lua.LState) int {
 		var arg2 = (string)(lua.LVAsString(L.Get(3)))
 		var arg3 func(string) error
 		if value, ok := (L.Get(4)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
 			arg3 = func(a1 string) error {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
 				luaArgs := []lua.LValue{}
 				var arg1 = lua.LString(a1)
 				luaArgs = append(luaArgs, arg1)
@@ -849,20 +357,270 @@ func lua_FlagSet_BoolFunc(L *lua.LState) int {
 	return 0
 }
 
-func lua_FlagSet_Var(L *lua.LState) int {
+func lua_FlagSet_BoolVar(L *lua.LState) int {
 	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 flag.Value
-		if value := LuaValueToValue(L, L.Get(2)); value != nil {
-			arg1 = value
-		}
+		var arg1 = converter.LuaValueToGoGeneric[*bool](L, L.Get(2))
 		var arg2 = (string)(lua.LVAsString(L.Get(3)))
-		var arg3 = (string)(lua.LVAsString(L.Get(4)))
+		var arg3 = (bool)(lua.LVAsBool(L.Get(4)))
+		var arg4 = (string)(lua.LVAsString(L.Get(5)))
 
-		obj.Var(arg1, arg2, arg3)
+		obj.BoolVar(arg1, arg2, arg3, arg4)
 
 		return 0
 	}
-	L.ArgError(1, "does not 'Var'")
+	L.ArgError(1, "does not 'BoolVar'")
+	return 0
+}
+
+func lua_FlagSet_Duration(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 = (time.Duration)(lua.LVAsNumber(L.Get(3)))
+		var arg3 = (string)(lua.LVAsString(L.Get(4)))
+
+		result1 := obj.Duration(arg1, arg2, arg3)
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Duration'")
+	return 0
+}
+
+func lua_FlagSet_DurationVar(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[*time.Duration](L, L.Get(2))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+		var arg3 = (time.Duration)(lua.LVAsNumber(L.Get(4)))
+		var arg4 = (string)(lua.LVAsString(L.Get(5)))
+
+		obj.DurationVar(arg1, arg2, arg3, arg4)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'DurationVar'")
+	return 0
+}
+
+func lua_FlagSet_ErrorHandling(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+
+		result1 := obj.ErrorHandling()
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'ErrorHandling'")
+	return 0
+}
+
+func lua_FlagSet_Float64(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 = (float64)(lua.LVAsNumber(L.Get(3)))
+		var arg3 = (string)(lua.LVAsString(L.Get(4)))
+
+		result1 := obj.Float64(arg1, arg2, arg3)
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Float64'")
+	return 0
+}
+
+func lua_FlagSet_Float64Var(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[*float64](L, L.Get(2))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+		var arg3 = (float64)(lua.LVAsNumber(L.Get(4)))
+		var arg4 = (string)(lua.LVAsString(L.Get(5)))
+
+		obj.Float64Var(arg1, arg2, arg3, arg4)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Float64Var'")
+	return 0
+}
+
+func lua_FlagSet_Func(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+		var arg3 func(string) error
+		if value, ok := (L.Get(4)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
+			arg3 = func(a1 string) error {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
+				luaArgs := []lua.LValue{}
+				var arg1 = lua.LString(a1)
+				luaArgs = append(luaArgs, arg1)
+				var err = L.CallByParam(lua.P{Fn: value, NRet: 1, Protect: true}, luaArgs...)
+				if err != nil {
+					L.RaiseError("CallByParam Err %s\n", err.Error())
+				}
+				var r1 = converter.LuaValueToGoError(L, L.Get(-1))
+				L.Pop(1)
+				return r1
+			}
+		}
+
+		obj.Func(arg1, arg2, arg3)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Func'")
+	return 0
+}
+
+func lua_FlagSet_Init(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 = (flag.ErrorHandling)(lua.LVAsNumber(L.Get(3)))
+
+		obj.Init(arg1, arg2)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Init'")
+	return 0
+}
+
+func lua_FlagSet_Int(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 = (int)(lua.LVAsNumber(L.Get(3)))
+		var arg3 = (string)(lua.LVAsString(L.Get(4)))
+
+		result1 := obj.Int(arg1, arg2, arg3)
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Int'")
+	return 0
+}
+
+func lua_FlagSet_Int64(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 = (int64)(lua.LVAsNumber(L.Get(3)))
+		var arg3 = (string)(lua.LVAsString(L.Get(4)))
+
+		result1 := obj.Int64(arg1, arg2, arg3)
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Int64'")
+	return 0
+}
+
+func lua_FlagSet_Int64Var(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[*int64](L, L.Get(2))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+		var arg3 = (int64)(lua.LVAsNumber(L.Get(4)))
+		var arg4 = (string)(lua.LVAsString(L.Get(5)))
+
+		obj.Int64Var(arg1, arg2, arg3, arg4)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Int64Var'")
+	return 0
+}
+
+func lua_FlagSet_IntVar(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[*int](L, L.Get(2))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+		var arg3 = (int)(lua.LVAsNumber(L.Get(4)))
+		var arg4 = (string)(lua.LVAsString(L.Get(5)))
+
+		obj.IntVar(arg1, arg2, arg3, arg4)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'IntVar'")
+	return 0
+}
+
+func lua_FlagSet_Lookup(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+
+		result1 := obj.Lookup(arg1)
+
+		var lresult1 = FlagToLuaValue(L, result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Lookup'")
+	return 0
+}
+
+func lua_FlagSet_NArg(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+
+		result1 := obj.NArg()
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'NArg'")
+	return 0
+}
+
+func lua_FlagSet_NFlag(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+
+		result1 := obj.NFlag()
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'NFlag'")
+	return 0
+}
+
+func lua_FlagSet_Name(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+
+		result1 := obj.Name()
+
+		var lresult1 = lua.LString(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Name'")
+	return 0
+}
+
+func lua_FlagSet_Output(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+
+		result1 := obj.Output()
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Output'")
 	return 0
 }
 
@@ -899,165 +657,295 @@ func lua_FlagSet_Parsed(L *lua.LState) int {
 	return 0
 }
 
-func lua_FlagSet_Init(L *lua.LState) int {
+func lua_FlagSet_PrintDefaults(L *lua.LState) int {
 	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-		var arg2 = (flag.ErrorHandling)(lua.LVAsNumber(L.Get(3)))
 
-		obj.Init(arg1, arg2)
+		obj.PrintDefaults()
 
 		return 0
 	}
-	L.ArgError(1, "does not 'Init'")
+	L.ArgError(1, "does not 'PrintDefaults'")
+	return 0
+}
+
+func lua_FlagSet_Set(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+
+		result1 := obj.Set(arg1, arg2)
+
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Set'")
+	return 0
+}
+
+func lua_FlagSet_SetOutput(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[io.Writer](L, L.Get(2))
+
+		obj.SetOutput(arg1)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'SetOutput'")
+	return 0
+}
+
+func lua_FlagSet_String(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+		var arg3 = (string)(lua.LVAsString(L.Get(4)))
+
+		result1 := obj.String(arg1, arg2, arg3)
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'String'")
+	return 0
+}
+
+func lua_FlagSet_StringVar(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[*string](L, L.Get(2))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+		var arg3 = (string)(lua.LVAsString(L.Get(4)))
+		var arg4 = (string)(lua.LVAsString(L.Get(5)))
+
+		obj.StringVar(arg1, arg2, arg3, arg4)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'StringVar'")
+	return 0
+}
+
+func lua_FlagSet_TextVar(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[encoding.TextUnmarshaler](L, L.Get(2))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+		var arg3 = converter.LuaValueToGoGeneric[encoding.TextMarshaler](L, L.Get(4))
+		var arg4 = (string)(lua.LVAsString(L.Get(5)))
+
+		obj.TextVar(arg1, arg2, arg3, arg4)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'TextVar'")
+	return 0
+}
+
+func lua_FlagSet_Uint(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 = (uint)(lua.LVAsNumber(L.Get(3)))
+		var arg3 = (string)(lua.LVAsString(L.Get(4)))
+
+		result1 := obj.Uint(arg1, arg2, arg3)
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Uint'")
+	return 0
+}
+
+func lua_FlagSet_Uint64(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+		var arg2 = (uint64)(lua.LVAsNumber(L.Get(3)))
+		var arg3 = (string)(lua.LVAsString(L.Get(4)))
+
+		result1 := obj.Uint64(arg1, arg2, arg3)
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Uint64'")
+	return 0
+}
+
+func lua_FlagSet_Uint64Var(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[*uint64](L, L.Get(2))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+		var arg3 = (uint64)(lua.LVAsNumber(L.Get(4)))
+		var arg4 = (string)(lua.LVAsString(L.Get(5)))
+
+		obj.Uint64Var(arg1, arg2, arg3, arg4)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Uint64Var'")
+	return 0
+}
+
+func lua_FlagSet_UintVar(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[*uint](L, L.Get(2))
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+		var arg3 = (uint)(lua.LVAsNumber(L.Get(4)))
+		var arg4 = (string)(lua.LVAsString(L.Get(5)))
+
+		obj.UintVar(arg1, arg2, arg3, arg4)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'UintVar'")
+	return 0
+}
+
+func lua_FlagSet_Var(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 flag.Value
+		if value := LuaValueToValue(L, L.Get(2)); value != nil {
+			arg1 = value
+		}
+		var arg2 = (string)(lua.LVAsString(L.Get(3)))
+		var arg3 = (string)(lua.LVAsString(L.Get(4)))
+
+		obj.Var(arg1, arg2, arg3)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Var'")
+	return 0
+}
+
+func lua_FlagSet_Visit(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 func(*flag.Flag)
+		if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
+			arg1 = func(a1 *flag.Flag) {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
+				luaArgs := []lua.LValue{}
+				var arg1 = FlagToLuaValue(L, a1)
+				luaArgs = append(luaArgs, arg1)
+				var err = L.CallByParam(lua.P{Fn: value, NRet: 0, Protect: true}, luaArgs...)
+				if err != nil {
+					L.RaiseError("CallByParam Err %s\n", err.Error())
+				}
+				L.Pop(0)
+				return
+			}
+		}
+
+		obj.Visit(arg1)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Visit'")
+	return 0
+}
+
+func lua_FlagSet_VisitAll(L *lua.LState) int {
+	if obj := LuaValueToFlagSet(L, L.Get(1)); obj != nil {
+		var arg1 func(*flag.Flag)
+		if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
+			arg1 = func(a1 *flag.Flag) {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
+				luaArgs := []lua.LValue{}
+				var arg1 = FlagToLuaValue(L, a1)
+				luaArgs = append(luaArgs, arg1)
+				var err = L.CallByParam(lua.P{Fn: value, NRet: 0, Protect: true}, luaArgs...)
+				if err != nil {
+					L.RaiseError("CallByParam Err %s\n", err.Error())
+				}
+				L.Pop(0)
+				return
+			}
+		}
+
+		obj.VisitAll(arg1)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'VisitAll'")
 	return 0
 }
 
 // registerFlagSet 注册 FlagSet 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerFlagSet(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("flag.FlagSet")
+
+	mt := converter.RegisterTypeMetatable[*flag.FlagSet](L)
+	L.SetField(mt, "__metatable", lua.LString("flag.FlagSet"))
+	getter := map[string]func(L *lua.LState, obj *flag.FlagSet) lua.LValue{
+		"Usage":         lua_FlagSet_Usage_getter,
+		"Arg":           func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Arg) },
+		"Args":          func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Args) },
+		"Bool":          func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Bool) },
+		"BoolFunc":      func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_BoolFunc) },
+		"BoolVar":       func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_BoolVar) },
+		"Duration":      func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Duration) },
+		"DurationVar":   func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_DurationVar) },
+		"ErrorHandling": func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_ErrorHandling) },
+		"Float64":       func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Float64) },
+		"Float64Var":    func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Float64Var) },
+		"Func":          func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Func) },
+		"Init":          func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Init) },
+		"Int":           func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Int) },
+		"Int64":         func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Int64) },
+		"Int64Var":      func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Int64Var) },
+		"IntVar":        func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_IntVar) },
+		"Lookup":        func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Lookup) },
+		"NArg":          func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_NArg) },
+		"NFlag":         func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_NFlag) },
+		"Name":          func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Name) },
+		"Output":        func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Output) },
+		"Parse":         func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Parse) },
+		"Parsed":        func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Parsed) },
+		"PrintDefaults": func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_PrintDefaults) },
+		"Set":           func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Set) },
+		"SetOutput":     func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_SetOutput) },
+		"String":        func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_String) },
+		"StringVar":     func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_StringVar) },
+		"TextVar":       func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_TextVar) },
+		"Uint":          func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Uint) },
+		"Uint64":        func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Uint64) },
+		"Uint64Var":     func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Uint64Var) },
+		"UintVar":       func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_UintVar) },
+		"Var":           func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Var) },
+		"Visit":         func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_Visit) },
+		"VisitAll":      func(L *lua.LState, obj *flag.FlagSet) lua.LValue { return L.NewFunction(lua_FlagSet_VisitAll) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToFlagSet(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Output":
-				L.Push(L.NewFunction(lua_FlagSet_Output))
-				return 1
-			case "Name":
-				L.Push(L.NewFunction(lua_FlagSet_Name))
-				return 1
-			case "ErrorHandling":
-				L.Push(L.NewFunction(lua_FlagSet_ErrorHandling))
-				return 1
-			case "SetOutput":
-				L.Push(L.NewFunction(lua_FlagSet_SetOutput))
-				return 1
-			case "VisitAll":
-				L.Push(L.NewFunction(lua_FlagSet_VisitAll))
-				return 1
-			case "Visit":
-				L.Push(L.NewFunction(lua_FlagSet_Visit))
-				return 1
-			case "Lookup":
-				L.Push(L.NewFunction(lua_FlagSet_Lookup))
-				return 1
-			case "Set":
-				L.Push(L.NewFunction(lua_FlagSet_Set))
-				return 1
-			case "PrintDefaults":
-				L.Push(L.NewFunction(lua_FlagSet_PrintDefaults))
-				return 1
-			case "NFlag":
-				L.Push(L.NewFunction(lua_FlagSet_NFlag))
-				return 1
-			case "Arg":
-				L.Push(L.NewFunction(lua_FlagSet_Arg))
-				return 1
-			case "NArg":
-				L.Push(L.NewFunction(lua_FlagSet_NArg))
-				return 1
-			case "Args":
-				L.Push(L.NewFunction(lua_FlagSet_Args))
-				return 1
-			case "BoolVar":
-				L.Push(L.NewFunction(lua_FlagSet_BoolVar))
-				return 1
-			case "Bool":
-				L.Push(L.NewFunction(lua_FlagSet_Bool))
-				return 1
-			case "IntVar":
-				L.Push(L.NewFunction(lua_FlagSet_IntVar))
-				return 1
-			case "Int":
-				L.Push(L.NewFunction(lua_FlagSet_Int))
-				return 1
-			case "Int64Var":
-				L.Push(L.NewFunction(lua_FlagSet_Int64Var))
-				return 1
-			case "Int64":
-				L.Push(L.NewFunction(lua_FlagSet_Int64))
-				return 1
-			case "UintVar":
-				L.Push(L.NewFunction(lua_FlagSet_UintVar))
-				return 1
-			case "Uint":
-				L.Push(L.NewFunction(lua_FlagSet_Uint))
-				return 1
-			case "Uint64Var":
-				L.Push(L.NewFunction(lua_FlagSet_Uint64Var))
-				return 1
-			case "Uint64":
-				L.Push(L.NewFunction(lua_FlagSet_Uint64))
-				return 1
-			case "StringVar":
-				L.Push(L.NewFunction(lua_FlagSet_StringVar))
-				return 1
-			case "String":
-				L.Push(L.NewFunction(lua_FlagSet_String))
-				return 1
-			case "Float64Var":
-				L.Push(L.NewFunction(lua_FlagSet_Float64Var))
-				return 1
-			case "Float64":
-				L.Push(L.NewFunction(lua_FlagSet_Float64))
-				return 1
-			case "DurationVar":
-				L.Push(L.NewFunction(lua_FlagSet_DurationVar))
-				return 1
-			case "Duration":
-				L.Push(L.NewFunction(lua_FlagSet_Duration))
-				return 1
-			case "TextVar":
-				L.Push(L.NewFunction(lua_FlagSet_TextVar))
-				return 1
-			case "Func":
-				L.Push(L.NewFunction(lua_FlagSet_Func))
-				return 1
-			case "BoolFunc":
-				L.Push(L.NewFunction(lua_FlagSet_BoolFunc))
-				return 1
-			case "Var":
-				L.Push(L.NewFunction(lua_FlagSet_Var))
-				return 1
-			case "Parse":
-				L.Push(L.NewFunction(lua_FlagSet_Parse))
-				return 1
-			case "Parsed":
-				L.Push(L.NewFunction(lua_FlagSet_Parsed))
-				return 1
-			case "Init":
-				L.Push(L.NewFunction(lua_FlagSet_Init))
-				return 1
-			case "Usage":
-				return lua_FlagSet_Usage_getter(L, obj)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToFlagSet)))
+
+	setter := map[string]func(L *lua.LState, obj *flag.FlagSet, idx int) int{
+		"Usage": lua_FlagSet_Usage_setter,
+	}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToFlagSet(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Usage":
-				return lua_FlagSet_Usage_setter(L, obj, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToFlagSet)))
 
 	// 注册构造方法
 	creatorFunc := func() *flag.FlagSet { return new(flag.FlagSet) }
 	convertFunc := FlagSetToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("FlagSet"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*flag.FlagSet](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -1082,17 +970,7 @@ func registerFlagSet(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - flag.Getter: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToGetter(L *lua.LState, lv lua.LValue) flag.Getter {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(flag.Getter)
-	if !ok {
-		L.ArgError(1, "is not 'flag.Getter'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[flag.Getter](L, lv)
 }
 
 // GetterToLuaValue 将 Go flag.Getter 对象转换为 Lua 值
@@ -1103,7 +981,7 @@ func LuaValueToGetter(L *lua.LState, lv lua.LValue) flag.Getter {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func GetterToLuaValue(L *lua.LState, obj flag.Getter) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "flag.Getter")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Getter_Get(L *lua.LState) int {
@@ -1111,7 +989,7 @@ func lua_Getter_Get(L *lua.LState) int {
 
 		result1 := obj.Get()
 
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
 		L.Push(lresult1)
 		return 1
 	}
@@ -1119,43 +997,57 @@ func lua_Getter_Get(L *lua.LState) int {
 	return 0
 }
 
+func lua_Getter_Set(L *lua.LState) int {
+	if obj := LuaValueToGetter(L, L.Get(1)); obj != nil {
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
+
+		result1 := obj.Set(arg1)
+
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Set'")
+	return 0
+}
+
+func lua_Getter_String(L *lua.LState) int {
+	if obj := LuaValueToGetter(L, L.Get(1)); obj != nil {
+
+		result1 := obj.String()
+
+		var lresult1 = lua.LString(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'String'")
+	return 0
+}
+
 // registerGetter 注册 Getter 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerGetter(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("flag.Getter")
+
+	mt := converter.RegisterTypeMetatable[flag.Getter](L)
+	L.SetField(mt, "__metatable", lua.LString("flag.Getter"))
+	getter := map[string]func(L *lua.LState, obj flag.Getter) lua.LValue{
+		"Get":    func(L *lua.LState, obj flag.Getter) lua.LValue { return L.NewFunction(lua_Getter_Get) },
+		"Set":    func(L *lua.LState, obj flag.Getter) lua.LValue { return L.NewFunction(lua_Getter_Set) },
+		"String": func(L *lua.LState, obj flag.Getter) lua.LValue { return L.NewFunction(lua_Getter_String) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToGetter(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Get":
-				L.Push(L.NewFunction(lua_Getter_Get))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToGetter)))
+
+	setter := map[string]func(L *lua.LState, obj flag.Getter, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToGetter(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToGetter)))
 
 	// 注册构造方法
 	creatorFunc := func() flag.Getter { return nil }
 	convertFunc := GetterToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Getter"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[flag.Getter](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -1180,17 +1072,7 @@ func registerGetter(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - flag.Value: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToValue(L *lua.LState, lv lua.LValue) flag.Value {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(flag.Value)
-	if !ok {
-		L.ArgError(1, "is not 'flag.Value'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[flag.Value](L, lv)
 }
 
 // ValueToLuaValue 将 Go flag.Value 对象转换为 Lua 值
@@ -1201,20 +1083,7 @@ func LuaValueToValue(L *lua.LState, lv lua.LValue) flag.Value {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func ValueToLuaValue(L *lua.LState, obj flag.Value) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "flag.Value")
-}
-
-func lua_Value_String(L *lua.LState) int {
-	if obj := LuaValueToValue(L, L.Get(1)); obj != nil {
-
-		result1 := obj.String()
-
-		var lresult1 = lua.LString(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'String'")
-	return 0
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Value_Set(L *lua.LState) int {
@@ -1231,46 +1100,42 @@ func lua_Value_Set(L *lua.LState) int {
 	return 0
 }
 
+func lua_Value_String(L *lua.LState) int {
+	if obj := LuaValueToValue(L, L.Get(1)); obj != nil {
+
+		result1 := obj.String()
+
+		var lresult1 = lua.LString(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'String'")
+	return 0
+}
+
 // registerValue 注册 Value 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerValue(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("flag.Value")
+
+	mt := converter.RegisterTypeMetatable[flag.Value](L)
+	L.SetField(mt, "__metatable", lua.LString("flag.Value"))
+	getter := map[string]func(L *lua.LState, obj flag.Value) lua.LValue{
+		"Set":    func(L *lua.LState, obj flag.Value) lua.LValue { return L.NewFunction(lua_Value_Set) },
+		"String": func(L *lua.LState, obj flag.Value) lua.LValue { return L.NewFunction(lua_Value_String) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToValue(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "String":
-				L.Push(L.NewFunction(lua_Value_String))
-				return 1
-			case "Set":
-				L.Push(L.NewFunction(lua_Value_Set))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToValue)))
+
+	setter := map[string]func(L *lua.LState, obj flag.Value, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToValue(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToValue)))
 
 	// 注册构造方法
 	creatorFunc := func() flag.Value { return nil }
 	convertFunc := ValueToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Value"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[flag.Value](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -1310,7 +1175,7 @@ func lua_Bool(L *lua.LState) int {
 
 	result1 := flag.Bool(arg1, arg2, arg3)
 
-	var lresult1 = converter.GoAnyToLuaValue(L, result1)
+	var lresult1 = converter.GoGenericToLuaValue(L, result1)
 	L.Push(lresult1)
 	return 1
 }
@@ -1320,7 +1185,15 @@ func lua_BoolFunc(L *lua.LState) int {
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 func(string) error
 	if value, ok := (L.Get(3)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg3 = func(a1 string) error {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = lua.LString(a1)
 			luaArgs = append(luaArgs, arg1)
@@ -1340,7 +1213,7 @@ func lua_BoolFunc(L *lua.LState) int {
 }
 
 func lua_BoolVar(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(*bool)
+	var arg1 = converter.LuaValueToGoGeneric[*bool](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 = (bool)(lua.LVAsBool(L.Get(3)))
 	var arg4 = (string)(lua.LVAsString(L.Get(4)))
@@ -1357,13 +1230,13 @@ func lua_Duration(L *lua.LState) int {
 
 	result1 := flag.Duration(arg1, arg2, arg3)
 
-	var lresult1 = converter.GoAnyToLuaValue(L, result1)
+	var lresult1 = converter.GoGenericToLuaValue(L, result1)
 	L.Push(lresult1)
 	return 1
 }
 
 func lua_DurationVar(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(*time.Duration)
+	var arg1 = converter.LuaValueToGoGeneric[*time.Duration](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 = (time.Duration)(lua.LVAsNumber(L.Get(3)))
 	var arg4 = (string)(lua.LVAsString(L.Get(4)))
@@ -1380,13 +1253,13 @@ func lua_Float64(L *lua.LState) int {
 
 	result1 := flag.Float64(arg1, arg2, arg3)
 
-	var lresult1 = converter.GoAnyToLuaValue(L, result1)
+	var lresult1 = converter.GoGenericToLuaValue(L, result1)
 	L.Push(lresult1)
 	return 1
 }
 
 func lua_Float64Var(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(*float64)
+	var arg1 = converter.LuaValueToGoGeneric[*float64](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 = (float64)(lua.LVAsNumber(L.Get(3)))
 	var arg4 = (string)(lua.LVAsString(L.Get(4)))
@@ -1401,7 +1274,15 @@ func lua_Func(L *lua.LState) int {
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 func(string) error
 	if value, ok := (L.Get(3)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg3 = func(a1 string) error {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = lua.LString(a1)
 			luaArgs = append(luaArgs, arg1)
@@ -1427,7 +1308,7 @@ func lua_Int(L *lua.LState) int {
 
 	result1 := flag.Int(arg1, arg2, arg3)
 
-	var lresult1 = converter.GoAnyToLuaValue(L, result1)
+	var lresult1 = converter.GoGenericToLuaValue(L, result1)
 	L.Push(lresult1)
 	return 1
 }
@@ -1439,13 +1320,13 @@ func lua_Int64(L *lua.LState) int {
 
 	result1 := flag.Int64(arg1, arg2, arg3)
 
-	var lresult1 = converter.GoAnyToLuaValue(L, result1)
+	var lresult1 = converter.GoGenericToLuaValue(L, result1)
 	L.Push(lresult1)
 	return 1
 }
 
 func lua_Int64Var(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(*int64)
+	var arg1 = converter.LuaValueToGoGeneric[*int64](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 = (int64)(lua.LVAsNumber(L.Get(3)))
 	var arg4 = (string)(lua.LVAsString(L.Get(4)))
@@ -1456,7 +1337,7 @@ func lua_Int64Var(L *lua.LState) int {
 }
 
 func lua_IntVar(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(*int)
+	var arg1 = converter.LuaValueToGoGeneric[*int](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 = (int)(lua.LVAsNumber(L.Get(3)))
 	var arg4 = (string)(lua.LVAsString(L.Get(4)))
@@ -1546,13 +1427,13 @@ func lua_String(L *lua.LState) int {
 
 	result1 := flag.String(arg1, arg2, arg3)
 
-	var lresult1 = converter.GoAnyToLuaValue(L, result1)
+	var lresult1 = converter.GoGenericToLuaValue(L, result1)
 	L.Push(lresult1)
 	return 1
 }
 
 func lua_StringVar(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(*string)
+	var arg1 = converter.LuaValueToGoGeneric[*string](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 = (string)(lua.LVAsString(L.Get(3)))
 	var arg4 = (string)(lua.LVAsString(L.Get(4)))
@@ -1563,9 +1444,9 @@ func lua_StringVar(L *lua.LState) int {
 }
 
 func lua_TextVar(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(encoding.TextUnmarshaler)
+	var arg1 = converter.LuaValueToGoGeneric[encoding.TextUnmarshaler](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
-	var arg3 = converter.LuaValueToGoAny(L, L.Get(3)).(encoding.TextMarshaler)
+	var arg3 = converter.LuaValueToGoGeneric[encoding.TextMarshaler](L, L.Get(3))
 	var arg4 = (string)(lua.LVAsString(L.Get(4)))
 
 	flag.TextVar(arg1, arg2, arg3, arg4)
@@ -1580,7 +1461,7 @@ func lua_Uint(L *lua.LState) int {
 
 	result1 := flag.Uint(arg1, arg2, arg3)
 
-	var lresult1 = converter.GoAnyToLuaValue(L, result1)
+	var lresult1 = converter.GoGenericToLuaValue(L, result1)
 	L.Push(lresult1)
 	return 1
 }
@@ -1592,13 +1473,13 @@ func lua_Uint64(L *lua.LState) int {
 
 	result1 := flag.Uint64(arg1, arg2, arg3)
 
-	var lresult1 = converter.GoAnyToLuaValue(L, result1)
+	var lresult1 = converter.GoGenericToLuaValue(L, result1)
 	L.Push(lresult1)
 	return 1
 }
 
 func lua_Uint64Var(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(*uint64)
+	var arg1 = converter.LuaValueToGoGeneric[*uint64](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 = (uint64)(lua.LVAsNumber(L.Get(3)))
 	var arg4 = (string)(lua.LVAsString(L.Get(4)))
@@ -1609,7 +1490,7 @@ func lua_Uint64Var(L *lua.LState) int {
 }
 
 func lua_UintVar(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(*uint)
+	var arg1 = converter.LuaValueToGoGeneric[*uint](L, L.Get(1))
 	var arg2 = (string)(lua.LVAsString(L.Get(2)))
 	var arg3 = (uint)(lua.LVAsNumber(L.Get(3)))
 	var arg4 = (string)(lua.LVAsString(L.Get(4)))
@@ -1650,7 +1531,15 @@ func lua_Var(L *lua.LState) int {
 func lua_Visit(L *lua.LState) int {
 	var arg1 func(*flag.Flag)
 	if value, ok := (L.Get(1)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg1 = func(a1 *flag.Flag) {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = FlagToLuaValue(L, a1)
 			luaArgs = append(luaArgs, arg1)
@@ -1671,7 +1560,15 @@ func lua_Visit(L *lua.LState) int {
 func lua_VisitAll(L *lua.LState) int {
 	var arg1 func(*flag.Flag)
 	if value, ok := (L.Get(1)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg1 = func(a1 *flag.Flag) {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = FlagToLuaValue(L, a1)
 			luaArgs = append(luaArgs, arg1)
@@ -1691,10 +1588,9 @@ func lua_VisitAll(L *lua.LState) int {
 
 // lua_CommandLine_getter 获取 CommandLine 字段值
 // Lua 用法: local value = obj.CommandLine
-func lua_CommandLine_getter(L *lua.LState) int {
+func lua_CommandLine_getter(L *lua.LState) lua.LValue {
 	var CommandLine = FlagSetToLuaValue(L, flag.CommandLine)
-	L.Push(CommandLine)
-	return 1
+	return CommandLine
 }
 
 // lua_CommandLine_setter 设置 CommandLine 字段值
@@ -1710,10 +1606,9 @@ func lua_CommandLine_setter(L *lua.LState, index int) int {
 
 // lua_ErrHelp_getter 获取 ErrHelp 字段值
 // Lua 用法: local value = obj.ErrHelp
-func lua_ErrHelp_getter(L *lua.LState) int {
+func lua_ErrHelp_getter(L *lua.LState) lua.LValue {
 	var ErrHelp = converter.GoErrorToLuaValue(flag.ErrHelp)
-	L.Push(ErrHelp)
-	return 1
+	return ErrHelp
 }
 
 // lua_ErrHelp_setter 设置 ErrHelp 字段值
@@ -1726,15 +1621,14 @@ func lua_ErrHelp_setter(L *lua.LState, index int) int {
 
 // lua_Usage_getter 获取 Usage 字段值
 // Lua 用法: local value = obj.Usage
-func lua_Usage_getter(L *lua.LState) int {
+func lua_Usage_getter(L *lua.LState) lua.LValue {
 	var Usage = L.NewFunction(func(L *lua.LState) int {
 
 		flag.Usage()
 
 		return 0
 	})
-	L.Push(Usage)
-	return 1
+	return Usage
 }
 
 // lua_Usage_setter 设置 Usage 字段值
@@ -1742,7 +1636,15 @@ func lua_Usage_getter(L *lua.LState) int {
 func lua_Usage_setter(L *lua.LState, index int) int {
 	var Usage func()
 	if value, ok := (L.Get(index)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		Usage = func() {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var err = L.CallByParam(lua.P{Fn: value, NRet: 0, Protect: true}, luaArgs...)
 			if err != nil {
@@ -1759,28 +1661,25 @@ func lua_Usage_setter(L *lua.LState, index int) int {
 // lua_ContinueOnError_getter 获取常量 ContinueOnError 的值
 // Lua 用法: local value = mypkg.ContinueOnError
 // 注意: 常量只读，无 setter
-func lua_ContinueOnError_getter(L *lua.LState) int {
+func lua_ContinueOnError_getter(L *lua.LState) lua.LValue {
 	var ContinueOnError = lua.LNumber(flag.ContinueOnError)
-	L.Push(ContinueOnError)
-	return 1
+	return ContinueOnError
 }
 
 // lua_ExitOnError_getter 获取常量 ExitOnError 的值
 // Lua 用法: local value = mypkg.ExitOnError
 // 注意: 常量只读，无 setter
-func lua_ExitOnError_getter(L *lua.LState) int {
+func lua_ExitOnError_getter(L *lua.LState) lua.LValue {
 	var ExitOnError = lua.LNumber(flag.ExitOnError)
-	L.Push(ExitOnError)
-	return 1
+	return ExitOnError
 }
 
 // lua_PanicOnError_getter 获取常量 PanicOnError 的值
 // Lua 用法: local value = mypkg.PanicOnError
 // 注意: 常量只读，无 setter
-func lua_PanicOnError_getter(L *lua.LState) int {
+func lua_PanicOnError_getter(L *lua.LState) lua.LValue {
 	var PanicOnError = lua.LNumber(flag.PanicOnError)
-	L.Push(PanicOnError)
-	return 1
+	return PanicOnError
 }
 
 // loader 模块加载函数
@@ -1795,46 +1694,25 @@ func loader(L *lua.LState) int {
 
 	// 创建 metatable 用于访问变量和常量
 	mt := L.NewTypeMetatable(LuaPackageName)
+	L.SetField(mt, "__name", lua.LString(LuaPackageName))
+	getter := map[string]func(L *lua.LState) lua.LValue{
+		"CommandLine":     lua_CommandLine_getter,
+		"ErrHelp":         lua_ErrHelp_getter,
+		"Usage":           lua_Usage_getter,
+		"ContinueOnError": lua_ContinueOnError_getter,
+		"ExitOnError":     lua_ExitOnError_getter,
+		"PanicOnError":    lua_PanicOnError_getter,
+	}
 	// __index 元方法: 读取变量和常量
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "CommandLine":
-				return lua_CommandLine_getter(L)
-			case "ErrHelp":
-				return lua_ErrHelp_getter(L)
-			case "Usage":
-				return lua_Usage_getter(L)
-			case "ContinueOnError":
-				return lua_ContinueOnError_getter(L)
-			case "ExitOnError":
-				return lua_ExitOnError_getter(L)
-			case "PanicOnError":
-				return lua_PanicOnError_getter(L)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+	setter := map[string]func(L *lua.LState, idx int) int{
+		"CommandLine": lua_CommandLine_setter,
+		"ErrHelp":     lua_ErrHelp_setter,
+		"Usage":       lua_Usage_setter,
+	}
 	// __newindex 元方法: 写入变量
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "CommandLine":
-				return lua_CommandLine_setter(L, 3)
-			case "ErrHelp":
-				return lua_ErrHelp_setter(L, 3)
-			case "Usage":
-				return lua_Usage_setter(L, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
 	L.SetMetatable(tb, mt)
 
 	// 注册包级函数
@@ -1879,6 +1757,7 @@ func loader(L *lua.LState) int {
 	registerGetter(L, tb)
 	registerValue(L, tb)
 
+	L.Push(tb)
 	return 1
 }
 

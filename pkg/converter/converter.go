@@ -9,6 +9,17 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+func Check[T any](L *lua.LState) int {
+	ud := L.CheckUserData(1)
+	if ud == nil {
+		L.Push(lua.LFalse)
+		return 1
+	}
+	_, ok := ud.Value.(T)
+	L.Push(lua.LBool(ok))
+	return 1
+}
+
 type Creator[T any] func() T
 type Convert[T any] func(L *lua.LState, goValue T) lua.LValue
 
@@ -57,7 +68,7 @@ func CreateGoTypeFromUserData[T any](L *lua.LState, creator Creator[T], convert 
 }
 
 func CreateGoTypeFromAny[T any](L *lua.LState, creator Creator[T], convert Convert[T]) int {
-	if L.GetTop() > 1 {
+	if L.GetTop() >= 1 {
 		lv := L.Get(1)
 		var gv any
 		switch lv.Type() {
@@ -66,9 +77,9 @@ func CreateGoTypeFromAny[T any](L *lua.LState, creator Creator[T], convert Conve
 		case lua.LTBool:
 			gv = lua.LVAsBool(lv)
 		case lua.LTNumber:
-			gv = lv.(lua.LNumber)
+			gv = lua.LVAsNumber(lv)
 		case lua.LTString:
-			gv = lv.String()
+			gv = lua.LVAsString(lv)
 		case lua.LTFunction:
 			gv = lv.(*lua.LFunction)
 		case lua.LTUserData:

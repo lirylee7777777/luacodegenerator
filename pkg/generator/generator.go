@@ -236,6 +236,23 @@ func (g *Generator) buildTemplateData() *TemplateData {
 	sort.Slice(constants, func(i, j int) bool {
 		return constants[i].CommonInfo.Name < constants[j].CommonInfo.Name
 	})
+	for _, v := range types {
+		structInfo := v.StructInfo
+		if structInfo != nil {
+			sort.Slice(structInfo.Fields, func(i, j int) bool {
+				return structInfo.Fields[i].CommonInfo.Name < structInfo.Fields[j].CommonInfo.Name
+			})
+			sort.Slice(structInfo.Methods, func(i, j int) bool {
+				return structInfo.Methods[i].CommonInfo.Name < structInfo.Methods[j].CommonInfo.Name
+			})
+		}
+		interfaceInfo := v.InterfaceInfo
+		if interfaceInfo != nil {
+			sort.Slice(interfaceInfo.Methods, func(i, j int) bool {
+				return interfaceInfo.Methods[i].CommonInfo.Name < interfaceInfo.Methods[j].CommonInfo.Name
+			})
+		}
+	}
 
 	return &TemplateData{
 		PackageName: g.pkg.Name,

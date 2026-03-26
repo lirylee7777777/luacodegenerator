@@ -6,7 +6,6 @@ error("DO NOT REQUIRE THIS FILE")
 ---@class log
 log = {}
 
-
 -- A Logger represents an active logging object that generates lines of
 -- output to an [io.Writer]. Each logging operation makes a single call to
 -- the Writer's Write method. A Logger can be used simultaneously from
@@ -15,32 +14,60 @@ log = {}
 local Logger = {}
 log.Logger = Logger
 
----create Go log.Logger
+---check Type "*log.Logger"
 ---@param value? any
----@return log.Logger "Logger" 
+---@return boolean
+function Logger.Check(value) end
+
+---create Go "log.Logger"
+---@param value? any
+---@return log.Logger|any "*log.Logger"
 function Logger.New(value) end
 
----create Go log.Logger
----@param value? table
----@return log.Logger "Logger" 
+---create Go "log.Logger"
+---@param value? table|any
+---@return log.Logger|any "*log.Logger"
 function Logger.NewFromTable(value) end
 
----create Go log.Logger
----@param value? string
----@return log.Logger "Logger" 
+---create Go "log.Logger"
+---@param value? string|any
+---@return log.Logger|any "*log.Logger"
 function Logger.NewFromJson(value) end
 
----create Go log.Logger
----@param value? userdata
----@return log.Logger "Logger" 
+---create Go "log.Logger"
+---@param value? userdata|any
+---@return log.Logger|any "*log.Logger"
 function Logger.NewFromUserData(value) end
 
 
----SetOutput
----func(io.Writer)
--- SetOutput sets the output destination for the logger.
----@param w io.Writer "io.Writer"
-function Logger:SetOutput(w) end
+---Fatal
+---func(...any)
+-- Fatal is equivalent to l.Print() followed by a call to [os.Exit](1).
+---@param ... any|any "[]any"
+function Logger:Fatal(...) end
+
+
+---Fatalf
+---func(string, ...any)
+-- Fatalf is equivalent to l.Printf() followed by a call to [os.Exit](1).
+---@param format string|any "string"
+---@param ... any|any "[]any"
+function Logger:Fatalf(format, ...) end
+
+
+---Fatalln
+---func(...any)
+-- Fatalln is equivalent to l.Println() followed by a call to [os.Exit](1).
+---@param ... any|any "[]any"
+function Logger:Fatalln(...) end
+
+
+---Flags
+---func() int
+-- Flags returns the output flags for the logger.
+-- The flag bits are [Ldate], [Ltime], and so on.
+---@return number|any r1 "int"
+function Logger:Flags() end
 
 
 ---Output
@@ -51,17 +78,46 @@ function Logger:SetOutput(w) end
 -- already a newline. Calldepth is used to recover the PC and is
 -- provided for generality, although at the moment on all pre-defined
 -- paths it will be 2.
----@param calldepth number "int"
----@param s string "string"
----@return string|nil r1 "error"
+---@param calldepth number|any "int"
+---@param s string|any "string"
+---@return string|nil|any r1 "error"
 function Logger:Output(calldepth, s) end
+
+
+---Panic
+---func(...any)
+-- Panic is equivalent to l.Print() followed by a call to panic().
+---@param ... any|any "[]any"
+function Logger:Panic(...) end
+
+
+---Panicf
+---func(string, ...any)
+-- Panicf is equivalent to l.Printf() followed by a call to panic().
+---@param format string|any "string"
+---@param ... any|any "[]any"
+function Logger:Panicf(format, ...) end
+
+
+---Panicln
+---func(...any)
+-- Panicln is equivalent to l.Println() followed by a call to panic().
+---@param ... any|any "[]any"
+function Logger:Panicln(...) end
+
+
+---Prefix
+---func() string
+-- Prefix returns the output prefix for the logger.
+---@return string|any r1 "string"
+function Logger:Prefix() end
 
 
 ---Print
 ---func(...any)
 -- Print calls l.Output to print to the logger.
 -- Arguments are handled in the manner of [fmt.Print].
----@param ... any "[]any"
+---@param ... any|any "[]any"
 function Logger:Print(...) end
 
 
@@ -69,8 +125,8 @@ function Logger:Print(...) end
 ---func(string, ...any)
 -- Printf calls l.Output to print to the logger.
 -- Arguments are handled in the manner of [fmt.Printf].
----@param format string "string"
----@param ... any "[]any"
+---@param format string|any "string"
+---@param ... any|any "[]any"
 function Logger:Printf(format, ...) end
 
 
@@ -78,88 +134,36 @@ function Logger:Printf(format, ...) end
 ---func(...any)
 -- Println calls l.Output to print to the logger.
 -- Arguments are handled in the manner of [fmt.Println].
----@param ... any "[]any"
+---@param ... any|any "[]any"
 function Logger:Println(...) end
-
-
----Fatal
----func(...any)
--- Fatal is equivalent to l.Print() followed by a call to [os.Exit](1).
----@param ... any "[]any"
-function Logger:Fatal(...) end
-
-
----Fatalf
----func(string, ...any)
--- Fatalf is equivalent to l.Printf() followed by a call to [os.Exit](1).
----@param format string "string"
----@param ... any "[]any"
-function Logger:Fatalf(format, ...) end
-
-
----Fatalln
----func(...any)
--- Fatalln is equivalent to l.Println() followed by a call to [os.Exit](1).
----@param ... any "[]any"
-function Logger:Fatalln(...) end
-
-
----Panic
----func(...any)
--- Panic is equivalent to l.Print() followed by a call to panic().
----@param ... any "[]any"
-function Logger:Panic(...) end
-
-
----Panicf
----func(string, ...any)
--- Panicf is equivalent to l.Printf() followed by a call to panic().
----@param format string "string"
----@param ... any "[]any"
-function Logger:Panicf(format, ...) end
-
-
----Panicln
----func(...any)
--- Panicln is equivalent to l.Println() followed by a call to panic().
----@param ... any "[]any"
-function Logger:Panicln(...) end
-
-
----Flags
----func() int
--- Flags returns the output flags for the logger.
--- The flag bits are [Ldate], [Ltime], and so on.
----@return number r1 "int"
-function Logger:Flags() end
 
 
 ---SetFlags
 ---func(int)
 -- SetFlags sets the output flags for the logger.
 -- The flag bits are [Ldate], [Ltime], and so on.
----@param flag number "int"
+---@param flag number|any "int"
 function Logger:SetFlags(flag) end
 
 
----Prefix
----func() string
--- Prefix returns the output prefix for the logger.
----@return string r1 "string"
-function Logger:Prefix() end
+---SetOutput
+---func(io.Writer)
+-- SetOutput sets the output destination for the logger.
+---@param w io.Writer|any "io.Writer"
+function Logger:SetOutput(w) end
 
 
 ---SetPrefix
 ---func(string)
 -- SetPrefix sets the output prefix for the logger.
----@param prefix string "string"
+---@param prefix string|any "string"
 function Logger:SetPrefix(prefix) end
 
 
 ---Writer
 ---func() io.Writer
 -- Writer returns the output destination for the logger.
----@return io.Writer r1 "io.Writer"
+---@return io.Writer|any r1 "io.Writer"
 function Logger:Writer() end
 
 
@@ -168,7 +172,7 @@ function Logger:Writer() end
 ---Default
 ---func() *log.Logger
 -- Default returns the standard logger used by the package-level output functions.
----@return log.Logger r1 "*log.Logger"
+---@return log.Logger|any r1 "*log.Logger"
 function log.Default() end
 
 
@@ -177,7 +181,7 @@ function log.Default() end
 ---Fatal
 ---func(...any)
 -- Fatal is equivalent to [Print] followed by a call to [os.Exit](1).
----@param ... any "[]any"
+---@param ... any|any "[]any"
 function log.Fatal(...) end
 
 
@@ -186,8 +190,8 @@ function log.Fatal(...) end
 ---Fatalf
 ---func(string, ...any)
 -- Fatalf is equivalent to [Printf] followed by a call to [os.Exit](1).
----@param format string "string"
----@param ... any "[]any"
+---@param format string|any "string"
+---@param ... any|any "[]any"
 function log.Fatalf(format, ...) end
 
 
@@ -196,7 +200,7 @@ function log.Fatalf(format, ...) end
 ---Fatalln
 ---func(...any)
 -- Fatalln is equivalent to [Println] followed by a call to [os.Exit](1).
----@param ... any "[]any"
+---@param ... any|any "[]any"
 function log.Fatalln(...) end
 
 
@@ -207,7 +211,7 @@ function log.Fatalln(...) end
 ---func() int
 -- Flags returns the output flags for the standard logger.
 -- The flag bits are [Ldate], [Ltime], and so on.
----@return number r1 "int"
+---@return number|any r1 "int"
 function log.Flags() end
 
 
@@ -224,10 +228,10 @@ function log.Flags() end
 -- The prefix appears at the beginning of each generated log line, or
 -- after the log header if the [Lmsgprefix] flag is provided.
 -- The flag argument defines the logging properties.
----@param out io.Writer "io.Writer"
----@param prefix string "string"
----@param flag number "int"
----@return log.Logger r1 "*log.Logger"
+---@param out io.Writer|any "io.Writer"
+---@param prefix string|any "string"
+---@param flag number|any "int"
+---@return log.Logger|any r1 "*log.Logger"
 function log.New(out, prefix, flag) end
 
 
@@ -248,9 +252,9 @@ function log.New(out, prefix, flag) end
 -- frames to skip when computing the file name and line number
 -- if [Llongfile] or [Lshortfile] is set; a value of 1 will print the details
 -- for the caller of Output.
----@param calldepth number "int"
----@param s string "string"
----@return string|nil r1 "error"
+---@param calldepth number|any "int"
+---@param s string|any "string"
+---@return string|nil|any r1 "error"
 function log.Output(calldepth, s) end
 
 
@@ -259,7 +263,7 @@ function log.Output(calldepth, s) end
 ---Panic
 ---func(...any)
 -- Panic is equivalent to [Print] followed by a call to panic().
----@param ... any "[]any"
+---@param ... any|any "[]any"
 function log.Panic(...) end
 
 
@@ -268,8 +272,8 @@ function log.Panic(...) end
 ---Panicf
 ---func(string, ...any)
 -- Panicf is equivalent to [Printf] followed by a call to panic().
----@param format string "string"
----@param ... any "[]any"
+---@param format string|any "string"
+---@param ... any|any "[]any"
 function log.Panicf(format, ...) end
 
 
@@ -278,7 +282,7 @@ function log.Panicf(format, ...) end
 ---Panicln
 ---func(...any)
 -- Panicln is equivalent to [Println] followed by a call to panic().
----@param ... any "[]any"
+---@param ... any|any "[]any"
 function log.Panicln(...) end
 
 
@@ -287,7 +291,7 @@ function log.Panicln(...) end
 ---Prefix
 ---func() string
 -- Prefix returns the output prefix for the standard logger.
----@return string r1 "string"
+---@return string|any r1 "string"
 function log.Prefix() end
 
 
@@ -298,7 +302,7 @@ function log.Prefix() end
 ---func(...any)
 -- Print calls Output to print to the standard logger.
 -- Arguments are handled in the manner of [fmt.Print].
----@param ... any "[]any"
+---@param ... any|any "[]any"
 function log.Print(...) end
 
 
@@ -309,8 +313,8 @@ function log.Print(...) end
 ---func(string, ...any)
 -- Printf calls Output to print to the standard logger.
 -- Arguments are handled in the manner of [fmt.Printf].
----@param format string "string"
----@param ... any "[]any"
+---@param format string|any "string"
+---@param ... any|any "[]any"
 function log.Printf(format, ...) end
 
 
@@ -321,7 +325,7 @@ function log.Printf(format, ...) end
 ---func(...any)
 -- Println calls Output to print to the standard logger.
 -- Arguments are handled in the manner of [fmt.Println].
----@param ... any "[]any"
+---@param ... any|any "[]any"
 function log.Println(...) end
 
 
@@ -332,7 +336,7 @@ function log.Println(...) end
 ---func(int)
 -- SetFlags sets the output flags for the standard logger.
 -- The flag bits are [Ldate], [Ltime], and so on.
----@param flag number "int"
+---@param flag number|any "int"
 function log.SetFlags(flag) end
 
 
@@ -341,7 +345,7 @@ function log.SetFlags(flag) end
 ---SetOutput
 ---func(io.Writer)
 -- SetOutput sets the output destination for the standard logger.
----@param w io.Writer "io.Writer"
+---@param w io.Writer|any "io.Writer"
 function log.SetOutput(w) end
 
 
@@ -350,7 +354,7 @@ function log.SetOutput(w) end
 ---SetPrefix
 ---func(string)
 -- SetPrefix sets the output prefix for the standard logger.
----@param prefix string "string"
+---@param prefix string|any "string"
 function log.SetPrefix(prefix) end
 
 
@@ -359,7 +363,7 @@ function log.SetPrefix(prefix) end
 ---Writer
 ---func() io.Writer
 -- Writer returns the output destination for the standard logger.
----@return io.Writer r1 "io.Writer"
+---@return io.Writer|any r1 "io.Writer"
 function log.Writer() end
 
 
@@ -379,7 +383,7 @@ function log.Writer() end
 -- while flags Ldate | Ltime | Lmicroseconds | Llongfile produce,
 -- 
 -- 	2009/01/23 01:23:23.123123 /a/b/c/d.go:23: message
----@type number
+---@type number|any
 log.LUTC = nil
 
 ---Ldate
@@ -398,7 +402,7 @@ log.LUTC = nil
 -- while flags Ldate | Ltime | Lmicroseconds | Llongfile produce,
 -- 
 -- 	2009/01/23 01:23:23.123123 /a/b/c/d.go:23: message
----@type number
+---@type number|any
 log.Ldate = nil
 
 ---Llongfile
@@ -417,7 +421,7 @@ log.Ldate = nil
 -- while flags Ldate | Ltime | Lmicroseconds | Llongfile produce,
 -- 
 -- 	2009/01/23 01:23:23.123123 /a/b/c/d.go:23: message
----@type number
+---@type number|any
 log.Llongfile = nil
 
 ---Lmicroseconds
@@ -436,7 +440,7 @@ log.Llongfile = nil
 -- while flags Ldate | Ltime | Lmicroseconds | Llongfile produce,
 -- 
 -- 	2009/01/23 01:23:23.123123 /a/b/c/d.go:23: message
----@type number
+---@type number|any
 log.Lmicroseconds = nil
 
 ---Lmsgprefix
@@ -455,7 +459,7 @@ log.Lmicroseconds = nil
 -- while flags Ldate | Ltime | Lmicroseconds | Llongfile produce,
 -- 
 -- 	2009/01/23 01:23:23.123123 /a/b/c/d.go:23: message
----@type number
+---@type number|any
 log.Lmsgprefix = nil
 
 ---Lshortfile
@@ -474,7 +478,7 @@ log.Lmsgprefix = nil
 -- while flags Ldate | Ltime | Lmicroseconds | Llongfile produce,
 -- 
 -- 	2009/01/23 01:23:23.123123 /a/b/c/d.go:23: message
----@type number
+---@type number|any
 log.Lshortfile = nil
 
 ---LstdFlags
@@ -493,7 +497,7 @@ log.Lshortfile = nil
 -- while flags Ldate | Ltime | Lmicroseconds | Llongfile produce,
 -- 
 -- 	2009/01/23 01:23:23.123123 /a/b/c/d.go:23: message
----@type number
+---@type number|any
 log.LstdFlags = nil
 
 ---Ltime
@@ -512,11 +516,8 @@ log.LstdFlags = nil
 -- while flags Ldate | Ltime | Lmicroseconds | Llongfile produce,
 -- 
 -- 	2009/01/23 01:23:23.123123 /a/b/c/d.go:23: message
----@type number
+---@type number|any
 log.Ltime = nil
-
-
-
 
 
 return log

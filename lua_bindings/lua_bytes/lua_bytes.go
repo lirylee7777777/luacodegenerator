@@ -9,6 +9,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+// require的包名
 var LuaPackageName = "bytes"
 
 // ============================================================
@@ -28,17 +29,7 @@ var LuaPackageName = "bytes"
 // 返回:
 //   - *bytes.Buffer: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToBuffer(L *lua.LState, lv lua.LValue) *bytes.Buffer {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*bytes.Buffer)
-	if !ok {
-		L.ArgError(1, "is not '*bytes.Buffer'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*bytes.Buffer](L, lv)
 }
 
 // BufferToLuaValue 将 Go *bytes.Buffer 对象转换为 Lua 值
@@ -49,19 +40,19 @@ func LuaValueToBuffer(L *lua.LState, lv lua.LValue) *bytes.Buffer {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func BufferToLuaValue(L *lua.LState, obj *bytes.Buffer) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "bytes.Buffer")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
-func lua_Buffer_Bytes(L *lua.LState) int {
+func lua_Buffer_Available(L *lua.LState) int {
 	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
 
-		result1 := obj.Bytes()
+		result1 := obj.Available()
 
-		var lresult1 = lua.LString(result1)
+		var lresult1 = lua.LNumber(result1)
 		L.Push(lresult1)
 		return 1
 	}
-	L.ArgError(1, "does not 'Bytes'")
+	L.ArgError(1, "does not 'Available'")
 	return 0
 }
 
@@ -78,29 +69,16 @@ func lua_Buffer_AvailableBuffer(L *lua.LState) int {
 	return 0
 }
 
-func lua_Buffer_String(L *lua.LState) int {
+func lua_Buffer_Bytes(L *lua.LState) int {
 	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
 
-		result1 := obj.String()
+		result1 := obj.Bytes()
 
 		var lresult1 = lua.LString(result1)
 		L.Push(lresult1)
 		return 1
 	}
-	L.ArgError(1, "does not 'String'")
-	return 0
-}
-
-func lua_Buffer_Len(L *lua.LState) int {
-	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-
-		result1 := obj.Len()
-
-		var lresult1 = lua.LNumber(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Len'")
+	L.ArgError(1, "does not 'Bytes'")
 	return 0
 }
 
@@ -117,16 +95,162 @@ func lua_Buffer_Cap(L *lua.LState) int {
 	return 0
 }
 
-func lua_Buffer_Available(L *lua.LState) int {
+func lua_Buffer_Grow(L *lua.LState) int {
+	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
+		var arg1 = (int)(lua.LVAsNumber(L.Get(2)))
+
+		obj.Grow(arg1)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Grow'")
+	return 0
+}
+
+func lua_Buffer_Len(L *lua.LState) int {
 	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
 
-		result1 := obj.Available()
+		result1 := obj.Len()
 
 		var lresult1 = lua.LNumber(result1)
 		L.Push(lresult1)
 		return 1
 	}
-	L.ArgError(1, "does not 'Available'")
+	L.ArgError(1, "does not 'Len'")
+	return 0
+}
+
+func lua_Buffer_Next(L *lua.LState) int {
+	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
+		var arg1 = (int)(lua.LVAsNumber(L.Get(2)))
+
+		result1 := obj.Next(arg1)
+
+		var lresult1 = lua.LString(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Next'")
+	return 0
+}
+
+func lua_Buffer_Read(L *lua.LState) int {
+	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
+		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
+
+		result1, result2 := obj.Read(arg1)
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'Read'")
+	return 0
+}
+
+func lua_Buffer_ReadByte(L *lua.LState) int {
+	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
+
+		result1, result2 := obj.ReadByte()
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'ReadByte'")
+	return 0
+}
+
+func lua_Buffer_ReadBytes(L *lua.LState) int {
+	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[byte](L, L.Get(2))
+
+		result1, result2 := obj.ReadBytes(arg1)
+
+		var lresult1 = lua.LString(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'ReadBytes'")
+	return 0
+}
+
+func lua_Buffer_ReadFrom(L *lua.LState) int {
+	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[io.Reader](L, L.Get(2))
+
+		result1, result2 := obj.ReadFrom(arg1)
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'ReadFrom'")
+	return 0
+}
+
+func lua_Buffer_ReadRune(L *lua.LState) int {
+	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
+
+		result1, result2, result3 := obj.ReadRune()
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		var lresult2 = lua.LNumber(result2)
+		L.Push(lresult2)
+		var lresult3 = converter.GoErrorToLuaValue(result3)
+		L.Push(lresult3)
+		return 3
+	}
+	L.ArgError(1, "does not 'ReadRune'")
+	return 0
+}
+
+func lua_Buffer_ReadString(L *lua.LState) int {
+	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoGeneric[byte](L, L.Get(2))
+
+		result1, result2 := obj.ReadString(arg1)
+
+		var lresult1 = lua.LString(result1)
+		L.Push(lresult1)
+		var lresult2 = converter.GoErrorToLuaValue(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'ReadString'")
+	return 0
+}
+
+func lua_Buffer_Reset(L *lua.LState) int {
+	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
+
+		obj.Reset()
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Reset'")
+	return 0
+}
+
+func lua_Buffer_String(L *lua.LState) int {
+	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
+
+		result1 := obj.String()
+
+		var lresult1 = lua.LString(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'String'")
 	return 0
 }
 
@@ -142,26 +266,29 @@ func lua_Buffer_Truncate(L *lua.LState) int {
 	return 0
 }
 
-func lua_Buffer_Reset(L *lua.LState) int {
+func lua_Buffer_UnreadByte(L *lua.LState) int {
 	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
 
-		obj.Reset()
+		result1 := obj.UnreadByte()
 
-		return 0
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
 	}
-	L.ArgError(1, "does not 'Reset'")
+	L.ArgError(1, "does not 'UnreadByte'")
 	return 0
 }
 
-func lua_Buffer_Grow(L *lua.LState) int {
+func lua_Buffer_UnreadRune(L *lua.LState) int {
 	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-		var arg1 = (int)(lua.LVAsNumber(L.Get(2)))
 
-		obj.Grow(arg1)
+		result1 := obj.UnreadRune()
 
-		return 0
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
 	}
-	L.ArgError(1, "does not 'Grow'")
+	L.ArgError(1, "does not 'UnreadRune'")
 	return 0
 }
 
@@ -181,57 +308,9 @@ func lua_Buffer_Write(L *lua.LState) int {
 	return 0
 }
 
-func lua_Buffer_WriteString(L *lua.LState) int {
-	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-		var arg1 = (string)(lua.LVAsString(L.Get(2)))
-
-		result1, result2 := obj.WriteString(arg1)
-
-		var lresult1 = lua.LNumber(result1)
-		L.Push(lresult1)
-		var lresult2 = converter.GoErrorToLuaValue(result2)
-		L.Push(lresult2)
-		return 2
-	}
-	L.ArgError(1, "does not 'WriteString'")
-	return 0
-}
-
-func lua_Buffer_ReadFrom(L *lua.LState) int {
-	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(io.Reader)
-
-		result1, result2 := obj.ReadFrom(arg1)
-
-		var lresult1 = lua.LNumber(result1)
-		L.Push(lresult1)
-		var lresult2 = converter.GoErrorToLuaValue(result2)
-		L.Push(lresult2)
-		return 2
-	}
-	L.ArgError(1, "does not 'ReadFrom'")
-	return 0
-}
-
-func lua_Buffer_WriteTo(L *lua.LState) int {
-	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(io.Writer)
-
-		result1, result2 := obj.WriteTo(arg1)
-
-		var lresult1 = lua.LNumber(result1)
-		L.Push(lresult1)
-		var lresult2 = converter.GoErrorToLuaValue(result2)
-		L.Push(lresult2)
-		return 2
-	}
-	L.ArgError(1, "does not 'WriteTo'")
-	return 0
-}
-
 func lua_Buffer_WriteByte(L *lua.LState) int {
 	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(byte)
+		var arg1 = converter.LuaValueToGoGeneric[byte](L, L.Get(2))
 
 		result1 := obj.WriteByte(arg1)
 
@@ -259,11 +338,11 @@ func lua_Buffer_WriteRune(L *lua.LState) int {
 	return 0
 }
 
-func lua_Buffer_Read(L *lua.LState) int {
+func lua_Buffer_WriteString(L *lua.LState) int {
 	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
+		var arg1 = (string)(lua.LVAsString(L.Get(2)))
 
-		result1, result2 := obj.Read(arg1)
+		result1, result2 := obj.WriteString(arg1)
 
 		var lresult1 = lua.LNumber(result1)
 		L.Push(lresult1)
@@ -271,217 +350,70 @@ func lua_Buffer_Read(L *lua.LState) int {
 		L.Push(lresult2)
 		return 2
 	}
-	L.ArgError(1, "does not 'Read'")
+	L.ArgError(1, "does not 'WriteString'")
 	return 0
 }
 
-func lua_Buffer_Next(L *lua.LState) int {
+func lua_Buffer_WriteTo(L *lua.LState) int {
 	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-		var arg1 = (int)(lua.LVAsNumber(L.Get(2)))
+		var arg1 = converter.LuaValueToGoGeneric[io.Writer](L, L.Get(2))
 
-		result1 := obj.Next(arg1)
-
-		var lresult1 = lua.LString(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Next'")
-	return 0
-}
-
-func lua_Buffer_ReadByte(L *lua.LState) int {
-	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-
-		result1, result2 := obj.ReadByte()
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		var lresult2 = converter.GoErrorToLuaValue(result2)
-		L.Push(lresult2)
-		return 2
-	}
-	L.ArgError(1, "does not 'ReadByte'")
-	return 0
-}
-
-func lua_Buffer_ReadRune(L *lua.LState) int {
-	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-
-		result1, result2, result3 := obj.ReadRune()
+		result1, result2 := obj.WriteTo(arg1)
 
 		var lresult1 = lua.LNumber(result1)
 		L.Push(lresult1)
-		var lresult2 = lua.LNumber(result2)
-		L.Push(lresult2)
-		var lresult3 = converter.GoErrorToLuaValue(result3)
-		L.Push(lresult3)
-		return 3
-	}
-	L.ArgError(1, "does not 'ReadRune'")
-	return 0
-}
-
-func lua_Buffer_UnreadRune(L *lua.LState) int {
-	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-
-		result1 := obj.UnreadRune()
-
-		var lresult1 = converter.GoErrorToLuaValue(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'UnreadRune'")
-	return 0
-}
-
-func lua_Buffer_UnreadByte(L *lua.LState) int {
-	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-
-		result1 := obj.UnreadByte()
-
-		var lresult1 = converter.GoErrorToLuaValue(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'UnreadByte'")
-	return 0
-}
-
-func lua_Buffer_ReadBytes(L *lua.LState) int {
-	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(byte)
-
-		result1, result2 := obj.ReadBytes(arg1)
-
-		var lresult1 = lua.LString(result1)
-		L.Push(lresult1)
 		var lresult2 = converter.GoErrorToLuaValue(result2)
 		L.Push(lresult2)
 		return 2
 	}
-	L.ArgError(1, "does not 'ReadBytes'")
-	return 0
-}
-
-func lua_Buffer_ReadString(L *lua.LState) int {
-	if obj := LuaValueToBuffer(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(byte)
-
-		result1, result2 := obj.ReadString(arg1)
-
-		var lresult1 = lua.LString(result1)
-		L.Push(lresult1)
-		var lresult2 = converter.GoErrorToLuaValue(result2)
-		L.Push(lresult2)
-		return 2
-	}
-	L.ArgError(1, "does not 'ReadString'")
+	L.ArgError(1, "does not 'WriteTo'")
 	return 0
 }
 
 // registerBuffer 注册 Buffer 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerBuffer(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("bytes.Buffer")
+
+	mt := converter.RegisterTypeMetatable[*bytes.Buffer](L)
+	L.SetField(mt, "__metatable", lua.LString("bytes.Buffer"))
+	getter := map[string]func(L *lua.LState, obj *bytes.Buffer) lua.LValue{
+		"Available":       func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_Available) },
+		"AvailableBuffer": func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_AvailableBuffer) },
+		"Bytes":           func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_Bytes) },
+		"Cap":             func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_Cap) },
+		"Grow":            func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_Grow) },
+		"Len":             func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_Len) },
+		"Next":            func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_Next) },
+		"Read":            func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_Read) },
+		"ReadByte":        func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_ReadByte) },
+		"ReadBytes":       func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_ReadBytes) },
+		"ReadFrom":        func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_ReadFrom) },
+		"ReadRune":        func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_ReadRune) },
+		"ReadString":      func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_ReadString) },
+		"Reset":           func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_Reset) },
+		"String":          func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_String) },
+		"Truncate":        func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_Truncate) },
+		"UnreadByte":      func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_UnreadByte) },
+		"UnreadRune":      func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_UnreadRune) },
+		"Write":           func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_Write) },
+		"WriteByte":       func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_WriteByte) },
+		"WriteRune":       func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_WriteRune) },
+		"WriteString":     func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_WriteString) },
+		"WriteTo":         func(L *lua.LState, obj *bytes.Buffer) lua.LValue { return L.NewFunction(lua_Buffer_WriteTo) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToBuffer(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Bytes":
-				L.Push(L.NewFunction(lua_Buffer_Bytes))
-				return 1
-			case "AvailableBuffer":
-				L.Push(L.NewFunction(lua_Buffer_AvailableBuffer))
-				return 1
-			case "String":
-				L.Push(L.NewFunction(lua_Buffer_String))
-				return 1
-			case "Len":
-				L.Push(L.NewFunction(lua_Buffer_Len))
-				return 1
-			case "Cap":
-				L.Push(L.NewFunction(lua_Buffer_Cap))
-				return 1
-			case "Available":
-				L.Push(L.NewFunction(lua_Buffer_Available))
-				return 1
-			case "Truncate":
-				L.Push(L.NewFunction(lua_Buffer_Truncate))
-				return 1
-			case "Reset":
-				L.Push(L.NewFunction(lua_Buffer_Reset))
-				return 1
-			case "Grow":
-				L.Push(L.NewFunction(lua_Buffer_Grow))
-				return 1
-			case "Write":
-				L.Push(L.NewFunction(lua_Buffer_Write))
-				return 1
-			case "WriteString":
-				L.Push(L.NewFunction(lua_Buffer_WriteString))
-				return 1
-			case "ReadFrom":
-				L.Push(L.NewFunction(lua_Buffer_ReadFrom))
-				return 1
-			case "WriteTo":
-				L.Push(L.NewFunction(lua_Buffer_WriteTo))
-				return 1
-			case "WriteByte":
-				L.Push(L.NewFunction(lua_Buffer_WriteByte))
-				return 1
-			case "WriteRune":
-				L.Push(L.NewFunction(lua_Buffer_WriteRune))
-				return 1
-			case "Read":
-				L.Push(L.NewFunction(lua_Buffer_Read))
-				return 1
-			case "Next":
-				L.Push(L.NewFunction(lua_Buffer_Next))
-				return 1
-			case "ReadByte":
-				L.Push(L.NewFunction(lua_Buffer_ReadByte))
-				return 1
-			case "ReadRune":
-				L.Push(L.NewFunction(lua_Buffer_ReadRune))
-				return 1
-			case "UnreadRune":
-				L.Push(L.NewFunction(lua_Buffer_UnreadRune))
-				return 1
-			case "UnreadByte":
-				L.Push(L.NewFunction(lua_Buffer_UnreadByte))
-				return 1
-			case "ReadBytes":
-				L.Push(L.NewFunction(lua_Buffer_ReadBytes))
-				return 1
-			case "ReadString":
-				L.Push(L.NewFunction(lua_Buffer_ReadString))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToBuffer)))
+
+	setter := map[string]func(L *lua.LState, obj *bytes.Buffer, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToBuffer(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToBuffer)))
 
 	// 注册构造方法
 	creatorFunc := func() *bytes.Buffer { return new(bytes.Buffer) }
 	convertFunc := BufferToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Buffer"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*bytes.Buffer](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -506,17 +438,7 @@ func registerBuffer(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *bytes.Reader: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToReader(L *lua.LState, lv lua.LValue) *bytes.Reader {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*bytes.Reader)
-	if !ok {
-		L.ArgError(1, "is not '*bytes.Reader'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*bytes.Reader](L, lv)
 }
 
 // ReaderToLuaValue 将 Go *bytes.Reader 对象转换为 Lua 值
@@ -527,7 +449,7 @@ func LuaValueToReader(L *lua.LState, lv lua.LValue) *bytes.Reader {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func ReaderToLuaValue(L *lua.LState, obj *bytes.Reader) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "bytes.Reader")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Reader_Len(L *lua.LState) int {
@@ -540,19 +462,6 @@ func lua_Reader_Len(L *lua.LState) int {
 		return 1
 	}
 	L.ArgError(1, "does not 'Len'")
-	return 0
-}
-
-func lua_Reader_Size(L *lua.LState) int {
-	if obj := LuaValueToReader(L, L.Get(1)); obj != nil {
-
-		result1 := obj.Size()
-
-		var lresult1 = lua.LNumber(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Size'")
 	return 0
 }
 
@@ -594,26 +503,13 @@ func lua_Reader_ReadByte(L *lua.LState) int {
 
 		result1, result2 := obj.ReadByte()
 
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
 		L.Push(lresult1)
 		var lresult2 = converter.GoErrorToLuaValue(result2)
 		L.Push(lresult2)
 		return 2
 	}
 	L.ArgError(1, "does not 'ReadByte'")
-	return 0
-}
-
-func lua_Reader_UnreadByte(L *lua.LState) int {
-	if obj := LuaValueToReader(L, L.Get(1)); obj != nil {
-
-		result1 := obj.UnreadByte()
-
-		var lresult1 = converter.GoErrorToLuaValue(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'UnreadByte'")
 	return 0
 }
 
@@ -634,16 +530,15 @@ func lua_Reader_ReadRune(L *lua.LState) int {
 	return 0
 }
 
-func lua_Reader_UnreadRune(L *lua.LState) int {
+func lua_Reader_Reset(L *lua.LState) int {
 	if obj := LuaValueToReader(L, L.Get(1)); obj != nil {
+		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
 
-		result1 := obj.UnreadRune()
+		obj.Reset(arg1)
 
-		var lresult1 = converter.GoErrorToLuaValue(result1)
-		L.Push(lresult1)
-		return 1
+		return 0
 	}
-	L.ArgError(1, "does not 'UnreadRune'")
+	L.ArgError(1, "does not 'Reset'")
 	return 0
 }
 
@@ -664,9 +559,48 @@ func lua_Reader_Seek(L *lua.LState) int {
 	return 0
 }
 
+func lua_Reader_Size(L *lua.LState) int {
+	if obj := LuaValueToReader(L, L.Get(1)); obj != nil {
+
+		result1 := obj.Size()
+
+		var lresult1 = lua.LNumber(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Size'")
+	return 0
+}
+
+func lua_Reader_UnreadByte(L *lua.LState) int {
+	if obj := LuaValueToReader(L, L.Get(1)); obj != nil {
+
+		result1 := obj.UnreadByte()
+
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'UnreadByte'")
+	return 0
+}
+
+func lua_Reader_UnreadRune(L *lua.LState) int {
+	if obj := LuaValueToReader(L, L.Get(1)); obj != nil {
+
+		result1 := obj.UnreadRune()
+
+		var lresult1 = converter.GoErrorToLuaValue(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'UnreadRune'")
+	return 0
+}
+
 func lua_Reader_WriteTo(L *lua.LState) int {
 	if obj := LuaValueToReader(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2)).(io.Writer)
+		var arg1 = converter.LuaValueToGoGeneric[io.Writer](L, L.Get(2))
 
 		result1, result2 := obj.WriteTo(arg1)
 
@@ -680,85 +614,38 @@ func lua_Reader_WriteTo(L *lua.LState) int {
 	return 0
 }
 
-func lua_Reader_Reset(L *lua.LState) int {
-	if obj := LuaValueToReader(L, L.Get(1)); obj != nil {
-		var arg1 = ([]byte)(lua.LVAsString(L.Get(2)))
-
-		obj.Reset(arg1)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Reset'")
-	return 0
-}
-
 // registerReader 注册 Reader 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerReader(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("bytes.Reader")
+
+	mt := converter.RegisterTypeMetatable[*bytes.Reader](L)
+	L.SetField(mt, "__metatable", lua.LString("bytes.Reader"))
+	getter := map[string]func(L *lua.LState, obj *bytes.Reader) lua.LValue{
+		"Len":        func(L *lua.LState, obj *bytes.Reader) lua.LValue { return L.NewFunction(lua_Reader_Len) },
+		"Read":       func(L *lua.LState, obj *bytes.Reader) lua.LValue { return L.NewFunction(lua_Reader_Read) },
+		"ReadAt":     func(L *lua.LState, obj *bytes.Reader) lua.LValue { return L.NewFunction(lua_Reader_ReadAt) },
+		"ReadByte":   func(L *lua.LState, obj *bytes.Reader) lua.LValue { return L.NewFunction(lua_Reader_ReadByte) },
+		"ReadRune":   func(L *lua.LState, obj *bytes.Reader) lua.LValue { return L.NewFunction(lua_Reader_ReadRune) },
+		"Reset":      func(L *lua.LState, obj *bytes.Reader) lua.LValue { return L.NewFunction(lua_Reader_Reset) },
+		"Seek":       func(L *lua.LState, obj *bytes.Reader) lua.LValue { return L.NewFunction(lua_Reader_Seek) },
+		"Size":       func(L *lua.LState, obj *bytes.Reader) lua.LValue { return L.NewFunction(lua_Reader_Size) },
+		"UnreadByte": func(L *lua.LState, obj *bytes.Reader) lua.LValue { return L.NewFunction(lua_Reader_UnreadByte) },
+		"UnreadRune": func(L *lua.LState, obj *bytes.Reader) lua.LValue { return L.NewFunction(lua_Reader_UnreadRune) },
+		"WriteTo":    func(L *lua.LState, obj *bytes.Reader) lua.LValue { return L.NewFunction(lua_Reader_WriteTo) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToReader(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Len":
-				L.Push(L.NewFunction(lua_Reader_Len))
-				return 1
-			case "Size":
-				L.Push(L.NewFunction(lua_Reader_Size))
-				return 1
-			case "Read":
-				L.Push(L.NewFunction(lua_Reader_Read))
-				return 1
-			case "ReadAt":
-				L.Push(L.NewFunction(lua_Reader_ReadAt))
-				return 1
-			case "ReadByte":
-				L.Push(L.NewFunction(lua_Reader_ReadByte))
-				return 1
-			case "UnreadByte":
-				L.Push(L.NewFunction(lua_Reader_UnreadByte))
-				return 1
-			case "ReadRune":
-				L.Push(L.NewFunction(lua_Reader_ReadRune))
-				return 1
-			case "UnreadRune":
-				L.Push(L.NewFunction(lua_Reader_UnreadRune))
-				return 1
-			case "Seek":
-				L.Push(L.NewFunction(lua_Reader_Seek))
-				return 1
-			case "WriteTo":
-				L.Push(L.NewFunction(lua_Reader_WriteTo))
-				return 1
-			case "Reset":
-				L.Push(L.NewFunction(lua_Reader_Reset))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToReader)))
+
+	setter := map[string]func(L *lua.LState, obj *bytes.Reader, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToReader(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToReader)))
 
 	// 注册构造方法
 	creatorFunc := func() *bytes.Reader { return new(bytes.Reader) }
 	convertFunc := ReaderToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Reader"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*bytes.Reader](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -813,7 +700,15 @@ func lua_ContainsFunc(L *lua.LState) int {
 	var arg1 = ([]byte)(lua.LVAsString(L.Get(1)))
 	var arg2 func(rune) bool
 	if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg2 = func(a1 rune) bool {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = lua.LNumber(a1)
 			luaArgs = append(luaArgs, arg1)
@@ -939,7 +834,15 @@ func lua_FieldsFunc(L *lua.LState) int {
 	var arg1 = ([]byte)(lua.LVAsString(L.Get(1)))
 	var arg2 func(rune) bool
 	if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg2 = func(a1 rune) bool {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = lua.LNumber(a1)
 			luaArgs = append(luaArgs, arg1)
@@ -970,7 +873,15 @@ func lua_FieldsFuncSeq(L *lua.LState) int {
 	var arg1 = ([]byte)(lua.LVAsString(L.Get(1)))
 	var arg2 func(rune) bool
 	if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg2 = func(a1 rune) bool {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = lua.LNumber(a1)
 			luaArgs = append(luaArgs, arg1)
@@ -989,11 +900,19 @@ func lua_FieldsFuncSeq(L *lua.LState) int {
 	var lresult1 = L.NewFunction(func(L *lua.LState) int {
 		var arg1 func([]byte) bool
 		if value, ok := (L.Get(1)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
 			arg1 = func(a1 []byte) bool {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
 				luaArgs := []lua.LValue{}
 				if len(a1) > 0 {
 					for _, gv := range a1 {
-						var a1item = converter.GoAnyToLuaValue(L, gv)
+						var a1item = converter.GoGenericToLuaValue(L, gv)
 						luaArgs = append(luaArgs, a1item)
 					}
 				}
@@ -1023,11 +942,19 @@ func lua_FieldsSeq(L *lua.LState) int {
 	var lresult1 = L.NewFunction(func(L *lua.LState) int {
 		var arg1 func([]byte) bool
 		if value, ok := (L.Get(1)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
 			arg1 = func(a1 []byte) bool {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
 				luaArgs := []lua.LValue{}
 				if len(a1) > 0 {
 					for _, gv := range a1 {
-						var a1item = converter.GoAnyToLuaValue(L, gv)
+						var a1item = converter.GoGenericToLuaValue(L, gv)
 						luaArgs = append(luaArgs, a1item)
 					}
 				}
@@ -1095,7 +1022,7 @@ func lua_IndexAny(L *lua.LState) int {
 
 func lua_IndexByte(L *lua.LState) int {
 	var arg1 = ([]byte)(lua.LVAsString(L.Get(1)))
-	var arg2 = converter.LuaValueToGoAny(L, L.Get(2)).(byte)
+	var arg2 = converter.LuaValueToGoGeneric[byte](L, L.Get(2))
 
 	result1 := bytes.IndexByte(arg1, arg2)
 
@@ -1108,7 +1035,15 @@ func lua_IndexFunc(L *lua.LState) int {
 	var arg1 = ([]byte)(lua.LVAsString(L.Get(1)))
 	var arg2 func(rune) bool
 	if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg2 = func(a1 rune) bool {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = lua.LNumber(a1)
 			luaArgs = append(luaArgs, arg1)
@@ -1181,7 +1116,7 @@ func lua_LastIndexAny(L *lua.LState) int {
 
 func lua_LastIndexByte(L *lua.LState) int {
 	var arg1 = ([]byte)(lua.LVAsString(L.Get(1)))
-	var arg2 = converter.LuaValueToGoAny(L, L.Get(2)).(byte)
+	var arg2 = converter.LuaValueToGoGeneric[byte](L, L.Get(2))
 
 	result1 := bytes.LastIndexByte(arg1, arg2)
 
@@ -1194,7 +1129,15 @@ func lua_LastIndexFunc(L *lua.LState) int {
 	var arg1 = ([]byte)(lua.LVAsString(L.Get(1)))
 	var arg2 func(rune) bool
 	if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg2 = func(a1 rune) bool {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = lua.LNumber(a1)
 			luaArgs = append(luaArgs, arg1)
@@ -1223,11 +1166,19 @@ func lua_Lines(L *lua.LState) int {
 	var lresult1 = L.NewFunction(func(L *lua.LState) int {
 		var arg1 func([]byte) bool
 		if value, ok := (L.Get(1)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
 			arg1 = func(a1 []byte) bool {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
 				luaArgs := []lua.LValue{}
 				if len(a1) > 0 {
 					for _, gv := range a1 {
-						var a1item = converter.GoAnyToLuaValue(L, gv)
+						var a1item = converter.GoGenericToLuaValue(L, gv)
 						luaArgs = append(luaArgs, a1item)
 					}
 				}
@@ -1252,7 +1203,15 @@ func lua_Lines(L *lua.LState) int {
 func lua_Map(L *lua.LState) int {
 	var arg1 func(rune) rune
 	if value, ok := (L.Get(1)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg1 = func(a1 rune) rune {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = lua.LNumber(a1)
 			luaArgs = append(luaArgs, arg1)
@@ -1417,11 +1376,19 @@ func lua_SplitAfterSeq(L *lua.LState) int {
 	var lresult1 = L.NewFunction(func(L *lua.LState) int {
 		var arg1 func([]byte) bool
 		if value, ok := (L.Get(1)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
 			arg1 = func(a1 []byte) bool {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
 				luaArgs := []lua.LValue{}
 				if len(a1) > 0 {
 					for _, gv := range a1 {
-						var a1item = converter.GoAnyToLuaValue(L, gv)
+						var a1item = converter.GoGenericToLuaValue(L, gv)
 						luaArgs = append(luaArgs, a1item)
 					}
 				}
@@ -1470,11 +1437,19 @@ func lua_SplitSeq(L *lua.LState) int {
 	var lresult1 = L.NewFunction(func(L *lua.LState) int {
 		var arg1 func([]byte) bool
 		if value, ok := (L.Get(1)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
 			arg1 = func(a1 []byte) bool {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
 				luaArgs := []lua.LValue{}
 				if len(a1) > 0 {
 					for _, gv := range a1 {
-						var a1item = converter.GoAnyToLuaValue(L, gv)
+						var a1item = converter.GoGenericToLuaValue(L, gv)
 						luaArgs = append(luaArgs, a1item)
 					}
 				}
@@ -1521,7 +1496,7 @@ func lua_ToLowerSpecial(L *lua.LState) int {
 	if tb, ok := (L.Get(1)).(*lua.LTable); ok {
 		for i, len := 1, tb.Len(); i <= len; i++ {
 			var gv unicode.CaseRange
-			if value := converter.LuaValueToGoAny(L, tb.RawGetInt(i)).(*unicode.CaseRange); value != nil {
+			if value := converter.LuaValueToGoGeneric[*unicode.CaseRange](L, tb.RawGetInt(i)); value != nil {
 				gv = *value
 			}
 			arg1 = append(arg1, gv)
@@ -1551,7 +1526,7 @@ func lua_ToTitleSpecial(L *lua.LState) int {
 	if tb, ok := (L.Get(1)).(*lua.LTable); ok {
 		for i, len := 1, tb.Len(); i <= len; i++ {
 			var gv unicode.CaseRange
-			if value := converter.LuaValueToGoAny(L, tb.RawGetInt(i)).(*unicode.CaseRange); value != nil {
+			if value := converter.LuaValueToGoGeneric[*unicode.CaseRange](L, tb.RawGetInt(i)); value != nil {
 				gv = *value
 			}
 			arg1 = append(arg1, gv)
@@ -1581,7 +1556,7 @@ func lua_ToUpperSpecial(L *lua.LState) int {
 	if tb, ok := (L.Get(1)).(*lua.LTable); ok {
 		for i, len := 1, tb.Len(); i <= len; i++ {
 			var gv unicode.CaseRange
-			if value := converter.LuaValueToGoAny(L, tb.RawGetInt(i)).(*unicode.CaseRange); value != nil {
+			if value := converter.LuaValueToGoGeneric[*unicode.CaseRange](L, tb.RawGetInt(i)); value != nil {
 				gv = *value
 			}
 			arg1 = append(arg1, gv)
@@ -1622,7 +1597,15 @@ func lua_TrimFunc(L *lua.LState) int {
 	var arg1 = ([]byte)(lua.LVAsString(L.Get(1)))
 	var arg2 func(rune) bool
 	if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg2 = func(a1 rune) bool {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = lua.LNumber(a1)
 			luaArgs = append(luaArgs, arg1)
@@ -1658,7 +1641,15 @@ func lua_TrimLeftFunc(L *lua.LState) int {
 	var arg1 = ([]byte)(lua.LVAsString(L.Get(1)))
 	var arg2 func(rune) bool
 	if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg2 = func(a1 rune) bool {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = lua.LNumber(a1)
 			luaArgs = append(luaArgs, arg1)
@@ -1705,7 +1696,15 @@ func lua_TrimRightFunc(L *lua.LState) int {
 	var arg1 = ([]byte)(lua.LVAsString(L.Get(1)))
 	var arg2 func(rune) bool
 	if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg2 = func(a1 rune) bool {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var arg1 = lua.LNumber(a1)
 			luaArgs = append(luaArgs, arg1)
@@ -1749,10 +1748,9 @@ func lua_TrimSuffix(L *lua.LState) int {
 
 // lua_ErrTooLarge_getter 获取 ErrTooLarge 字段值
 // Lua 用法: local value = obj.ErrTooLarge
-func lua_ErrTooLarge_getter(L *lua.LState) int {
+func lua_ErrTooLarge_getter(L *lua.LState) lua.LValue {
 	var ErrTooLarge = converter.GoErrorToLuaValue(bytes.ErrTooLarge)
-	L.Push(ErrTooLarge)
-	return 1
+	return ErrTooLarge
 }
 
 // lua_ErrTooLarge_setter 设置 ErrTooLarge 字段值
@@ -1766,10 +1764,9 @@ func lua_ErrTooLarge_setter(L *lua.LState, index int) int {
 // lua_MinRead_getter 获取常量 MinRead 的值
 // Lua 用法: local value = mypkg.MinRead
 // 注意: 常量只读，无 setter
-func lua_MinRead_getter(L *lua.LState) int {
+func lua_MinRead_getter(L *lua.LState) lua.LValue {
 	var MinRead = lua.LNumber(bytes.MinRead)
-	L.Push(MinRead)
-	return 1
+	return MinRead
 }
 
 // loader 模块加载函数
@@ -1784,34 +1781,19 @@ func loader(L *lua.LState) int {
 
 	// 创建 metatable 用于访问变量和常量
 	mt := L.NewTypeMetatable(LuaPackageName)
+	L.SetField(mt, "__name", lua.LString(LuaPackageName))
+	getter := map[string]func(L *lua.LState) lua.LValue{
+		"ErrTooLarge": lua_ErrTooLarge_getter,
+		"MinRead":     lua_MinRead_getter,
+	}
 	// __index 元方法: 读取变量和常量
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "ErrTooLarge":
-				return lua_ErrTooLarge_getter(L)
-			case "MinRead":
-				return lua_MinRead_getter(L)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+	setter := map[string]func(L *lua.LState, idx int) int{
+		"ErrTooLarge": lua_ErrTooLarge_setter,
+	}
 	// __newindex 元方法: 写入变量
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "ErrTooLarge":
-				return lua_ErrTooLarge_setter(L, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
 	L.SetMetatable(tb, mt)
 
 	// 注册包级函数
@@ -1880,6 +1862,7 @@ func loader(L *lua.LState) int {
 	registerBuffer(L, tb)
 	registerReader(L, tb)
 
+	L.Push(tb)
 	return 1
 }
 

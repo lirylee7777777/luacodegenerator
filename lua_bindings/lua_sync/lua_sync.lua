@@ -6,7 +6,6 @@ error("DO NOT REQUIRE THIS FILE")
 ---@class sync
 sync = {}
 
-
 -- Cond implements a condition variable, a rendezvous point
 -- for goroutines waiting for or announcing the occurrence
 -- of an event.
@@ -36,31 +35,57 @@ sync = {}
 local Cond = {}
 sync.Cond = Cond
 
----create Go sync.Cond
+---check Type "*sync.Cond"
 ---@param value? any
----@return sync.Cond "Cond" 
+---@return boolean
+function Cond.Check(value) end
+
+---create Go "sync.Cond"
+---@param value? any
+---@return sync.Cond|any "*sync.Cond"
 function Cond.New(value) end
 
----create Go sync.Cond
----@param value? table
----@return sync.Cond "Cond" 
+---create Go "sync.Cond"
+---@param value? table|any
+---@return sync.Cond|any "*sync.Cond"
 function Cond.NewFromTable(value) end
 
----create Go sync.Cond
----@param value? string
----@return sync.Cond "Cond" 
+---create Go "sync.Cond"
+---@param value? string|any
+---@return sync.Cond|any "*sync.Cond"
 function Cond.NewFromJson(value) end
 
----create Go sync.Cond
----@param value? userdata
----@return sync.Cond "Cond" 
+---create Go "sync.Cond"
+---@param value? userdata|any
+---@return sync.Cond|any "*sync.Cond"
 function Cond.NewFromUserData(value) end
 
 ---L
 ---sync.Locker
 -- L is held while observing or changing the condition
----@type sync.Locker
+---@type sync.Locker|any
 Cond.L = nil
+
+
+---Broadcast
+---func()
+-- Broadcast wakes all goroutines waiting on c.
+-- 
+-- It is allowed but not required for the caller to hold c.L
+-- during the call.
+function Cond:Broadcast() end
+
+
+---Signal
+---func()
+-- Signal wakes one goroutine waiting on c, if there is any.
+-- 
+-- It is allowed but not required for the caller to hold c.L
+-- during the call.
+-- 
+-- Signal() does not affect goroutine scheduling priority; if other goroutines
+-- are attempting to lock c.L, they may be awoken before a "waiting" goroutine.
+function Cond:Signal() end
 
 
 ---Wait
@@ -82,51 +107,34 @@ Cond.L = nil
 -- 	c.L.Unlock()
 function Cond:Wait() end
 
-
----Signal
----func()
--- Signal wakes one goroutine waiting on c, if there is any.
--- 
--- It is allowed but not required for the caller to hold c.L
--- during the call.
--- 
--- Signal() does not affect goroutine scheduling priority; if other goroutines
--- are attempting to lock c.L, they may be awoken before a "waiting" goroutine.
-function Cond:Signal() end
-
-
----Broadcast
----func()
--- Broadcast wakes all goroutines waiting on c.
--- 
--- It is allowed but not required for the caller to hold c.L
--- during the call.
-function Cond:Broadcast() end
-
-
 -- A Locker represents an object that can be locked and unlocked.
 ---@class sync.Locker
 local Locker = {}
 sync.Locker = Locker
 
----create Go sync.Locker
+---check Type "sync.Locker"
 ---@param value? any
----@return sync.Locker "Locker" 
+---@return boolean
+function Locker.Check(value) end
+
+---create Go "sync.Locker"
+---@param value? any
+---@return sync.Locker|any "sync.Locker"
 function Locker.New(value) end
 
----create Go sync.Locker
----@param value? table
----@return sync.Locker "Locker" 
+---create Go "sync.Locker"
+---@param value? table|any
+---@return sync.Locker|any "sync.Locker"
 function Locker.NewFromTable(value) end
 
----create Go sync.Locker
----@param value? string
----@return sync.Locker "Locker" 
+---create Go "sync.Locker"
+---@param value? string|any
+---@return sync.Locker|any "sync.Locker"
 function Locker.NewFromJson(value) end
 
----create Go sync.Locker
----@param value? userdata
----@return sync.Locker "Locker" 
+---create Go "sync.Locker"
+---@param value? userdata|any
+---@return sync.Locker|any "sync.Locker"
 function Locker.NewFromUserData(value) end
 
 
@@ -138,7 +146,6 @@ function Locker:Lock() end
 ---Unlock
 ---func()
 function Locker:Unlock() end
-
 
 -- Map is like a Go map[any]any but is safe for concurrent use
 -- by multiple goroutines without additional locking or coordination.
@@ -171,102 +178,36 @@ function Locker:Unlock() end
 local Map = {}
 sync.Map = Map
 
----create Go sync.Map
+---check Type "*sync.Map"
 ---@param value? any
----@return sync.Map "Map" 
+---@return boolean
+function Map.Check(value) end
+
+---create Go "sync.Map"
+---@param value? any
+---@return sync.Map|any "*sync.Map"
 function Map.New(value) end
 
----create Go sync.Map
----@param value? table
----@return sync.Map "Map" 
+---create Go "sync.Map"
+---@param value? table|any
+---@return sync.Map|any "*sync.Map"
 function Map.NewFromTable(value) end
 
----create Go sync.Map
----@param value? string
----@return sync.Map "Map" 
+---create Go "sync.Map"
+---@param value? string|any
+---@return sync.Map|any "*sync.Map"
 function Map.NewFromJson(value) end
 
----create Go sync.Map
----@param value? userdata
----@return sync.Map "Map" 
+---create Go "sync.Map"
+---@param value? userdata|any
+---@return sync.Map|any "*sync.Map"
 function Map.NewFromUserData(value) end
-
-
----Load
----func(any) (any, bool)
--- Load returns the value stored in the map for a key, or nil if no
--- value is present.
--- The ok result indicates whether value was found in the map.
----@param key any "any"
----@return any value "any"
----@return boolean ok "bool"
-function Map:Load(key) end
-
-
----Store
----func(any, any)
--- Store sets the value for a key.
----@param key any "any"
----@param value any "any"
-function Map:Store(key, value) end
 
 
 ---Clear
 ---func()
 -- Clear deletes all the entries, resulting in an empty Map.
 function Map:Clear() end
-
-
----LoadOrStore
----func(any, any) (any, bool)
--- LoadOrStore returns the existing value for the key if present.
--- Otherwise, it stores and returns the given value.
--- The loaded result is true if the value was loaded, false if stored.
----@param key any "any"
----@param value any "any"
----@return any actual "any"
----@return boolean loaded "bool"
-function Map:LoadOrStore(key, value) end
-
-
----LoadAndDelete
----func(any) (any, bool)
--- LoadAndDelete deletes the value for a key, returning the previous value if any.
--- The loaded result reports whether the key was present.
----@param key any "any"
----@return any value "any"
----@return boolean loaded "bool"
-function Map:LoadAndDelete(key) end
-
-
----Delete
----func(any)
--- Delete deletes the value for a key.
----@param key any "any"
-function Map:Delete(key) end
-
-
----Swap
----func(any, any) (any, bool)
--- Swap swaps the value for a key and returns the previous value if any.
--- The loaded result reports whether the key was present.
----@param key any "any"
----@param value any "any"
----@return any previous "any"
----@return boolean loaded "bool"
-function Map:Swap(key, value) end
-
-
----CompareAndSwap
----func(any, any, any) bool
--- CompareAndSwap swaps the old and new values for key
--- if the value stored in the map is equal to old.
--- The old value must be of a comparable type.
----@param key any "any"
----@param old any "any"
----@param new any "any"
----@return boolean swapped "bool"
-function Map:CompareAndSwap(key, old, new) end
 
 
 ---CompareAndDelete
@@ -276,10 +217,62 @@ function Map:CompareAndSwap(key, old, new) end
 -- 
 -- If there is no current value for key in the map, CompareAndDelete
 -- returns false (even if the old value is the nil interface value).
----@param key any "any"
----@param old any "any"
----@return boolean deleted "bool"
+---@param key any|any "any"
+---@param old any|any "any"
+---@return boolean|any deleted "bool"
 function Map:CompareAndDelete(key, old) end
+
+
+---CompareAndSwap
+---func(any, any, any) bool
+-- CompareAndSwap swaps the old and new values for key
+-- if the value stored in the map is equal to old.
+-- The old value must be of a comparable type.
+---@param key any|any "any"
+---@param old any|any "any"
+---@param new any|any "any"
+---@return boolean|any swapped "bool"
+function Map:CompareAndSwap(key, old, new) end
+
+
+---Delete
+---func(any)
+-- Delete deletes the value for a key.
+---@param key any|any "any"
+function Map:Delete(key) end
+
+
+---Load
+---func(any) (any, bool)
+-- Load returns the value stored in the map for a key, or nil if no
+-- value is present.
+-- The ok result indicates whether value was found in the map.
+---@param key any|any "any"
+---@return any|any value "any"
+---@return boolean|any ok "bool"
+function Map:Load(key) end
+
+
+---LoadAndDelete
+---func(any) (any, bool)
+-- LoadAndDelete deletes the value for a key, returning the previous value if any.
+-- The loaded result reports whether the key was present.
+---@param key any|any "any"
+---@return any|any value "any"
+---@return boolean|any loaded "bool"
+function Map:LoadAndDelete(key) end
+
+
+---LoadOrStore
+---func(any, any) (any, bool)
+-- LoadOrStore returns the existing value for the key if present.
+-- Otherwise, it stores and returns the given value.
+-- The loaded result is true if the value was loaded, false if stored.
+---@param key any|any "any"
+---@param value any|any "any"
+---@return any|any actual "any"
+---@return boolean|any loaded "bool"
+function Map:LoadOrStore(key, value) end
 
 
 ---Range
@@ -295,9 +288,27 @@ function Map:CompareAndDelete(key, old) end
 -- 
 -- Range may be O(N) with the number of elements in the map even if f returns
 -- false after a constant number of calls.
----@param f function "func(any, any) bool"
+---@param f function|any "func(any, any) bool"
 function Map:Range(f) end
 
+
+---Store
+---func(any, any)
+-- Store sets the value for a key.
+---@param key any|any "any"
+---@param value any|any "any"
+function Map:Store(key, value) end
+
+
+---Swap
+---func(any, any) (any, bool)
+-- Swap swaps the value for a key and returns the previous value if any.
+-- The loaded result reports whether the key was present.
+---@param key any|any "any"
+---@param value any|any "any"
+---@return any|any previous "any"
+---@return boolean|any loaded "bool"
+function Map:Swap(key, value) end
 
 -- A Mutex is a mutual exclusion lock.
 -- The zero value for a Mutex is an unlocked mutex.
@@ -316,24 +327,29 @@ function Map:Range(f) end
 local Mutex = {}
 sync.Mutex = Mutex
 
----create Go sync.Mutex
+---check Type "*sync.Mutex"
 ---@param value? any
----@return sync.Mutex "Mutex" 
+---@return boolean
+function Mutex.Check(value) end
+
+---create Go "sync.Mutex"
+---@param value? any
+---@return sync.Mutex|any "*sync.Mutex"
 function Mutex.New(value) end
 
----create Go sync.Mutex
----@param value? table
----@return sync.Mutex "Mutex" 
+---create Go "sync.Mutex"
+---@param value? table|any
+---@return sync.Mutex|any "*sync.Mutex"
 function Mutex.NewFromTable(value) end
 
----create Go sync.Mutex
----@param value? string
----@return sync.Mutex "Mutex" 
+---create Go "sync.Mutex"
+---@param value? string|any
+---@return sync.Mutex|any "*sync.Mutex"
 function Mutex.NewFromJson(value) end
 
----create Go sync.Mutex
----@param value? userdata
----@return sync.Mutex "Mutex" 
+---create Go "sync.Mutex"
+---@param value? userdata|any
+---@return sync.Mutex|any "*sync.Mutex"
 function Mutex.NewFromUserData(value) end
 
 
@@ -352,7 +368,7 @@ function Mutex:Lock() end
 -- Note that while correct uses of TryLock do exist, they are rare,
 -- and use of TryLock is often a sign of a deeper problem
 -- in a particular use of mutexes.
----@return boolean r1 "bool"
+---@return boolean|any r1 "bool"
 function Mutex:TryLock() end
 
 
@@ -365,7 +381,6 @@ function Mutex:TryLock() end
 -- It is allowed for one goroutine to lock a Mutex and then
 -- arrange for another goroutine to unlock it.
 function Mutex:Unlock() end
-
 
 -- Once is an object that will perform exactly one action.
 -- 
@@ -380,24 +395,29 @@ function Mutex:Unlock() end
 local Once = {}
 sync.Once = Once
 
----create Go sync.Once
+---check Type "*sync.Once"
 ---@param value? any
----@return sync.Once "Once" 
+---@return boolean
+function Once.Check(value) end
+
+---create Go "sync.Once"
+---@param value? any
+---@return sync.Once|any "*sync.Once"
 function Once.New(value) end
 
----create Go sync.Once
----@param value? table
----@return sync.Once "Once" 
+---create Go "sync.Once"
+---@param value? table|any
+---@return sync.Once|any "*sync.Once"
 function Once.NewFromTable(value) end
 
----create Go sync.Once
----@param value? string
----@return sync.Once "Once" 
+---create Go "sync.Once"
+---@param value? string|any
+---@return sync.Once|any "*sync.Once"
 function Once.NewFromJson(value) end
 
----create Go sync.Once
----@param value? userdata
----@return sync.Once "Once" 
+---create Go "sync.Once"
+---@param value? userdata|any
+---@return sync.Once|any "*sync.Once"
 function Once.NewFromUserData(value) end
 
 
@@ -423,9 +443,8 @@ function Once.NewFromUserData(value) end
 -- 
 -- If f panics, Do considers it to have returned; future calls of Do return
 -- without calling f.
----@param f function "func()"
+---@param f function|any "func()"
 function Once:Do(f) end
-
 
 -- A Pool is a set of temporary objects that may be individually saved and
 -- retrieved.
@@ -468,24 +487,29 @@ function Once:Do(f) end
 local Pool = {}
 sync.Pool = Pool
 
----create Go sync.Pool
+---check Type "*sync.Pool"
 ---@param value? any
----@return sync.Pool "Pool" 
+---@return boolean
+function Pool.Check(value) end
+
+---create Go "sync.Pool"
+---@param value? any
+---@return sync.Pool|any "*sync.Pool"
 function Pool.New(value) end
 
----create Go sync.Pool
----@param value? table
----@return sync.Pool "Pool" 
+---create Go "sync.Pool"
+---@param value? table|any
+---@return sync.Pool|any "*sync.Pool"
 function Pool.NewFromTable(value) end
 
----create Go sync.Pool
----@param value? string
----@return sync.Pool "Pool" 
+---create Go "sync.Pool"
+---@param value? string|any
+---@return sync.Pool|any "*sync.Pool"
 function Pool.NewFromJson(value) end
 
----create Go sync.Pool
----@param value? userdata
----@return sync.Pool "Pool" 
+---create Go "sync.Pool"
+---@param value? userdata|any
+---@return sync.Pool|any "*sync.Pool"
 function Pool.NewFromUserData(value) end
 
 ---New
@@ -493,15 +517,8 @@ function Pool.NewFromUserData(value) end
 -- New optionally specifies a function to generate
 -- a value when Get would otherwise return nil.
 -- It may not be changed concurrently with calls to Get.
----@type function
+---@type function|any
 Pool.New = nil
-
-
----Put
----func(any)
--- Put adds x to the pool.
----@param x any "any"
-function Pool:Put(x) end
 
 
 ---Get
@@ -514,9 +531,15 @@ function Pool:Put(x) end
 -- 
 -- If Get would otherwise return nil and p.New is non-nil, Get returns
 -- the result of calling p.New.
----@return any r1 "any"
+---@return any|any r1 "any"
 function Pool:Get() end
 
+
+---Put
+---func(any)
+-- Put adds x to the pool.
+---@param x any|any "any"
+function Pool:Put(x) end
 
 -- A RWMutex is a reader/writer mutual exclusion lock.
 -- The lock can be held by an arbitrary number of readers or a single writer.
@@ -545,25 +568,38 @@ function Pool:Get() end
 local RWMutex = {}
 sync.RWMutex = RWMutex
 
----create Go sync.RWMutex
+---check Type "*sync.RWMutex"
 ---@param value? any
----@return sync.RWMutex "RWMutex" 
+---@return boolean
+function RWMutex.Check(value) end
+
+---create Go "sync.RWMutex"
+---@param value? any
+---@return sync.RWMutex|any "*sync.RWMutex"
 function RWMutex.New(value) end
 
----create Go sync.RWMutex
----@param value? table
----@return sync.RWMutex "RWMutex" 
+---create Go "sync.RWMutex"
+---@param value? table|any
+---@return sync.RWMutex|any "*sync.RWMutex"
 function RWMutex.NewFromTable(value) end
 
----create Go sync.RWMutex
----@param value? string
----@return sync.RWMutex "RWMutex" 
+---create Go "sync.RWMutex"
+---@param value? string|any
+---@return sync.RWMutex|any "*sync.RWMutex"
 function RWMutex.NewFromJson(value) end
 
----create Go sync.RWMutex
----@param value? userdata
----@return sync.RWMutex "RWMutex" 
+---create Go "sync.RWMutex"
+---@param value? userdata|any
+---@return sync.RWMutex|any "*sync.RWMutex"
 function RWMutex.NewFromUserData(value) end
+
+
+---Lock
+---func()
+-- Lock locks rw for writing.
+-- If the lock is already locked for reading or writing,
+-- Lock blocks until the lock is available.
+function RWMutex:Lock() end
 
 
 ---RLock
@@ -576,15 +612,12 @@ function RWMutex.NewFromUserData(value) end
 function RWMutex:RLock() end
 
 
----TryRLock
----func() bool
--- TryRLock tries to lock rw for reading and reports whether it succeeded.
--- 
--- Note that while correct uses of TryRLock do exist, they are rare,
--- and use of TryRLock is often a sign of a deeper problem
--- in a particular use of mutexes.
----@return boolean r1 "bool"
-function RWMutex:TryRLock() end
+---RLocker
+---func() sync.Locker
+-- RLocker returns a [Locker] interface that implements
+-- the [Locker.Lock] and [Locker.Unlock] methods by calling rw.RLock and rw.RUnlock.
+---@return sync.Locker|any r1 "sync.Locker"
+function RWMutex:RLocker() end
 
 
 ---RUnlock
@@ -596,14 +629,6 @@ function RWMutex:TryRLock() end
 function RWMutex:RUnlock() end
 
 
----Lock
----func()
--- Lock locks rw for writing.
--- If the lock is already locked for reading or writing,
--- Lock blocks until the lock is available.
-function RWMutex:Lock() end
-
-
 ---TryLock
 ---func() bool
 -- TryLock tries to lock rw for writing and reports whether it succeeded.
@@ -611,8 +636,19 @@ function RWMutex:Lock() end
 -- Note that while correct uses of TryLock do exist, they are rare,
 -- and use of TryLock is often a sign of a deeper problem
 -- in a particular use of mutexes.
----@return boolean r1 "bool"
+---@return boolean|any r1 "bool"
 function RWMutex:TryLock() end
+
+
+---TryRLock
+---func() bool
+-- TryRLock tries to lock rw for reading and reports whether it succeeded.
+-- 
+-- Note that while correct uses of TryRLock do exist, they are rare,
+-- and use of TryRLock is often a sign of a deeper problem
+-- in a particular use of mutexes.
+---@return boolean|any r1 "bool"
+function RWMutex:TryRLock() end
 
 
 ---Unlock
@@ -624,15 +660,6 @@ function RWMutex:TryLock() end
 -- goroutine. One goroutine may [RWMutex.RLock] ([RWMutex.Lock]) a RWMutex and then
 -- arrange for another goroutine to [RWMutex.RUnlock] ([RWMutex.Unlock]) it.
 function RWMutex:Unlock() end
-
-
----RLocker
----func() sync.Locker
--- RLocker returns a [Locker] interface that implements
--- the [Locker.Lock] and [Locker.Unlock] methods by calling rw.RLock and rw.RUnlock.
----@return sync.Locker r1 "sync.Locker"
-function RWMutex:RLocker() end
-
 
 -- A WaitGroup waits for a collection of goroutines to finish.
 -- The main goroutine calls [WaitGroup.Add] to set the number of
@@ -650,24 +677,29 @@ function RWMutex:RLocker() end
 local WaitGroup = {}
 sync.WaitGroup = WaitGroup
 
----create Go sync.WaitGroup
+---check Type "*sync.WaitGroup"
 ---@param value? any
----@return sync.WaitGroup "WaitGroup" 
+---@return boolean
+function WaitGroup.Check(value) end
+
+---create Go "sync.WaitGroup"
+---@param value? any
+---@return sync.WaitGroup|any "*sync.WaitGroup"
 function WaitGroup.New(value) end
 
----create Go sync.WaitGroup
----@param value? table
----@return sync.WaitGroup "WaitGroup" 
+---create Go "sync.WaitGroup"
+---@param value? table|any
+---@return sync.WaitGroup|any "*sync.WaitGroup"
 function WaitGroup.NewFromTable(value) end
 
----create Go sync.WaitGroup
----@param value? string
----@return sync.WaitGroup "WaitGroup" 
+---create Go "sync.WaitGroup"
+---@param value? string|any
+---@return sync.WaitGroup|any "*sync.WaitGroup"
 function WaitGroup.NewFromJson(value) end
 
----create Go sync.WaitGroup
----@param value? userdata
----@return sync.WaitGroup "WaitGroup" 
+---create Go "sync.WaitGroup"
+---@param value? userdata|any
+---@return sync.WaitGroup|any "*sync.WaitGroup"
 function WaitGroup.NewFromUserData(value) end
 
 
@@ -686,7 +718,7 @@ function WaitGroup.NewFromUserData(value) end
 -- If a WaitGroup is reused to wait for several independent sets of events,
 -- new Add calls must happen after all previous Wait calls have returned.
 -- See the WaitGroup example.
----@param delta number "int"
+---@param delta number|any "int"
 function WaitGroup:Add(delta) end
 
 
@@ -707,8 +739,8 @@ function WaitGroup:Wait() end
 ---NewCond
 ---func(sync.Locker) *sync.Cond
 -- NewCond returns a new Cond with Locker l.
----@param l sync.Locker "sync.Locker"
----@return sync.Cond r1 "*sync.Cond"
+---@param l sync.Locker|any "sync.Locker"
+---@return sync.Cond|any r1 "*sync.Cond"
 function sync.NewCond(l) end
 
 
@@ -723,8 +755,8 @@ function sync.NewCond(l) end
 -- may be called concurrently.
 -- 
 -- If f panics, the returned function will panic with the same value on every call.
----@param f function "func()"
----@return function r1 "func()"
+---@param f function|any "func()"
+---@return function|any r1 "func()"
 function sync.OnceFunc(f) end
 
 
@@ -739,8 +771,8 @@ function sync.OnceFunc(f) end
 -- returned by f. The returned function may be called concurrently.
 -- 
 -- If f panics, the returned function will panic with the same value on every call.
----@param f function "func() any"
----@return function r1 "func() any"
+---@param f function|any "func() any"
+---@return function|any r1 "func() any"
 function sync.OnceValue(f) end
 
 
@@ -755,19 +787,9 @@ function sync.OnceValue(f) end
 -- returned by f. The returned function may be called concurrently.
 -- 
 -- If f panics, the returned function will panic with the same value on every call.
----@param f function "func() (any, any)"
----@return function r1 "func() (any, any)"
+---@param f function|any "func() (any, any)"
+---@return function|any r1 "func() (any, any)"
 function sync.OnceValues(f) end
-
-
-
-
-
-
-
-
-
-
 
 
 

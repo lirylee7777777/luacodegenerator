@@ -8,7 +8,42 @@ error("DO NOT REQUIRE THIS FILE")
 
 {{range .Types -}}
 {{if .CommonInfo.IsExported}}
+{{- $name := .CommonInfo.Name -}}
+{{- $typeName := print .CommonInfo.PackageName "." .CommonInfo.Name -}}
+{{- $goType := print .CommonInfo.PackageName "." .CommonInfo.Name -}}
+{{- if eq .VarType "struct" -}}
+{{- $goType = print "*" .CommonInfo.PackageName "." .CommonInfo.Name -}}
+{{- end -}}
 {{formatDoc .}}
+---@class {{$typeName}}
+local {{$name}} = {}
+{{$typeName}} = {{$name}}
+
+---check Type "{{$goType}}"
+---@param value? any
+---@return boolean
+function {{$name}}.Check(value) end
+
+---create Go "{{$typeName}}"
+---@param value? any
+---@return {{$typeName}}|any "{{$goType}}"
+function {{$name}}.New(value) end
+
+---create Go "{{$typeName}}"
+---@param value? table|any
+---@return {{$typeName}}|any "{{$goType}}"
+function {{$name}}.NewFromTable(value) end
+
+---create Go "{{$typeName}}"
+---@param value? string|any
+---@return {{$typeName}}|any "{{$goType}}"
+function {{$name}}.NewFromJson(value) end
+
+---create Go "{{$typeName}}"
+---@param value? userdata|any
+---@return {{$typeName}}|any "{{$goType}}"
+function {{$name}}.NewFromUserData(value) end
+
 {{generateLuaType .}}
 {{- end -}}
 {{end}}
@@ -29,12 +64,6 @@ error("DO NOT REQUIRE THIS FILE")
 {{- range .Constants -}}
 {{if isExportField .}}
 {{generateLuaConstant .}}
-{{- end -}}
-{{end}}
-
-{{range .Types -}}
-{{if .CommonInfo.IsExported}}
-{{generateLuaTypeCreate .}}
 {{- end -}}
 {{end}}
 

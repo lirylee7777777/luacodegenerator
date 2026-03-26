@@ -22,8 +22,8 @@ math = {}
 -- 
 -- 	Abs(±Inf) = +Inf
 -- 	Abs(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Abs(x) end
 
 
@@ -40,8 +40,8 @@ function math.Abs(x) end
 -- Special case is:
 -- 
 -- 	Acos(x) = NaN if x < -1 or x > 1
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Acos(x) end
 
 
@@ -62,8 +62,8 @@ function math.Acos(x) end
 -- 	Acosh(+Inf) = +Inf
 -- 	Acosh(x) = NaN if x < 1
 -- 	Acosh(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Acosh(x) end
 
 
@@ -82,8 +82,8 @@ function math.Acosh(x) end
 -- 
 -- 	Asin(±0) = ±0
 -- 	Asin(x) = NaN if x < -1 or x > 1
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Asin(x) end
 
 
@@ -104,8 +104,8 @@ function math.Asin(x) end
 -- 	Asinh(±0) = ±0
 -- 	Asinh(±Inf) = ±Inf
 -- 	Asinh(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Asinh(x) end
 
 
@@ -124,8 +124,8 @@ function math.Asinh(x) end
 -- 
 -- 	Atan(±0) = ±0
 -- 	Atan(±Inf) = ±Pi/2
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Atan(x) end
 
 
@@ -178,9 +178,9 @@ function math.Atan(x) end
 -- 	Atan2(y<0, -Inf) = -Pi
 -- 	Atan2(+Inf, x) = +Pi/2
 -- 	Atan2(-Inf, x) = -Pi/2
----@param y number "float64"
----@param x number "float64"
----@return number r1 "float64"
+---@param y number|any "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Atan2(y, x) end
 
 
@@ -205,8 +205,8 @@ function math.Atan2(y, x) end
 -- 	Atanh(-1) = -Inf
 -- 	Atanh(x) = NaN if x < -1 or x > 1
 -- 	Atanh(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Atanh(x) end
 
 
@@ -227,8 +227,8 @@ function math.Atanh(x) end
 -- 	Cbrt(±0) = ±0
 -- 	Cbrt(±Inf) = ±Inf
 -- 	Cbrt(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Cbrt(x) end
 
 
@@ -249,8 +249,8 @@ function math.Cbrt(x) end
 -- 	Ceil(±0) = ±0
 -- 	Ceil(±Inf) = ±Inf
 -- 	Ceil(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Ceil(x) end
 
 
@@ -261,9 +261,9 @@ function math.Ceil(x) end
 ---func(float64, float64) float64
 -- Copysign returns a value with the magnitude of f
 -- and the sign of sign.
----@param f number "float64"
----@param sign number "float64"
----@return number r1 "float64"
+---@param f number|any "float64"
+---@param sign number|any "float64"
+---@return number|any r1 "float64"
 function math.Copysign(f, sign) end
 
 
@@ -282,8 +282,8 @@ function math.Copysign(f, sign) end
 -- 
 -- 	Cos(±Inf) = NaN
 -- 	Cos(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Cos(x) end
 
 
@@ -304,8 +304,8 @@ function math.Cos(x) end
 -- 	Cosh(±0) = 1
 -- 	Cosh(±Inf) = +Inf
 -- 	Cosh(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Cosh(x) end
 
 
@@ -326,9 +326,9 @@ function math.Cosh(x) end
 -- 	Dim(+Inf, +Inf) = NaN
 -- 	Dim(-Inf, -Inf) = NaN
 -- 	Dim(x, NaN) = Dim(NaN, x) = NaN
----@param x number "float64"
----@param y number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@param y number|any "float64"
+---@return number|any r1 "float64"
 function math.Dim(x, y) end
 
 
@@ -349,8 +349,8 @@ function math.Dim(x, y) end
 -- 	Erf(+Inf) = 1
 -- 	Erf(-Inf) = -1
 -- 	Erf(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Erf(x) end
 
 
@@ -371,8 +371,8 @@ function math.Erf(x) end
 -- 	Erfc(+Inf) = 0
 -- 	Erfc(-Inf) = 2
 -- 	Erfc(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Erfc(x) end
 
 
@@ -395,8 +395,8 @@ function math.Erfc(x) end
 -- 	Erfcinv(2) = -Inf
 -- 	Erfcinv(x) = NaN if x < 0 or x > 2
 -- 	Erfcinv(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Erfcinv(x) end
 
 
@@ -419,8 +419,8 @@ function math.Erfcinv(x) end
 -- 	Erfinv(-1) = -Inf
 -- 	Erfinv(x) = NaN if x < -1 or x > 1
 -- 	Erfinv(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Erfinv(x) end
 
 
@@ -445,8 +445,8 @@ function math.Erfinv(x) end
 -- 
 -- Very large values overflow to 0 or +Inf.
 -- Very small values underflow to 1.
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Exp(x) end
 
 
@@ -459,8 +459,8 @@ function math.Exp(x) end
 -- Exp2 returns 2**x, the base-2 exponential of x.
 -- 
 -- Special cases are the same as [Exp].
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Exp2(x) end
 
 
@@ -487,8 +487,8 @@ function math.Exp2(x) end
 -- 	Expm1(NaN) = NaN
 -- 
 -- Very large values overflow to -1 or +Inf.
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Expm1(x) end
 
 
@@ -499,10 +499,10 @@ function math.Expm1(x) end
 ---func(float64, float64, float64) float64
 -- FMA returns x * y + z, computed with only one rounding.
 -- (That is, FMA returns the fused multiply-add of x, y, and z.)
----@param x number "float64"
----@param y number "float64"
----@param z number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@param y number|any "float64"
+---@param z number|any "float64"
+---@return number|any r1 "float64"
 function math.FMA(x, y, z) end
 
 
@@ -515,8 +515,8 @@ function math.FMA(x, y, z) end
 -- Float32bits returns the IEEE 754 binary representation of f,
 -- with the sign bit of f and the result in the same bit position.
 -- Float32bits(Float32frombits(x)) == x.
----@param f number "float32"
----@return number r1 "uint32"
+---@param f number|any "float32"
+---@return number|any r1 "uint32"
 function math.Float32bits(f) end
 
 
@@ -531,8 +531,8 @@ function math.Float32bits(f) end
 -- to the IEEE 754 binary representation b, with the sign bit of b
 -- and the result in the same bit position.
 -- Float32frombits(Float32bits(x)) == x.
----@param b number "uint32"
----@return number r1 "float32"
+---@param b number|any "uint32"
+---@return number|any r1 "float32"
 function math.Float32frombits(b) end
 
 
@@ -545,8 +545,8 @@ function math.Float32frombits(b) end
 -- Float64bits returns the IEEE 754 binary representation of f,
 -- with the sign bit of f and the result in the same bit position,
 -- and Float64bits(Float64frombits(x)) == x.
----@param f number "float64"
----@return number r1 "uint64"
+---@param f number|any "float64"
+---@return number|any r1 "uint64"
 function math.Float64bits(f) end
 
 
@@ -561,8 +561,8 @@ function math.Float64bits(f) end
 -- to the IEEE 754 binary representation b, with the sign bit of b
 -- and the result in the same bit position.
 -- Float64frombits(Float64bits(x)) == x.
----@param b number "uint64"
----@return number r1 "float64"
+---@param b number|any "uint64"
+---@return number|any r1 "float64"
 function math.Float64frombits(b) end
 
 
@@ -583,8 +583,8 @@ function math.Float64frombits(b) end
 -- 	Floor(±0) = ±0
 -- 	Floor(±Inf) = ±Inf
 -- 	Floor(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Floor(x) end
 
 
@@ -611,9 +611,9 @@ function math.Floor(x) end
 -- 	Frexp(±0) = ±0, 0
 -- 	Frexp(±Inf) = ±Inf, 0
 -- 	Frexp(NaN) = NaN, 0
----@param f number "float64"
----@return number frac "float64"
----@return number exp "int"
+---@param f number|any "float64"
+---@return number|any frac "float64"
+---@return number|any exp "int"
 function math.Frexp(f) end
 
 
@@ -640,8 +640,8 @@ function math.Frexp(f) end
 -- 	Gamma(x) = NaN for integer x < 0
 -- 	Gamma(-Inf) = NaN
 -- 	Gamma(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Gamma(x) end
 
 
@@ -666,9 +666,9 @@ function math.Gamma(x) end
 -- 	Hypot(p, ±Inf) = +Inf
 -- 	Hypot(NaN, q) = NaN
 -- 	Hypot(p, NaN) = NaN
----@param p number "float64"
----@param q number "float64"
----@return number r1 "float64"
+---@param p number|any "float64"
+---@param q number|any "float64"
+---@return number|any r1 "float64"
 function math.Hypot(p, q) end
 
 
@@ -689,8 +689,8 @@ function math.Hypot(p, q) end
 -- 	Ilogb(±Inf) = MaxInt32
 -- 	Ilogb(0) = MinInt32
 -- 	Ilogb(NaN) = MaxInt32
----@param x number "float64"
----@return number r1 "int"
+---@param x number|any "float64"
+---@return number|any r1 "int"
 function math.Ilogb(x) end
 
 
@@ -699,8 +699,8 @@ function math.Ilogb(x) end
 ---Inf
 ---func(int) float64
 -- Inf returns positive infinity if sign >= 0, negative infinity if sign < 0.
----@param sign number "int"
----@return number r1 "float64"
+---@param sign number|any "int"
+---@return number|any r1 "float64"
 function math.Inf(sign) end
 
 
@@ -715,9 +715,9 @@ function math.Inf(sign) end
 -- If sign > 0, IsInf reports whether f is positive infinity.
 -- If sign < 0, IsInf reports whether f is negative infinity.
 -- If sign == 0, IsInf reports whether f is either infinity.
----@param f number "float64"
----@param sign number "int"
----@return boolean r1 "bool"
+---@param f number|any "float64"
+---@param sign number|any "int"
+---@return boolean|any r1 "bool"
 function math.IsInf(f, sign) end
 
 
@@ -726,8 +726,8 @@ function math.IsInf(f, sign) end
 ---IsNaN
 ---func(float64) bool
 -- IsNaN reports whether f is an IEEE 754 “not-a-number” value.
----@param f number "float64"
----@return boolean is "bool"
+---@param f number|any "float64"
+---@return boolean|any is "bool"
 function math.IsNaN(f) end
 
 
@@ -748,8 +748,8 @@ function math.IsNaN(f) end
 -- 	J0(±Inf) = 0
 -- 	J0(0) = 1
 -- 	J0(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.J0(x) end
 
 
@@ -768,8 +768,8 @@ function math.J0(x) end
 -- 
 -- 	J1(±Inf) = 0
 -- 	J1(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.J1(x) end
 
 
@@ -788,9 +788,9 @@ function math.J1(x) end
 -- 
 -- 	Jn(n, ±Inf) = 0
 -- 	Jn(n, NaN) = NaN
----@param n number "int"
----@param x number "float64"
----@return number r1 "float64"
+---@param n number|any "int"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Jn(n, x) end
 
 
@@ -813,9 +813,9 @@ function math.Jn(n, x) end
 -- 	Ldexp(±0, exp) = ±0
 -- 	Ldexp(±Inf, exp) = ±Inf
 -- 	Ldexp(NaN, exp) = NaN
----@param frac number "float64"
----@param exp number "int"
----@return number r1 "float64"
+---@param frac number|any "float64"
+---@param exp number|any "int"
+---@return number|any r1 "float64"
 function math.Ldexp(frac, exp) end
 
 
@@ -840,9 +840,9 @@ function math.Ldexp(frac, exp) end
 -- 	Lgamma(-integer) = +Inf
 -- 	Lgamma(-Inf) = -Inf
 -- 	Lgamma(NaN) = NaN
----@param x number "float64"
----@return number lgamma "float64"
----@return number sign "int"
+---@param x number|any "float64"
+---@return number|any lgamma "float64"
+---@return number|any sign "int"
 function math.Lgamma(x) end
 
 
@@ -865,8 +865,8 @@ function math.Lgamma(x) end
 -- 	Log(0) = -Inf
 -- 	Log(x < 0) = NaN
 -- 	Log(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Log(x) end
 
 
@@ -877,8 +877,8 @@ function math.Log(x) end
 ---func(float64) float64
 -- Log10 returns the decimal logarithm of x.
 -- The special cases are the same as for [Log].
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Log10(x) end
 
 
@@ -905,8 +905,8 @@ function math.Log10(x) end
 -- 	Log1p(-1) = -Inf
 -- 	Log1p(x < -1) = NaN
 -- 	Log1p(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Log1p(x) end
 
 
@@ -917,8 +917,8 @@ function math.Log1p(x) end
 ---func(float64) float64
 -- Log2 returns the binary logarithm of x.
 -- The special cases are the same as for [Log].
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Log2(x) end
 
 
@@ -939,8 +939,8 @@ function math.Log2(x) end
 -- 	Logb(±Inf) = +Inf
 -- 	Logb(0) = -Inf
 -- 	Logb(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Logb(x) end
 
 
@@ -969,9 +969,9 @@ function math.Logb(x) end
 -- 
 -- Note that this differs from the built-in function max when called
 -- with NaN and +Inf.
----@param x number "float64"
----@param y number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@param y number|any "float64"
+---@return number|any r1 "float64"
 function math.Max(x, y) end
 
 
@@ -998,9 +998,9 @@ function math.Max(x, y) end
 -- 
 -- Note that this differs from the built-in function min when called
 -- with NaN and -Inf.
----@param x number "float64"
----@param y number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@param y number|any "float64"
+---@return number|any r1 "float64"
 function math.Min(x, y) end
 
 
@@ -1029,9 +1029,9 @@ function math.Min(x, y) end
 -- 	Mod(x, 0) = NaN
 -- 	Mod(x, ±Inf) = x
 -- 	Mod(x, NaN) = NaN
----@param x number "float64"
----@param y number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@param y number|any "float64"
+---@return number|any r1 "float64"
 function math.Mod(x, y) end
 
 
@@ -1052,9 +1052,9 @@ function math.Mod(x, y) end
 -- 
 -- 	Modf(±Inf) = ±Inf, NaN
 -- 	Modf(NaN) = NaN, NaN
----@param f number "float64"
----@return number int "float64"
----@return number frac "float64"
+---@param f number|any "float64"
+---@return number|any int "float64"
+---@return number|any frac "float64"
 function math.Modf(f) end
 
 
@@ -1063,7 +1063,7 @@ function math.Modf(f) end
 ---NaN
 ---func() float64
 -- NaN returns an IEEE 754 “not-a-number” value.
----@return number r1 "float64"
+---@return number|any r1 "float64"
 function math.NaN() end
 
 
@@ -1084,9 +1084,9 @@ function math.NaN() end
 -- 	Nextafter(x, x)   = x
 -- 	Nextafter(NaN, y) = NaN
 -- 	Nextafter(x, NaN) = NaN
----@param x number "float64"
----@param y number "float64"
----@return number r "float64"
+---@param x number|any "float64"
+---@param y number|any "float64"
+---@return number|any r "float64"
 function math.Nextafter(x, y) end
 
 
@@ -1107,9 +1107,9 @@ function math.Nextafter(x, y) end
 -- 	Nextafter32(x, x)   = x
 -- 	Nextafter32(NaN, y) = NaN
 -- 	Nextafter32(x, NaN) = NaN
----@param x number "float32"
----@param y number "float32"
----@return number r "float32"
+---@param x number|any "float32"
+---@param y number|any "float32"
+---@return number|any r "float32"
 function math.Nextafter32(x, y) end
 
 
@@ -1164,9 +1164,9 @@ function math.Nextafter32(x, y) end
 -- 	Pow(+Inf, y) = +0 for y < 0
 -- 	Pow(-Inf, y) = Pow(-0, -y)
 -- 	Pow(x, y) = NaN for finite x < 0 and finite non-integer y
----@param x number "float64"
----@param y number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@param y number|any "float64"
+---@return number|any r1 "float64"
 function math.Pow(x, y) end
 
 
@@ -1185,8 +1185,8 @@ function math.Pow(x, y) end
 -- 
 -- 	Pow10(n) =    0 for n < -323
 -- 	Pow10(n) = +Inf for n > 308
----@param n number "int"
----@return number r1 "float64"
+---@param n number|any "int"
+---@return number|any r1 "float64"
 function math.Pow10(n) end
 
 
@@ -1211,9 +1211,9 @@ function math.Pow10(n) end
 -- 	Remainder(x, 0) = NaN
 -- 	Remainder(x, ±Inf) = x
 -- 	Remainder(x, NaN) = NaN
----@param x number "float64"
----@param y number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@param y number|any "float64"
+---@return number|any r1 "float64"
 function math.Remainder(x, y) end
 
 
@@ -1234,8 +1234,8 @@ function math.Remainder(x, y) end
 -- 	Round(±0) = ±0
 -- 	Round(±Inf) = ±Inf
 -- 	Round(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Round(x) end
 
 
@@ -1256,8 +1256,8 @@ function math.Round(x) end
 -- 	RoundToEven(±0) = ±0
 -- 	RoundToEven(±Inf) = ±Inf
 -- 	RoundToEven(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.RoundToEven(x) end
 
 
@@ -1266,8 +1266,8 @@ function math.RoundToEven(x) end
 ---Signbit
 ---func(float64) bool
 -- Signbit reports whether x is negative or negative zero.
----@param x number "float64"
----@return boolean r1 "bool"
+---@param x number|any "float64"
+---@return boolean|any r1 "bool"
 function math.Signbit(x) end
 
 
@@ -1288,8 +1288,8 @@ function math.Signbit(x) end
 -- 	Sin(±0) = ±0
 -- 	Sin(±Inf) = NaN
 -- 	Sin(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Sin(x) end
 
 
@@ -1310,9 +1310,9 @@ function math.Sin(x) end
 -- 	Sincos(±0) = ±0, 1
 -- 	Sincos(±Inf) = NaN, NaN
 -- 	Sincos(NaN) = NaN, NaN
----@param x number "float64"
----@return number sin "float64"
----@return number cos "float64"
+---@param x number|any "float64"
+---@return number|any sin "float64"
+---@return number|any cos "float64"
 function math.Sincos(x) end
 
 
@@ -1333,8 +1333,8 @@ function math.Sincos(x) end
 -- 	Sinh(±0) = ±0
 -- 	Sinh(±Inf) = ±Inf
 -- 	Sinh(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Sinh(x) end
 
 
@@ -1357,8 +1357,8 @@ function math.Sinh(x) end
 -- 	Sqrt(±0) = ±0
 -- 	Sqrt(x < 0) = NaN
 -- 	Sqrt(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Sqrt(x) end
 
 
@@ -1379,8 +1379,8 @@ function math.Sqrt(x) end
 -- 	Tan(±0) = ±0
 -- 	Tan(±Inf) = NaN
 -- 	Tan(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Tan(x) end
 
 
@@ -1401,8 +1401,8 @@ function math.Tan(x) end
 -- 	Tanh(±0) = ±0
 -- 	Tanh(±Inf) = ±1
 -- 	Tanh(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Tanh(x) end
 
 
@@ -1423,8 +1423,8 @@ function math.Tanh(x) end
 -- 	Trunc(±0) = ±0
 -- 	Trunc(±Inf) = ±Inf
 -- 	Trunc(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Trunc(x) end
 
 
@@ -1447,8 +1447,8 @@ function math.Trunc(x) end
 -- 	Y0(0) = -Inf
 -- 	Y0(x < 0) = NaN
 -- 	Y0(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Y0(x) end
 
 
@@ -1471,8 +1471,8 @@ function math.Y0(x) end
 -- 	Y1(0) = -Inf
 -- 	Y1(x < 0) = NaN
 -- 	Y1(NaN) = NaN
----@param x number "float64"
----@return number r1 "float64"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Y1(x) end
 
 
@@ -1497,40 +1497,40 @@ function math.Y1(x) end
 -- 	Yn(n < 0, 0) = +Inf if n is odd, -Inf if n is even
 -- 	Yn(n, x < 0) = NaN
 -- 	Yn(n, NaN) = NaN
----@param n number "int"
----@param x number "float64"
----@return number r1 "float64"
+---@param n number|any "int"
+---@param x number|any "float64"
+---@return number|any r1 "float64"
 function math.Yn(n, x) end
 
 
 ---E
 ---untyped float
 -- Mathematical constants.
----@type number
+---@type number|any
 math.E = nil
 
 ---Ln10
 ---untyped float
 -- Mathematical constants.
----@type number
+---@type number|any
 math.Ln10 = nil
 
 ---Ln2
 ---untyped float
 -- Mathematical constants.
----@type number
+---@type number|any
 math.Ln2 = nil
 
 ---Log10E
 ---untyped float
 -- Mathematical constants.
----@type number
+---@type number|any
 math.Log10E = nil
 
 ---Log2E
 ---untyped float
 -- Mathematical constants.
----@type number
+---@type number|any
 math.Log2E = nil
 
 ---MaxFloat32
@@ -1538,7 +1538,7 @@ math.Log2E = nil
 -- Floating-point limit values.
 -- Max is the largest finite value representable by the type.
 -- SmallestNonzero is the smallest positive, non-zero value representable by the type.
----@type number
+---@type number|any
 math.MaxFloat32 = nil
 
 ---MaxFloat64
@@ -1546,109 +1546,109 @@ math.MaxFloat32 = nil
 -- Floating-point limit values.
 -- Max is the largest finite value representable by the type.
 -- SmallestNonzero is the smallest positive, non-zero value representable by the type.
----@type number
+---@type number|any
 math.MaxFloat64 = nil
 
 ---MaxInt
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MaxInt = nil
 
 ---MaxInt16
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MaxInt16 = nil
 
 ---MaxInt32
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MaxInt32 = nil
 
 ---MaxInt64
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MaxInt64 = nil
 
 ---MaxInt8
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MaxInt8 = nil
 
 ---MaxUint
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MaxUint = nil
 
 ---MaxUint16
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MaxUint16 = nil
 
 ---MaxUint32
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MaxUint32 = nil
 
 ---MaxUint64
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MaxUint64 = nil
 
 ---MaxUint8
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MaxUint8 = nil
 
 ---MinInt
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MinInt = nil
 
 ---MinInt16
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MinInt16 = nil
 
 ---MinInt32
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MinInt32 = nil
 
 ---MinInt64
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MinInt64 = nil
 
 ---MinInt8
 ---untyped int
 -- Integer limit values.
----@type number
+---@type number|any
 math.MinInt8 = nil
 
 ---Phi
 ---untyped float
 -- Mathematical constants.
----@type number
+---@type number|any
 math.Phi = nil
 
 ---Pi
 ---untyped float
 -- Mathematical constants.
----@type number
+---@type number|any
 math.Pi = nil
 
 ---SmallestNonzeroFloat32
@@ -1656,7 +1656,7 @@ math.Pi = nil
 -- Floating-point limit values.
 -- Max is the largest finite value representable by the type.
 -- SmallestNonzero is the smallest positive, non-zero value representable by the type.
----@type number
+---@type number|any
 math.SmallestNonzeroFloat32 = nil
 
 ---SmallestNonzeroFloat64
@@ -1664,34 +1664,32 @@ math.SmallestNonzeroFloat32 = nil
 -- Floating-point limit values.
 -- Max is the largest finite value representable by the type.
 -- SmallestNonzero is the smallest positive, non-zero value representable by the type.
----@type number
+---@type number|any
 math.SmallestNonzeroFloat64 = nil
 
 ---Sqrt2
 ---untyped float
 -- Mathematical constants.
----@type number
+---@type number|any
 math.Sqrt2 = nil
 
 ---SqrtE
 ---untyped float
 -- Mathematical constants.
----@type number
+---@type number|any
 math.SqrtE = nil
 
 ---SqrtPhi
 ---untyped float
 -- Mathematical constants.
----@type number
+---@type number|any
 math.SqrtPhi = nil
 
 ---SqrtPi
 ---untyped float
 -- Mathematical constants.
----@type number
+---@type number|any
 math.SqrtPi = nil
-
-
 
 
 return math

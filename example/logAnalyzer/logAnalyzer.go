@@ -2,13 +2,13 @@ package main
 
 import (
 	"fmt"
-	"luacodegenerator/lua_bindings/lua_filepath"
+	"luacodegenerator/lua_bindings/io/lua_io"
 	"luacodegenerator/lua_bindings/lua_fmt"
-	"luacodegenerator/lua_bindings/lua_io"
-	"luacodegenerator/lua_bindings/lua_os"
 	"luacodegenerator/lua_bindings/lua_regexp"
 	"luacodegenerator/lua_bindings/lua_strings"
 	"luacodegenerator/lua_bindings/lua_time"
+	"luacodegenerator/lua_bindings/os/lua_os"
+	"luacodegenerator/lua_bindings/path/lua_filepath"
 
 	lua "github.com/yuin/gopher-lua"
 )

@@ -7,211 +7,227 @@ error("DO NOT REQUIRE THIS FILE")
 generator = {}
 
 
-
 ---@class generator.Config
 local Config = {}
 generator.Config = Config
 
----create Go generator.Config
+---check Type "*generator.Config"
 ---@param value? any
----@return generator.Config "Config" 
+---@return boolean
+function Config.Check(value) end
+
+---create Go "generator.Config"
+---@param value? any
+---@return generator.Config|any "*generator.Config"
 function Config.New(value) end
 
----create Go generator.Config
----@param value? table
----@return generator.Config "Config" 
+---create Go "generator.Config"
+---@param value? table|any
+---@return generator.Config|any "*generator.Config"
 function Config.NewFromTable(value) end
 
----create Go generator.Config
----@param value? string
----@return generator.Config "Config" 
+---create Go "generator.Config"
+---@param value? string|any
+---@return generator.Config|any "*generator.Config"
 function Config.NewFromJson(value) end
 
----create Go generator.Config
----@param value? userdata
----@return generator.Config "Config" 
+---create Go "generator.Config"
+---@param value? userdata|any
+---@return generator.Config|any "*generator.Config"
 function Config.NewFromUserData(value) end
+
+---ExcludeFuncs
+---[]string
+---@type string[]|any
+Config.ExcludeFuncs = nil
+
+---ExcludeTypes
+---[]string
+---@type string[]|any
+Config.ExcludeTypes = nil
+
+---IncludeFuncs
+---[]string
+---@type string[]|any
+Config.IncludeFuncs = nil
+
+---IncludeTypes
+---[]string
+---@type string[]|any
+Config.IncludeTypes = nil
 
 ---OutputDir
 ---string
----@type string
+---@type string|any
 Config.OutputDir = nil
 
 ---PackageName
 ---string
----@type string
+---@type string|any
 Config.PackageName = nil
 
 ---TemplateDir
 ---string
----@type string
+---@type string|any
 Config.TemplateDir = nil
-
----ExcludeTypes
----[]string
----@type string[]
-Config.ExcludeTypes = nil
-
----ExcludeFuncs
----[]string
----@type string[]
-Config.ExcludeFuncs = nil
-
----IncludeTypes
----[]string
----@type string[]
-Config.IncludeTypes = nil
-
----IncludeFuncs
----[]string
----@type string[]
-Config.IncludeFuncs = nil
-
 
 
 ---@class generator.Generator
 local Generator = {}
 generator.Generator = Generator
 
----create Go generator.Generator
+---check Type "*generator.Generator"
 ---@param value? any
----@return generator.Generator "Generator" 
+---@return boolean
+function Generator.Check(value) end
+
+---create Go "generator.Generator"
+---@param value? any
+---@return generator.Generator|any "*generator.Generator"
 function Generator.New(value) end
 
----create Go generator.Generator
----@param value? table
----@return generator.Generator "Generator" 
+---create Go "generator.Generator"
+---@param value? table|any
+---@return generator.Generator|any "*generator.Generator"
 function Generator.NewFromTable(value) end
 
----create Go generator.Generator
----@param value? string
----@return generator.Generator "Generator" 
+---create Go "generator.Generator"
+---@param value? string|any
+---@return generator.Generator|any "*generator.Generator"
 function Generator.NewFromJson(value) end
 
----create Go generator.Generator
----@param value? userdata
----@return generator.Generator "Generator" 
+---create Go "generator.Generator"
+---@param value? userdata|any
+---@return generator.Generator|any "*generator.Generator"
 function Generator.NewFromUserData(value) end
-
-
----RegistTemplateFun
----func(string, generator.TemplateFun)
----@param name string "string"
----@param templateFun generator.TemplateFun "generator.TemplateFun"
-function Generator:RegistTemplateFun(name, templateFun) end
-
-
----LoadTemplates
----func(string) error
--- loadTemplates 加载模板
----@param customTemplateDir string "string"
----@return string|nil r1 "error"
-function Generator:LoadTemplates(customTemplateDir) end
 
 
 ---GenerateGoBindingFile
 ---func([]string) error
----@param files string[] "[]string"
----@return string|nil r1 "error"
+---@param files string[]|any "[]string"
+---@return string|nil|any r1 "error"
 function Generator:GenerateGoBindingFile(files) end
 
 
 ---GenerateLuaBindingFile
 ---func([]string) error
----@param files string[] "[]string"
----@return string|nil r1 "error"
+---@param files string[]|any "[]string"
+---@return string|nil|any r1 "error"
 function Generator:GenerateLuaBindingFile(files) end
 
+
+---LoadTemplates
+---func(string) error
+-- loadTemplates 加载模板
+---@param customTemplateDir string|any "string"
+---@return string|nil|any r1 "error"
+function Generator:LoadTemplates(customTemplateDir) end
+
+
+---RegistTemplateFun
+---func(string, generator.TemplateFun)
+---@param name string|any "string"
+---@param templateFun generator.TemplateFun|any "generator.TemplateFun"
+function Generator:RegistTemplateFun(name, templateFun) end
 
 
 ---@class generator.TemplateData
 local TemplateData = {}
 generator.TemplateData = TemplateData
 
----create Go generator.TemplateData
+---check Type "*generator.TemplateData"
 ---@param value? any
----@return generator.TemplateData "TemplateData" 
+---@return boolean
+function TemplateData.Check(value) end
+
+---create Go "generator.TemplateData"
+---@param value? any
+---@return generator.TemplateData|any "*generator.TemplateData"
 function TemplateData.New(value) end
 
----create Go generator.TemplateData
----@param value? table
----@return generator.TemplateData "TemplateData" 
+---create Go "generator.TemplateData"
+---@param value? table|any
+---@return generator.TemplateData|any "*generator.TemplateData"
 function TemplateData.NewFromTable(value) end
 
----create Go generator.TemplateData
----@param value? string
----@return generator.TemplateData "TemplateData" 
+---create Go "generator.TemplateData"
+---@param value? string|any
+---@return generator.TemplateData|any "*generator.TemplateData"
 function TemplateData.NewFromJson(value) end
 
----create Go generator.TemplateData
----@param value? userdata
----@return generator.TemplateData "TemplateData" 
+---create Go "generator.TemplateData"
+---@param value? userdata|any
+---@return generator.TemplateData|any "*generator.TemplateData"
 function TemplateData.NewFromUserData(value) end
 
----PackageName
----string
----@type string
-TemplateData.PackageName = nil
-
----PackageInfo
----*parser.PackageInfo
----@type parser.PackageInfo
-TemplateData.PackageInfo = nil
+---Constants
+---[]*parser.VarInfo
+---@type parser.VarInfo[]|any
+TemplateData.Constants = nil
 
 ---Doc
 ---string
----@type string
+---@type string|any
 TemplateData.Doc = nil
-
----Types
----[]*parser.VarInfo
----@type parser.VarInfo[]
-TemplateData.Types = nil
 
 ---Functions
 ---[]*parser.VarInfo
----@type parser.VarInfo[]
+---@type parser.VarInfo[]|any
 TemplateData.Functions = nil
 
 ---Interfaces
 ---[]*parser.VarInfo
----@type parser.VarInfo[]
+---@type parser.VarInfo[]|any
 TemplateData.Interfaces = nil
+
+---PackageInfo
+---*parser.PackageInfo
+---@type parser.PackageInfo|any
+TemplateData.PackageInfo = nil
+
+---PackageName
+---string
+---@type string|any
+TemplateData.PackageName = nil
+
+---Types
+---[]*parser.VarInfo
+---@type parser.VarInfo[]|any
+TemplateData.Types = nil
 
 ---Variables
 ---[]*parser.VarInfo
----@type parser.VarInfo[]
+---@type parser.VarInfo[]|any
 TemplateData.Variables = nil
-
----Constants
----[]*parser.VarInfo
----@type parser.VarInfo[]
-TemplateData.Constants = nil
-
 
 
 ---@class generator.TemplateFun
 local TemplateFun = {}
 generator.TemplateFun = TemplateFun
 
----create Go generator.TemplateFun
+---check Type "generator.TemplateFun"
 ---@param value? any
----@return generator.TemplateFun "TemplateFun" 
+---@return boolean
+function TemplateFun.Check(value) end
+
+---create Go "generator.TemplateFun"
+---@param value? any
+---@return generator.TemplateFun|any "generator.TemplateFun"
 function TemplateFun.New(value) end
 
----create Go generator.TemplateFun
----@param value? table
----@return generator.TemplateFun "TemplateFun" 
+---create Go "generator.TemplateFun"
+---@param value? table|any
+---@return generator.TemplateFun|any "generator.TemplateFun"
 function TemplateFun.NewFromTable(value) end
 
----create Go generator.TemplateFun
----@param value? string
----@return generator.TemplateFun "TemplateFun" 
+---create Go "generator.TemplateFun"
+---@param value? string|any
+---@return generator.TemplateFun|any "generator.TemplateFun"
 function TemplateFun.NewFromJson(value) end
 
----create Go generator.TemplateFun
----@param value? userdata
----@return generator.TemplateFun "TemplateFun" 
+---create Go "generator.TemplateFun"
+---@param value? userdata|any
+---@return generator.TemplateFun|any "generator.TemplateFun"
 function TemplateFun.NewFromUserData(value) end
 
 
@@ -219,9 +235,9 @@ function TemplateFun.NewFromUserData(value) end
 
 ---At
 ---func([]any, int) any
----@param slice T[] "[]any"
----@param index number "int"
----@return any r1 "any"
+---@param slice T[]|any "[]any"
+---@param index number|any "int"
+---@return any|any r1 "any"
 function generator.At(slice, index) end
 
 
@@ -229,9 +245,9 @@ function generator.At(slice, index) end
 
 ---Contains
 ---func([]any, any) bool
----@param slice T[] "[]any"
----@param element any "any"
----@return boolean r1 "bool"
+---@param slice T[]|any "[]any"
+---@param element any|any "any"
+---@return boolean|any r1 "bool"
 function generator.Contains(slice, element) end
 
 
@@ -240,8 +256,8 @@ function generator.Contains(slice, element) end
 ---IsFirstLetterLower
 ---func(string) bool
 -- 判断首字母是否小写
----@param s string "string"
----@return boolean r1 "bool"
+---@param s string|any "string"
+---@return boolean|any r1 "bool"
 function generator.IsFirstLetterLower(s) end
 
 
@@ -250,8 +266,8 @@ function generator.IsFirstLetterLower(s) end
 ---IsFirstLetterUpper
 ---func(string) bool
 -- 判断首字母是否大写
----@param s string "string"
----@return boolean r1 "bool"
+---@param s string|any "string"
+---@return boolean|any r1 "bool"
 function generator.IsFirstLetterUpper(s) end
 
 
@@ -259,10 +275,10 @@ function generator.IsFirstLetterUpper(s) end
 
 ---NewGenerator
 ---func(*parser.ParseResult, *generator.Config) (*generator.Generator, error)
----@param result parser.ParseResult "*parser.ParseResult"
----@param config generator.Config "*generator.Config"
----@return generator.Generator r1 "*generator.Generator"
----@return string|nil r2 "error"
+---@param result parser.ParseResult|any "*parser.ParseResult"
+---@param config generator.Config|any "*generator.Config"
+---@return generator.Generator|any r1 "*generator.Generator"
+---@return string|nil|any r2 "error"
 function generator.NewGenerator(result, config) end
 
 
@@ -271,8 +287,8 @@ function generator.NewGenerator(result, config) end
 ---ParseList
 ---func(string) []string
 -- parseList 解析逗号分隔的列表
----@param s string "string"
----@return string[] r1 "[]string"
+---@param s string|any "string"
+---@return string[]|any r1 "[]string"
 function generator.ParseList(s) end
 
 
@@ -280,15 +296,9 @@ function generator.ParseList(s) end
 
 ---Qualifier
 ---func(*types.Package) string
----@param p types.Package "*types.Package"
----@return string r1 "string"
+---@param p types.Package|any "*types.Package"
+---@return string|any r1 "string"
 function generator.Qualifier(p) end
-
-
-
-
-
-
 
 
 

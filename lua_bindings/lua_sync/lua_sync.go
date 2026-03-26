@@ -7,6 +7,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+// require的包名
 var LuaPackageName = "sync"
 
 // ============================================================
@@ -26,17 +27,7 @@ var LuaPackageName = "sync"
 // 返回:
 //   - *sync.Cond: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToCond(L *lua.LState, lv lua.LValue) *sync.Cond {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*sync.Cond)
-	if !ok {
-		L.ArgError(1, "is not '*sync.Cond'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*sync.Cond](L, lv)
 }
 
 // CondToLuaValue 将 Go *sync.Cond 对象转换为 Lua 值
@@ -47,15 +38,14 @@ func LuaValueToCond(L *lua.LState, lv lua.LValue) *sync.Cond {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func CondToLuaValue(L *lua.LState, obj *sync.Cond) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "sync.Cond")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 // lua_Cond_L_getter 获取 Cond.L 字段值
 // Lua 用法: local value = obj.L
-func lua_Cond_L_getter(L *lua.LState, obj *sync.Cond) int {
+func lua_Cond_L_getter(L *lua.LState, obj *sync.Cond) lua.LValue {
 	var _L = LockerToLuaValue(L, obj.L)
-	L.Push(_L)
-	return 1
+	return _L
 }
 
 // lua_Cond_L_setter 设置 Cond.L 字段值
@@ -66,28 +56,6 @@ func lua_Cond_L_setter(L *lua.LState, obj *sync.Cond, index int) int {
 		_L = value
 	}
 	obj.L = _L
-	return 0
-}
-
-func lua_Cond_Wait(L *lua.LState) int {
-	if obj := LuaValueToCond(L, L.Get(1)); obj != nil {
-
-		obj.Wait()
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Wait'")
-	return 0
-}
-
-func lua_Cond_Signal(L *lua.LState) int {
-	if obj := LuaValueToCond(L, L.Get(1)); obj != nil {
-
-		obj.Signal()
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Signal'")
 	return 0
 }
 
@@ -102,53 +70,55 @@ func lua_Cond_Broadcast(L *lua.LState) int {
 	return 0
 }
 
+func lua_Cond_Signal(L *lua.LState) int {
+	if obj := LuaValueToCond(L, L.Get(1)); obj != nil {
+
+		obj.Signal()
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Signal'")
+	return 0
+}
+
+func lua_Cond_Wait(L *lua.LState) int {
+	if obj := LuaValueToCond(L, L.Get(1)); obj != nil {
+
+		obj.Wait()
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Wait'")
+	return 0
+}
+
 // registerCond 注册 Cond 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerCond(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("sync.Cond")
+
+	mt := converter.RegisterTypeMetatable[*sync.Cond](L)
+	L.SetField(mt, "__name", lua.LString("sync.Cond"))
+	getter := map[string]func(L *lua.LState, obj *sync.Cond) lua.LValue{
+		"L":         lua_Cond_L_getter,
+		"Broadcast": func(L *lua.LState, obj *sync.Cond) lua.LValue { return L.NewFunction(lua_Cond_Broadcast) },
+		"Signal":    func(L *lua.LState, obj *sync.Cond) lua.LValue { return L.NewFunction(lua_Cond_Signal) },
+		"Wait":      func(L *lua.LState, obj *sync.Cond) lua.LValue { return L.NewFunction(lua_Cond_Wait) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToCond(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Wait":
-				L.Push(L.NewFunction(lua_Cond_Wait))
-				return 1
-			case "Signal":
-				L.Push(L.NewFunction(lua_Cond_Signal))
-				return 1
-			case "Broadcast":
-				L.Push(L.NewFunction(lua_Cond_Broadcast))
-				return 1
-			case "L":
-				return lua_Cond_L_getter(L, obj)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToCond)))
+
+	setter := map[string]func(L *lua.LState, obj *sync.Cond, idx int) int{
+		"L": lua_Cond_L_setter,
+	}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToCond(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "L":
-				return lua_Cond_L_setter(L, obj, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToCond)))
 
 	// 注册构造方法
 	creatorFunc := func() *sync.Cond { return new(sync.Cond) }
 	convertFunc := CondToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Cond"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*sync.Cond](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -173,17 +143,7 @@ func registerCond(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - sync.Locker: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToLocker(L *lua.LState, lv lua.LValue) sync.Locker {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(sync.Locker)
-	if !ok {
-		L.ArgError(1, "is not 'sync.Locker'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[sync.Locker](L, lv)
 }
 
 // LockerToLuaValue 将 Go sync.Locker 对象转换为 Lua 值
@@ -194,7 +154,7 @@ func LuaValueToLocker(L *lua.LState, lv lua.LValue) sync.Locker {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func LockerToLuaValue(L *lua.LState, obj sync.Locker) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "sync.Locker")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Locker_Lock(L *lua.LState) int {
@@ -222,43 +182,26 @@ func lua_Locker_Unlock(L *lua.LState) int {
 // registerLocker 注册 Locker 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerLocker(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("sync.Locker")
+
+	mt := converter.RegisterTypeMetatable[sync.Locker](L)
+	L.SetField(mt, "__name", lua.LString("sync.Locker"))
+	getter := map[string]func(L *lua.LState, obj sync.Locker) lua.LValue{
+		"Lock":   func(L *lua.LState, obj sync.Locker) lua.LValue { return L.NewFunction(lua_Locker_Lock) },
+		"Unlock": func(L *lua.LState, obj sync.Locker) lua.LValue { return L.NewFunction(lua_Locker_Unlock) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToLocker(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Lock":
-				L.Push(L.NewFunction(lua_Locker_Lock))
-				return 1
-			case "Unlock":
-				L.Push(L.NewFunction(lua_Locker_Unlock))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToLocker)))
+
+	setter := map[string]func(L *lua.LState, obj sync.Locker, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToLocker(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToLocker)))
 
 	// 注册构造方法
 	creatorFunc := func() sync.Locker { return nil }
 	convertFunc := LockerToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Locker"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[sync.Locker](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -283,17 +226,7 @@ func registerLocker(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *sync.Map: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToMap(L *lua.LState, lv lua.LValue) *sync.Map {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*sync.Map)
-	if !ok {
-		L.ArgError(1, "is not '*sync.Map'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*sync.Map](L, lv)
 }
 
 // MapToLuaValue 将 Go *sync.Map 对象转换为 Lua 值
@@ -304,36 +237,7 @@ func LuaValueToMap(L *lua.LState, lv lua.LValue) *sync.Map {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func MapToLuaValue(L *lua.LState, obj *sync.Map) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "sync.Map")
-}
-
-func lua_Map_Load(L *lua.LState) int {
-	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
-
-		result1, result2 := obj.Load(arg1)
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		var lresult2 = lua.LBool(result2)
-		L.Push(lresult2)
-		return 2
-	}
-	L.ArgError(1, "does not 'Load'")
-	return 0
-}
-
-func lua_Map_Store(L *lua.LState) int {
-	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
-		var arg2 = converter.LuaValueToGoAny(L, L.Get(3))
-
-		obj.Store(arg1, arg2)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Store'")
-	return 0
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Map_Clear(L *lua.LState) int {
@@ -347,65 +251,18 @@ func lua_Map_Clear(L *lua.LState) int {
 	return 0
 }
 
-func lua_Map_LoadOrStore(L *lua.LState) int {
+func lua_Map_CompareAndDelete(L *lua.LState) int {
 	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
 		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
 		var arg2 = converter.LuaValueToGoAny(L, L.Get(3))
 
-		result1, result2 := obj.LoadOrStore(arg1, arg2)
+		result1 := obj.CompareAndDelete(arg1, arg2)
 
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		var lresult1 = lua.LBool(result1)
 		L.Push(lresult1)
-		var lresult2 = lua.LBool(result2)
-		L.Push(lresult2)
-		return 2
+		return 1
 	}
-	L.ArgError(1, "does not 'LoadOrStore'")
-	return 0
-}
-
-func lua_Map_LoadAndDelete(L *lua.LState) int {
-	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
-
-		result1, result2 := obj.LoadAndDelete(arg1)
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		var lresult2 = lua.LBool(result2)
-		L.Push(lresult2)
-		return 2
-	}
-	L.ArgError(1, "does not 'LoadAndDelete'")
-	return 0
-}
-
-func lua_Map_Delete(L *lua.LState) int {
-	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
-
-		obj.Delete(arg1)
-
-		return 0
-	}
-	L.ArgError(1, "does not 'Delete'")
-	return 0
-}
-
-func lua_Map_Swap(L *lua.LState) int {
-	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
-		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
-		var arg2 = converter.LuaValueToGoAny(L, L.Get(3))
-
-		result1, result2 := obj.Swap(arg1, arg2)
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		var lresult2 = lua.LBool(result2)
-		L.Push(lresult2)
-		return 2
-	}
-	L.ArgError(1, "does not 'Swap'")
+	L.ArgError(1, "does not 'CompareAndDelete'")
 	return 0
 }
 
@@ -425,18 +282,64 @@ func lua_Map_CompareAndSwap(L *lua.LState) int {
 	return 0
 }
 
-func lua_Map_CompareAndDelete(L *lua.LState) int {
+func lua_Map_Delete(L *lua.LState) int {
+	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
+
+		obj.Delete(arg1)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Delete'")
+	return 0
+}
+
+func lua_Map_Load(L *lua.LState) int {
+	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
+
+		result1, result2 := obj.Load(arg1)
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		var lresult2 = lua.LBool(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'Load'")
+	return 0
+}
+
+func lua_Map_LoadAndDelete(L *lua.LState) int {
+	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
+
+		result1, result2 := obj.LoadAndDelete(arg1)
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		var lresult2 = lua.LBool(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'LoadAndDelete'")
+	return 0
+}
+
+func lua_Map_LoadOrStore(L *lua.LState) int {
 	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
 		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
 		var arg2 = converter.LuaValueToGoAny(L, L.Get(3))
 
-		result1 := obj.CompareAndDelete(arg1, arg2)
+		result1, result2 := obj.LoadOrStore(arg1, arg2)
 
-		var lresult1 = lua.LBool(result1)
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
 		L.Push(lresult1)
-		return 1
+		var lresult2 = lua.LBool(result2)
+		L.Push(lresult2)
+		return 2
 	}
-	L.ArgError(1, "does not 'CompareAndDelete'")
+	L.ArgError(1, "does not 'LoadOrStore'")
 	return 0
 }
 
@@ -444,11 +347,19 @@ func lua_Map_Range(L *lua.LState) int {
 	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
 		var arg1 func(any, any) bool
 		if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
 			arg1 = func(a1 any, a2 any) bool {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
 				luaArgs := []lua.LValue{}
-				var arg1 = converter.GoAnyToLuaValue(L, a1)
+				var arg1 = converter.GoGenericToLuaValue(L, a1)
 				luaArgs = append(luaArgs, arg1)
-				var arg2 = converter.GoAnyToLuaValue(L, a2)
+				var arg2 = converter.GoGenericToLuaValue(L, a2)
 				luaArgs = append(luaArgs, arg2)
 				var err = L.CallByParam(lua.P{Fn: value, NRet: 1, Protect: true}, luaArgs...)
 				if err != nil {
@@ -468,70 +379,67 @@ func lua_Map_Range(L *lua.LState) int {
 	return 0
 }
 
+func lua_Map_Store(L *lua.LState) int {
+	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
+		var arg2 = converter.LuaValueToGoAny(L, L.Get(3))
+
+		obj.Store(arg1, arg2)
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Store'")
+	return 0
+}
+
+func lua_Map_Swap(L *lua.LState) int {
+	if obj := LuaValueToMap(L, L.Get(1)); obj != nil {
+		var arg1 = converter.LuaValueToGoAny(L, L.Get(2))
+		var arg2 = converter.LuaValueToGoAny(L, L.Get(3))
+
+		result1, result2 := obj.Swap(arg1, arg2)
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		var lresult2 = lua.LBool(result2)
+		L.Push(lresult2)
+		return 2
+	}
+	L.ArgError(1, "does not 'Swap'")
+	return 0
+}
+
 // registerMap 注册 Map 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerMap(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("sync.Map")
+
+	mt := converter.RegisterTypeMetatable[*sync.Map](L)
+	L.SetField(mt, "__name", lua.LString("sync.Map"))
+	getter := map[string]func(L *lua.LState, obj *sync.Map) lua.LValue{
+		"Clear":            func(L *lua.LState, obj *sync.Map) lua.LValue { return L.NewFunction(lua_Map_Clear) },
+		"CompareAndDelete": func(L *lua.LState, obj *sync.Map) lua.LValue { return L.NewFunction(lua_Map_CompareAndDelete) },
+		"CompareAndSwap":   func(L *lua.LState, obj *sync.Map) lua.LValue { return L.NewFunction(lua_Map_CompareAndSwap) },
+		"Delete":           func(L *lua.LState, obj *sync.Map) lua.LValue { return L.NewFunction(lua_Map_Delete) },
+		"Load":             func(L *lua.LState, obj *sync.Map) lua.LValue { return L.NewFunction(lua_Map_Load) },
+		"LoadAndDelete":    func(L *lua.LState, obj *sync.Map) lua.LValue { return L.NewFunction(lua_Map_LoadAndDelete) },
+		"LoadOrStore":      func(L *lua.LState, obj *sync.Map) lua.LValue { return L.NewFunction(lua_Map_LoadOrStore) },
+		"Range":            func(L *lua.LState, obj *sync.Map) lua.LValue { return L.NewFunction(lua_Map_Range) },
+		"Store":            func(L *lua.LState, obj *sync.Map) lua.LValue { return L.NewFunction(lua_Map_Store) },
+		"Swap":             func(L *lua.LState, obj *sync.Map) lua.LValue { return L.NewFunction(lua_Map_Swap) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToMap(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Load":
-				L.Push(L.NewFunction(lua_Map_Load))
-				return 1
-			case "Store":
-				L.Push(L.NewFunction(lua_Map_Store))
-				return 1
-			case "Clear":
-				L.Push(L.NewFunction(lua_Map_Clear))
-				return 1
-			case "LoadOrStore":
-				L.Push(L.NewFunction(lua_Map_LoadOrStore))
-				return 1
-			case "LoadAndDelete":
-				L.Push(L.NewFunction(lua_Map_LoadAndDelete))
-				return 1
-			case "Delete":
-				L.Push(L.NewFunction(lua_Map_Delete))
-				return 1
-			case "Swap":
-				L.Push(L.NewFunction(lua_Map_Swap))
-				return 1
-			case "CompareAndSwap":
-				L.Push(L.NewFunction(lua_Map_CompareAndSwap))
-				return 1
-			case "CompareAndDelete":
-				L.Push(L.NewFunction(lua_Map_CompareAndDelete))
-				return 1
-			case "Range":
-				L.Push(L.NewFunction(lua_Map_Range))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToMap)))
+
+	setter := map[string]func(L *lua.LState, obj *sync.Map, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToMap(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToMap)))
 
 	// 注册构造方法
 	creatorFunc := func() *sync.Map { return new(sync.Map) }
 	convertFunc := MapToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Map"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*sync.Map](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -556,17 +464,7 @@ func registerMap(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *sync.Mutex: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToMutex(L *lua.LState, lv lua.LValue) *sync.Mutex {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*sync.Mutex)
-	if !ok {
-		L.ArgError(1, "is not '*sync.Mutex'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*sync.Mutex](L, lv)
 }
 
 // MutexToLuaValue 将 Go *sync.Mutex 对象转换为 Lua 值
@@ -577,7 +475,7 @@ func LuaValueToMutex(L *lua.LState, lv lua.LValue) *sync.Mutex {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func MutexToLuaValue(L *lua.LState, obj *sync.Mutex) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "sync.Mutex")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Mutex_Lock(L *lua.LState) int {
@@ -618,46 +516,27 @@ func lua_Mutex_Unlock(L *lua.LState) int {
 // registerMutex 注册 Mutex 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerMutex(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("sync.Mutex")
+
+	mt := converter.RegisterTypeMetatable[*sync.Mutex](L)
+	L.SetField(mt, "__name", lua.LString("sync.Mutex"))
+	getter := map[string]func(L *lua.LState, obj *sync.Mutex) lua.LValue{
+		"Lock":    func(L *lua.LState, obj *sync.Mutex) lua.LValue { return L.NewFunction(lua_Mutex_Lock) },
+		"TryLock": func(L *lua.LState, obj *sync.Mutex) lua.LValue { return L.NewFunction(lua_Mutex_TryLock) },
+		"Unlock":  func(L *lua.LState, obj *sync.Mutex) lua.LValue { return L.NewFunction(lua_Mutex_Unlock) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToMutex(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Lock":
-				L.Push(L.NewFunction(lua_Mutex_Lock))
-				return 1
-			case "TryLock":
-				L.Push(L.NewFunction(lua_Mutex_TryLock))
-				return 1
-			case "Unlock":
-				L.Push(L.NewFunction(lua_Mutex_Unlock))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToMutex)))
+
+	setter := map[string]func(L *lua.LState, obj *sync.Mutex, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToMutex(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToMutex)))
 
 	// 注册构造方法
 	creatorFunc := func() *sync.Mutex { return new(sync.Mutex) }
 	convertFunc := MutexToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Mutex"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*sync.Mutex](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -682,17 +561,7 @@ func registerMutex(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *sync.Once: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToOnce(L *lua.LState, lv lua.LValue) *sync.Once {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*sync.Once)
-	if !ok {
-		L.ArgError(1, "is not '*sync.Once'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*sync.Once](L, lv)
 }
 
 // OnceToLuaValue 将 Go *sync.Once 对象转换为 Lua 值
@@ -703,14 +572,22 @@ func LuaValueToOnce(L *lua.LState, lv lua.LValue) *sync.Once {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func OnceToLuaValue(L *lua.LState, obj *sync.Once) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "sync.Once")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Once_Do(L *lua.LState) int {
 	if obj := LuaValueToOnce(L, L.Get(1)); obj != nil {
 		var arg1 func()
 		if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+			isAsync := converter.IsAsyncFunction(value)
 			arg1 = func() {
+				L, value := L, value
+				if isAsync {
+					main, thread := L, converter.GetLState(L)
+					threadFn := converter.NewFunction(L, value)
+					defer converter.PutLState(main, thread)
+					L, value = thread, threadFn
+				}
 				luaArgs := []lua.LValue{}
 				var err = L.CallByParam(lua.P{Fn: value, NRet: 0, Protect: true}, luaArgs...)
 				if err != nil {
@@ -732,40 +609,25 @@ func lua_Once_Do(L *lua.LState) int {
 // registerOnce 注册 Once 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerOnce(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("sync.Once")
+
+	mt := converter.RegisterTypeMetatable[*sync.Once](L)
+	L.SetField(mt, "__name", lua.LString("sync.Once"))
+	getter := map[string]func(L *lua.LState, obj *sync.Once) lua.LValue{
+		"Do": func(L *lua.LState, obj *sync.Once) lua.LValue { return L.NewFunction(lua_Once_Do) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToOnce(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Do":
-				L.Push(L.NewFunction(lua_Once_Do))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToOnce)))
+
+	setter := map[string]func(L *lua.LState, obj *sync.Once, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToOnce(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToOnce)))
 
 	// 注册构造方法
 	creatorFunc := func() *sync.Once { return new(sync.Once) }
 	convertFunc := OnceToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Once"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*sync.Once](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -790,17 +652,7 @@ func registerOnce(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *sync.Pool: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToPool(L *lua.LState, lv lua.LValue) *sync.Pool {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*sync.Pool)
-	if !ok {
-		L.ArgError(1, "is not '*sync.Pool'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*sync.Pool](L, lv)
 }
 
 // PoolToLuaValue 将 Go *sync.Pool 对象转换为 Lua 值
@@ -811,22 +663,21 @@ func LuaValueToPool(L *lua.LState, lv lua.LValue) *sync.Pool {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func PoolToLuaValue(L *lua.LState, obj *sync.Pool) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "sync.Pool")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 // lua_Pool_New_getter 获取 Pool.New 字段值
 // Lua 用法: local value = obj.New
-func lua_Pool_New_getter(L *lua.LState, obj *sync.Pool) int {
+func lua_Pool_New_getter(L *lua.LState, obj *sync.Pool) lua.LValue {
 	var New = L.NewFunction(func(L *lua.LState) int {
 
 		result1 := obj.New()
 
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
 		L.Push(lresult1)
 		return 1
 	})
-	L.Push(New)
-	return 1
+	return New
 }
 
 // lua_Pool_New_setter 设置 Pool.New 字段值
@@ -834,7 +685,15 @@ func lua_Pool_New_getter(L *lua.LState, obj *sync.Pool) int {
 func lua_Pool_New_setter(L *lua.LState, obj *sync.Pool, index int) int {
 	var New func() any
 	if value, ok := (L.Get(index)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		New = func() any {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var err = L.CallByParam(lua.P{Fn: value, NRet: 1, Protect: true}, luaArgs...)
 			if err != nil {
@@ -846,6 +705,19 @@ func lua_Pool_New_setter(L *lua.LState, obj *sync.Pool, index int) int {
 		}
 	}
 	obj.New = New
+	return 0
+}
+
+func lua_Pool_Get(L *lua.LState) int {
+	if obj := LuaValueToPool(L, L.Get(1)); obj != nil {
+
+		result1 := obj.Get()
+
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'Get'")
 	return 0
 }
 
@@ -861,63 +733,32 @@ func lua_Pool_Put(L *lua.LState) int {
 	return 0
 }
 
-func lua_Pool_Get(L *lua.LState) int {
-	if obj := LuaValueToPool(L, L.Get(1)); obj != nil {
-
-		result1 := obj.Get()
-
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'Get'")
-	return 0
-}
-
 // registerPool 注册 Pool 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerPool(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("sync.Pool")
+
+	mt := converter.RegisterTypeMetatable[*sync.Pool](L)
+	L.SetField(mt, "__name", lua.LString("sync.Pool"))
+	getter := map[string]func(L *lua.LState, obj *sync.Pool) lua.LValue{
+		"New": lua_Pool_New_getter,
+		"Get": func(L *lua.LState, obj *sync.Pool) lua.LValue { return L.NewFunction(lua_Pool_Get) },
+		"Put": func(L *lua.LState, obj *sync.Pool) lua.LValue { return L.NewFunction(lua_Pool_Put) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToPool(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Put":
-				L.Push(L.NewFunction(lua_Pool_Put))
-				return 1
-			case "Get":
-				L.Push(L.NewFunction(lua_Pool_Get))
-				return 1
-			case "New":
-				return lua_Pool_New_getter(L, obj)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToPool)))
+
+	setter := map[string]func(L *lua.LState, obj *sync.Pool, idx int) int{
+		"New": lua_Pool_New_setter,
+	}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToPool(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "New":
-				return lua_Pool_New_setter(L, obj, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToPool)))
 
 	// 注册构造方法
 	creatorFunc := func() *sync.Pool { return new(sync.Pool) }
 	convertFunc := PoolToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Pool"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*sync.Pool](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -942,17 +783,7 @@ func registerPool(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *sync.RWMutex: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToRWMutex(L *lua.LState, lv lua.LValue) *sync.RWMutex {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*sync.RWMutex)
-	if !ok {
-		L.ArgError(1, "is not '*sync.RWMutex'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*sync.RWMutex](L, lv)
 }
 
 // RWMutexToLuaValue 将 Go *sync.RWMutex 对象转换为 Lua 值
@@ -963,42 +794,7 @@ func LuaValueToRWMutex(L *lua.LState, lv lua.LValue) *sync.RWMutex {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func RWMutexToLuaValue(L *lua.LState, obj *sync.RWMutex) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "sync.RWMutex")
-}
-
-func lua_RWMutex_RLock(L *lua.LState) int {
-	if obj := LuaValueToRWMutex(L, L.Get(1)); obj != nil {
-
-		obj.RLock()
-
-		return 0
-	}
-	L.ArgError(1, "does not 'RLock'")
-	return 0
-}
-
-func lua_RWMutex_TryRLock(L *lua.LState) int {
-	if obj := LuaValueToRWMutex(L, L.Get(1)); obj != nil {
-
-		result1 := obj.TryRLock()
-
-		var lresult1 = lua.LBool(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'TryRLock'")
-	return 0
-}
-
-func lua_RWMutex_RUnlock(L *lua.LState) int {
-	if obj := LuaValueToRWMutex(L, L.Get(1)); obj != nil {
-
-		obj.RUnlock()
-
-		return 0
-	}
-	L.ArgError(1, "does not 'RUnlock'")
-	return 0
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_RWMutex_Lock(L *lua.LState) int {
@@ -1012,27 +808,14 @@ func lua_RWMutex_Lock(L *lua.LState) int {
 	return 0
 }
 
-func lua_RWMutex_TryLock(L *lua.LState) int {
+func lua_RWMutex_RLock(L *lua.LState) int {
 	if obj := LuaValueToRWMutex(L, L.Get(1)); obj != nil {
 
-		result1 := obj.TryLock()
-
-		var lresult1 = lua.LBool(result1)
-		L.Push(lresult1)
-		return 1
-	}
-	L.ArgError(1, "does not 'TryLock'")
-	return 0
-}
-
-func lua_RWMutex_Unlock(L *lua.LState) int {
-	if obj := LuaValueToRWMutex(L, L.Get(1)); obj != nil {
-
-		obj.Unlock()
+		obj.RLock()
 
 		return 0
 	}
-	L.ArgError(1, "does not 'Unlock'")
+	L.ArgError(1, "does not 'RLock'")
 	return 0
 }
 
@@ -1049,61 +832,82 @@ func lua_RWMutex_RLocker(L *lua.LState) int {
 	return 0
 }
 
+func lua_RWMutex_RUnlock(L *lua.LState) int {
+	if obj := LuaValueToRWMutex(L, L.Get(1)); obj != nil {
+
+		obj.RUnlock()
+
+		return 0
+	}
+	L.ArgError(1, "does not 'RUnlock'")
+	return 0
+}
+
+func lua_RWMutex_TryLock(L *lua.LState) int {
+	if obj := LuaValueToRWMutex(L, L.Get(1)); obj != nil {
+
+		result1 := obj.TryLock()
+
+		var lresult1 = lua.LBool(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'TryLock'")
+	return 0
+}
+
+func lua_RWMutex_TryRLock(L *lua.LState) int {
+	if obj := LuaValueToRWMutex(L, L.Get(1)); obj != nil {
+
+		result1 := obj.TryRLock()
+
+		var lresult1 = lua.LBool(result1)
+		L.Push(lresult1)
+		return 1
+	}
+	L.ArgError(1, "does not 'TryRLock'")
+	return 0
+}
+
+func lua_RWMutex_Unlock(L *lua.LState) int {
+	if obj := LuaValueToRWMutex(L, L.Get(1)); obj != nil {
+
+		obj.Unlock()
+
+		return 0
+	}
+	L.ArgError(1, "does not 'Unlock'")
+	return 0
+}
+
 // registerRWMutex 注册 RWMutex 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerRWMutex(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("sync.RWMutex")
+
+	mt := converter.RegisterTypeMetatable[*sync.RWMutex](L)
+	L.SetField(mt, "__name", lua.LString("sync.RWMutex"))
+	getter := map[string]func(L *lua.LState, obj *sync.RWMutex) lua.LValue{
+		"Lock":     func(L *lua.LState, obj *sync.RWMutex) lua.LValue { return L.NewFunction(lua_RWMutex_Lock) },
+		"RLock":    func(L *lua.LState, obj *sync.RWMutex) lua.LValue { return L.NewFunction(lua_RWMutex_RLock) },
+		"RLocker":  func(L *lua.LState, obj *sync.RWMutex) lua.LValue { return L.NewFunction(lua_RWMutex_RLocker) },
+		"RUnlock":  func(L *lua.LState, obj *sync.RWMutex) lua.LValue { return L.NewFunction(lua_RWMutex_RUnlock) },
+		"TryLock":  func(L *lua.LState, obj *sync.RWMutex) lua.LValue { return L.NewFunction(lua_RWMutex_TryLock) },
+		"TryRLock": func(L *lua.LState, obj *sync.RWMutex) lua.LValue { return L.NewFunction(lua_RWMutex_TryRLock) },
+		"Unlock":   func(L *lua.LState, obj *sync.RWMutex) lua.LValue { return L.NewFunction(lua_RWMutex_Unlock) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToRWMutex(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "RLock":
-				L.Push(L.NewFunction(lua_RWMutex_RLock))
-				return 1
-			case "TryRLock":
-				L.Push(L.NewFunction(lua_RWMutex_TryRLock))
-				return 1
-			case "RUnlock":
-				L.Push(L.NewFunction(lua_RWMutex_RUnlock))
-				return 1
-			case "Lock":
-				L.Push(L.NewFunction(lua_RWMutex_Lock))
-				return 1
-			case "TryLock":
-				L.Push(L.NewFunction(lua_RWMutex_TryLock))
-				return 1
-			case "Unlock":
-				L.Push(L.NewFunction(lua_RWMutex_Unlock))
-				return 1
-			case "RLocker":
-				L.Push(L.NewFunction(lua_RWMutex_RLocker))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToRWMutex)))
+
+	setter := map[string]func(L *lua.LState, obj *sync.RWMutex, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToRWMutex(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToRWMutex)))
 
 	// 注册构造方法
 	creatorFunc := func() *sync.RWMutex { return new(sync.RWMutex) }
 	convertFunc := RWMutexToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("RWMutex"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*sync.RWMutex](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -1128,17 +932,7 @@ func registerRWMutex(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *sync.WaitGroup: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToWaitGroup(L *lua.LState, lv lua.LValue) *sync.WaitGroup {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*sync.WaitGroup)
-	if !ok {
-		L.ArgError(1, "is not '*sync.WaitGroup'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*sync.WaitGroup](L, lv)
 }
 
 // WaitGroupToLuaValue 将 Go *sync.WaitGroup 对象转换为 Lua 值
@@ -1149,7 +943,7 @@ func LuaValueToWaitGroup(L *lua.LState, lv lua.LValue) *sync.WaitGroup {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func WaitGroupToLuaValue(L *lua.LState, obj *sync.WaitGroup) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "sync.WaitGroup")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_WaitGroup_Add(L *lua.LState) int {
@@ -1189,46 +983,27 @@ func lua_WaitGroup_Wait(L *lua.LState) int {
 // registerWaitGroup 注册 WaitGroup 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerWaitGroup(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("sync.WaitGroup")
+
+	mt := converter.RegisterTypeMetatable[*sync.WaitGroup](L)
+	L.SetField(mt, "__name", lua.LString("sync.WaitGroup"))
+	getter := map[string]func(L *lua.LState, obj *sync.WaitGroup) lua.LValue{
+		"Add":  func(L *lua.LState, obj *sync.WaitGroup) lua.LValue { return L.NewFunction(lua_WaitGroup_Add) },
+		"Done": func(L *lua.LState, obj *sync.WaitGroup) lua.LValue { return L.NewFunction(lua_WaitGroup_Done) },
+		"Wait": func(L *lua.LState, obj *sync.WaitGroup) lua.LValue { return L.NewFunction(lua_WaitGroup_Wait) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToWaitGroup(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Add":
-				L.Push(L.NewFunction(lua_WaitGroup_Add))
-				return 1
-			case "Done":
-				L.Push(L.NewFunction(lua_WaitGroup_Done))
-				return 1
-			case "Wait":
-				L.Push(L.NewFunction(lua_WaitGroup_Wait))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToWaitGroup)))
+
+	setter := map[string]func(L *lua.LState, obj *sync.WaitGroup, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToWaitGroup(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToWaitGroup)))
 
 	// 注册构造方法
 	creatorFunc := func() *sync.WaitGroup { return new(sync.WaitGroup) }
 	convertFunc := WaitGroupToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("WaitGroup"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*sync.WaitGroup](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -1252,7 +1027,15 @@ func lua_NewCond(L *lua.LState) int {
 func lua_OnceFunc(L *lua.LState) int {
 	var arg1 func()
 	if value, ok := (L.Get(1)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg1 = func() {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var err = L.CallByParam(lua.P{Fn: value, NRet: 0, Protect: true}, luaArgs...)
 			if err != nil {
@@ -1278,7 +1061,15 @@ func lua_OnceFunc(L *lua.LState) int {
 func lua_OnceValue(L *lua.LState) int {
 	var arg1 func() any
 	if value, ok := (L.Get(1)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg1 = func() any {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var err = L.CallByParam(lua.P{Fn: value, NRet: 1, Protect: true}, luaArgs...)
 			if err != nil {
@@ -1296,7 +1087,7 @@ func lua_OnceValue(L *lua.LState) int {
 
 		result1 := result1()
 
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
 		L.Push(lresult1)
 		return 1
 	})
@@ -1307,7 +1098,15 @@ func lua_OnceValue(L *lua.LState) int {
 func lua_OnceValues(L *lua.LState) int {
 	var arg1 func() (any, any)
 	if value, ok := (L.Get(1)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg1 = func() (any, any) {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var err = L.CallByParam(lua.P{Fn: value, NRet: 2, Protect: true}, luaArgs...)
 			if err != nil {
@@ -1326,9 +1125,9 @@ func lua_OnceValues(L *lua.LState) int {
 
 		result1, result2 := result1()
 
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
 		L.Push(lresult1)
-		var lresult2 = converter.GoAnyToLuaValue(L, result2)
+		var lresult2 = converter.GoGenericToLuaValue(L, result2)
 		L.Push(lresult2)
 		return 2
 	})
@@ -1348,28 +1147,14 @@ func loader(L *lua.LState) int {
 
 	// 创建 metatable 用于访问变量和常量
 	mt := L.NewTypeMetatable(LuaPackageName)
+	L.SetField(mt, "__name", lua.LString(LuaPackageName))
+	getter := map[string]func(L *lua.LState) lua.LValue{}
 	// __index 元方法: 读取变量和常量
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+	setter := map[string]func(L *lua.LState, idx int) int{}
 	// __newindex 元方法: 写入变量
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
 	L.SetMetatable(tb, mt)
 
 	// 注册包级函数
@@ -1388,6 +1173,7 @@ func loader(L *lua.LState) int {
 	registerRWMutex(L, tb)
 	registerWaitGroup(L, tb)
 
+	L.Push(tb)
 	return 1
 }
 

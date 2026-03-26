@@ -4,22 +4,24 @@
 ![Lua](https://img.shields.io/badge/Lua-5.1-000080?style=flat&logo=lua)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![GitHub stars](https://img.shields.io/github/stars/lirylee7777777/luacodegenerator?style=social)
+![Version](https://img.shields.io/badge/Version-1.0.2-blue.svg)
 
 ## 🌟 亮点
 
-**自举代码生成器** - 该工具使用自己生成的 Lua 绑定！
+**完全自举的代码生成器** - 核心解析和生成逻辑已使用 Lua 重新实现！
 
-一个基于 [gopher-lua](https://github.com/yuin/gopher-lua) 的强大 Go 到 Lua 绑定生成器，能够自动为 Go 包创建 Lua 绑定，具有完整的类型安全和无缝的互操作性。
+一个基于 [gopher-lua](https://github.com/yuin/gopher-lua) 的强大 Go 到 Lua 绑定生成器，能够自动为 Go 包创建 Lua 绑定，具有完整的类型安全和无缝的互操作性。项目现已实现完全自举，使用自身生成的工具进行开发。
 
 ## ✨ 核心特性
 
-- 🔄 **自举特性**：使用自身生成自己的 Lua 绑定（pkg/lua_parser 和 pkg/lua_generator）
+- 🎯 **完全自举**：核心解析器和生成器使用 Lua 实现（lua/parser.lua 和 lua/generator.lua）
+- 🔄 **工具链切换**：main.lua 支持在 Go 版本和 Lua 版本工具之间灵活切换
 - 🔍 **完整的 Go AST 解析**：全面支持类型、函数、变量、常量
 - 🏗️ **复杂类型支持**：结构体、接口、泛型、数组、映射、通道
 - 🔄 **自动类型转换**：Go ↔ Lua 双向类型转换
 - 🎯 **灵活过滤**：包含/排除特定类型和函数
 - 📝 **模板自定义**：可定制的代码生成模板
-- 🌐 **丰富的示例**：16+ 生产就绪的绑定（http, json, os, strings 等）
+- 🌐 **丰富的标准库绑定**：35+ 生产就绪的 Go 标准库绑定，按官方库结构分类
 
 ## 🚀 快速开始
 
@@ -115,9 +117,41 @@ Options:
         创建 JSON 文件保存解析结果
 ```
 
+## 🏗️ 项目架构
+
+项目采用分层架构，核心逻辑已完全使用 Lua 实现：
+
+```
+luacodegenerator/
+├── cmd/luagen/          # Go 入口程序，负责启动 Lua 虚拟机
+├── lua/                 # Lua 实现的核心逻辑
+│   ├── main.lua        # 主入口，支持 Go/Lua 工具链切换
+│   ├── parser.lua      # Go 源码解析器（Lua 实现）
+│   ├── generator.lua   # Lua 绑定生成器（Lua 实现）
+│   ├── templates.lua   # 模板处理器
+│   └── class.lua       # 面向对象工具
+├── lua_bindings/        # Go 标准库的 Lua 绑定
+│   ├── crypto/         # 加密相关
+│   ├── encoding/       # 编码相关
+│   ├── go/             # Go 语言核心库
+│   ├── io/             # I/O 操作
+│   ├── net/            # 网络库
+│   ├── os/             # 系统接口
+│   ├── path/           # 路径处理
+│   └── text/           # 文本处理
+├── pkg/                # Go 辅助包
+└── example/            # 示例项目
+```
+
+### 自举特性
+
+- 项目使用自身生成的工具进行开发和维护
+- `lua/parser.lua` 和 `lua/generator.lua` 实现了核心的解析和生成逻辑
+- `main.lua` 可以灵活切换使用 Go 版本或 Lua 版本的工具
+- 所有 Go 标准库绑定都可以直接使用，开箱即用
+
 ## 📚 详细文档
 
-- 📖 [完整文档](docs/README.md) - 架构设计、类型支持、代码格式化指南
 - 🤝 [贡献指南](docs/CONTRIBUTING.md) - 如何参与项目贡献
 - 📝 [更新日志](docs/CHANGELOG.md) - 版本历史和变更记录
 - 🎨 [代码格式指南](docs/FORMAT_CODE_GUIDE.md) - 生成代码的格式化方法
@@ -180,21 +214,52 @@ go test ./pkg/generator
 
 ## 📚 生成的绑定示例
 
-项目包含 16+ 个生产就绪的绑定，展示实际使用场景：
+项目包含 35+ 个生产就绪的 Go 标准库绑定，按官方库结构分类：
 
-- **lua_http**：完整的 HTTP 客户端/服务器支持
-- **lua_json**：JSON 编码/解码
-- **lua_os**：操作系统接口
-- **lua_strings**：字符串操作
-- **lua_regexp**：正则表达式
-- **lua_io**：I/O 操作
-- **lua_time**：时间和日期函数
-- **lua_flag**：命令行标志解析
-- **lua_fmt**：格式化 I/O
-- **lua_lua**：Lua 运行时集成
-- **lua_gin**：Gin Web 框架
-- **lua_url**：URL 解析
-- 以及更多...
+### 核心语言支持（go/）
+- **lua_ast** - Go 抽象语法树
+- **lua_parser** - Go 源码解析器
+- **lua_types** - Go 类型系统
+- **lua_token** - Go 词法标记
+- **lua_importer** - Go 导入管理
+
+### 加密与编码（crypto/, encoding/）
+- **lua_md5** - MD5 哈希
+- **lua_json** - JSON 编码/解码
+- **lua_hash** - 哈希函数
+
+### 网络与通信（net/）
+- **lua_http** - HTTP 客户端/服务器
+- **lua_url** - URL 解析
+- **lua_net** - 网络原语
+- **lua_netip** - IP 地址处理
+
+### 系统接口（os/, path/）
+- **lua_os** - 操作系统接口
+- **lua_exec** - 外部命令执行
+- **lua_filepath** - 文件路径操作
+
+### 文本与数据处理（text/, io/）
+- **lua_template** - Go 模板引擎
+- **lua_strings** - 字符串操作
+- **lua_regexp** - 正则表达式
+- **lua_fmt** - 格式化 I/O
+- **lua_fs** - 文件系统操作
+
+### 基础设施
+- **lua_bytes** - 字节切片操作
+- **lua_context** - 上下文管理
+- **lua_errors** - 错误处理
+- **lua_flag** - 命令行标志解析
+- **lua_log** - 日志记录
+- **lua_math** - 数学函数
+- **lua_reflect** - 反射
+- **lua_strconv** - 字符串转换
+- **lua_sync** - 并发同步原语
+- **lua_time** - 时间和日期
+- **lua_unicode** - Unicode 处理
+- **lua_lua** - Lua 运行时集成
+- **lua_embed** - 嵌入文件系统
 
 每个绑定都是如何使用 luagen 的完整示例。详见 [完整文档](docs/README.md#生成的绑定示例)。
 

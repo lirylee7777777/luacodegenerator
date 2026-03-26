@@ -7,6 +7,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+// require的包名
 var LuaPackageName = "strconv"
 
 // ============================================================
@@ -26,17 +27,7 @@ var LuaPackageName = "strconv"
 // 返回:
 //   - *strconv.NumError: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToNumError(L *lua.LState, lv lua.LValue) *strconv.NumError {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*strconv.NumError)
-	if !ok {
-		L.ArgError(1, "is not '*strconv.NumError'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*strconv.NumError](L, lv)
 }
 
 // NumErrorToLuaValue 将 Go *strconv.NumError 对象转换为 Lua 值
@@ -47,15 +38,29 @@ func LuaValueToNumError(L *lua.LState, lv lua.LValue) *strconv.NumError {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func NumErrorToLuaValue(L *lua.LState, obj *strconv.NumError) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "strconv.NumError")
+	return converter.GoGenericToLuaValue(L, obj)
+}
+
+// lua_NumError_Err_getter 获取 NumError.Err 字段值
+// Lua 用法: local value = obj.Err
+func lua_NumError_Err_getter(L *lua.LState, obj *strconv.NumError) lua.LValue {
+	var Err = converter.GoErrorToLuaValue(obj.Err)
+	return Err
+}
+
+// lua_NumError_Err_setter 设置 NumError.Err 字段值
+// Lua 用法: obj.Err = value
+func lua_NumError_Err_setter(L *lua.LState, obj *strconv.NumError, index int) int {
+	var Err = converter.LuaValueToGoError(L, L.Get(index))
+	obj.Err = Err
+	return 0
 }
 
 // lua_NumError_Func_getter 获取 NumError.Func 字段值
 // Lua 用法: local value = obj.Func
-func lua_NumError_Func_getter(L *lua.LState, obj *strconv.NumError) int {
+func lua_NumError_Func_getter(L *lua.LState, obj *strconv.NumError) lua.LValue {
 	var Func = lua.LString(obj.Func)
-	L.Push(Func)
-	return 1
+	return Func
 }
 
 // lua_NumError_Func_setter 设置 NumError.Func 字段值
@@ -68,10 +73,9 @@ func lua_NumError_Func_setter(L *lua.LState, obj *strconv.NumError, index int) i
 
 // lua_NumError_Num_getter 获取 NumError.Num 字段值
 // Lua 用法: local value = obj.Num
-func lua_NumError_Num_getter(L *lua.LState, obj *strconv.NumError) int {
+func lua_NumError_Num_getter(L *lua.LState, obj *strconv.NumError) lua.LValue {
 	var Num = lua.LString(obj.Num)
-	L.Push(Num)
-	return 1
+	return Num
 }
 
 // lua_NumError_Num_setter 设置 NumError.Num 字段值
@@ -79,22 +83,6 @@ func lua_NumError_Num_getter(L *lua.LState, obj *strconv.NumError) int {
 func lua_NumError_Num_setter(L *lua.LState, obj *strconv.NumError, index int) int {
 	var Num = (string)(lua.LVAsString(L.Get(index)))
 	obj.Num = Num
-	return 0
-}
-
-// lua_NumError_Err_getter 获取 NumError.Err 字段值
-// Lua 用法: local value = obj.Err
-func lua_NumError_Err_getter(L *lua.LState, obj *strconv.NumError) int {
-	var Err = converter.GoErrorToLuaValue(obj.Err)
-	L.Push(Err)
-	return 1
-}
-
-// lua_NumError_Err_setter 设置 NumError.Err 字段值
-// Lua 用法: obj.Err = value
-func lua_NumError_Err_setter(L *lua.LState, obj *strconv.NumError, index int) int {
-	var Err = converter.LuaValueToGoError(L, L.Get(index))
-	obj.Err = Err
 	return 0
 }
 
@@ -127,55 +115,33 @@ func lua_NumError_Unwrap(L *lua.LState) int {
 // registerNumError 注册 NumError 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerNumError(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("strconv.NumError")
+
+	mt := converter.RegisterTypeMetatable[*strconv.NumError](L)
+	L.SetField(mt, "__metatable", lua.LString("strconv.NumError"))
+	getter := map[string]func(L *lua.LState, obj *strconv.NumError) lua.LValue{
+		"Err":    lua_NumError_Err_getter,
+		"Func":   lua_NumError_Func_getter,
+		"Num":    lua_NumError_Num_getter,
+		"Error":  func(L *lua.LState, obj *strconv.NumError) lua.LValue { return L.NewFunction(lua_NumError_Error) },
+		"Unwrap": func(L *lua.LState, obj *strconv.NumError) lua.LValue { return L.NewFunction(lua_NumError_Unwrap) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToNumError(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Error":
-				L.Push(L.NewFunction(lua_NumError_Error))
-				return 1
-			case "Unwrap":
-				L.Push(L.NewFunction(lua_NumError_Unwrap))
-				return 1
-			case "Func":
-				return lua_NumError_Func_getter(L, obj)
-			case "Num":
-				return lua_NumError_Num_getter(L, obj)
-			case "Err":
-				return lua_NumError_Err_getter(L, obj)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToNumError)))
+
+	setter := map[string]func(L *lua.LState, obj *strconv.NumError, idx int) int{
+		"Err":  lua_NumError_Err_setter,
+		"Func": lua_NumError_Func_setter,
+		"Num":  lua_NumError_Num_setter,
+	}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToNumError(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Func":
-				return lua_NumError_Func_setter(L, obj, 3)
-			case "Num":
-				return lua_NumError_Num_setter(L, obj, 3)
-			case "Err":
-				return lua_NumError_Err_setter(L, obj, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToNumError)))
 
 	// 注册构造方法
 	creatorFunc := func() *strconv.NumError { return new(strconv.NumError) }
 	convertFunc := NumErrorToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("NumError"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*strconv.NumError](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -197,7 +163,7 @@ func lua_AppendBool(L *lua.LState) int {
 func lua_AppendFloat(L *lua.LState) int {
 	var arg1 = ([]byte)(lua.LVAsString(L.Get(1)))
 	var arg2 = (float64)(lua.LVAsNumber(L.Get(2)))
-	var arg3 = converter.LuaValueToGoAny(L, L.Get(3)).(byte)
+	var arg3 = converter.LuaValueToGoGeneric[byte](L, L.Get(3))
 	var arg4 = (int)(lua.LVAsNumber(L.Get(4)))
 	var arg5 = (int)(lua.LVAsNumber(L.Get(5)))
 
@@ -331,8 +297,8 @@ func lua_FormatBool(L *lua.LState) int {
 }
 
 func lua_FormatComplex(L *lua.LState) int {
-	var arg1 = converter.LuaValueToGoAny(L, L.Get(1)).(complex128)
-	var arg2 = converter.LuaValueToGoAny(L, L.Get(2)).(byte)
+	var arg1 = converter.LuaValueToGoGeneric[complex128](L, L.Get(1))
+	var arg2 = converter.LuaValueToGoGeneric[byte](L, L.Get(2))
 	var arg3 = (int)(lua.LVAsNumber(L.Get(3)))
 	var arg4 = (int)(lua.LVAsNumber(L.Get(4)))
 
@@ -345,7 +311,7 @@ func lua_FormatComplex(L *lua.LState) int {
 
 func lua_FormatFloat(L *lua.LState) int {
 	var arg1 = (float64)(lua.LVAsNumber(L.Get(1)))
-	var arg2 = converter.LuaValueToGoAny(L, L.Get(2)).(byte)
+	var arg2 = converter.LuaValueToGoGeneric[byte](L, L.Get(2))
 	var arg3 = (int)(lua.LVAsNumber(L.Get(3)))
 	var arg4 = (int)(lua.LVAsNumber(L.Get(4)))
 
@@ -426,7 +392,7 @@ func lua_ParseComplex(L *lua.LState) int {
 
 	result1, result2 := strconv.ParseComplex(arg1, arg2)
 
-	var lresult1 = converter.GoAnyToLuaValue(L, result1)
+	var lresult1 = converter.GoGenericToLuaValue(L, result1)
 	L.Push(lresult1)
 	var lresult2 = converter.GoErrorToLuaValue(result2)
 	L.Push(lresult2)
@@ -560,7 +526,7 @@ func lua_Unquote(L *lua.LState) int {
 
 func lua_UnquoteChar(L *lua.LState) int {
 	var arg1 = (string)(lua.LVAsString(L.Get(1)))
-	var arg2 = converter.LuaValueToGoAny(L, L.Get(2)).(byte)
+	var arg2 = converter.LuaValueToGoGeneric[byte](L, L.Get(2))
 
 	result1, result2, result3, result4 := strconv.UnquoteChar(arg1, arg2)
 
@@ -577,10 +543,9 @@ func lua_UnquoteChar(L *lua.LState) int {
 
 // lua_ErrRange_getter 获取 ErrRange 字段值
 // Lua 用法: local value = obj.ErrRange
-func lua_ErrRange_getter(L *lua.LState) int {
+func lua_ErrRange_getter(L *lua.LState) lua.LValue {
 	var ErrRange = converter.GoErrorToLuaValue(strconv.ErrRange)
-	L.Push(ErrRange)
-	return 1
+	return ErrRange
 }
 
 // lua_ErrRange_setter 设置 ErrRange 字段值
@@ -593,10 +558,9 @@ func lua_ErrRange_setter(L *lua.LState, index int) int {
 
 // lua_ErrSyntax_getter 获取 ErrSyntax 字段值
 // Lua 用法: local value = obj.ErrSyntax
-func lua_ErrSyntax_getter(L *lua.LState) int {
+func lua_ErrSyntax_getter(L *lua.LState) lua.LValue {
 	var ErrSyntax = converter.GoErrorToLuaValue(strconv.ErrSyntax)
-	L.Push(ErrSyntax)
-	return 1
+	return ErrSyntax
 }
 
 // lua_ErrSyntax_setter 设置 ErrSyntax 字段值
@@ -610,10 +574,9 @@ func lua_ErrSyntax_setter(L *lua.LState, index int) int {
 // lua_IntSize_getter 获取常量 IntSize 的值
 // Lua 用法: local value = mypkg.IntSize
 // 注意: 常量只读，无 setter
-func lua_IntSize_getter(L *lua.LState) int {
+func lua_IntSize_getter(L *lua.LState) lua.LValue {
 	var IntSize = lua.LNumber(strconv.IntSize)
-	L.Push(IntSize)
-	return 1
+	return IntSize
 }
 
 // loader 模块加载函数
@@ -628,38 +591,21 @@ func loader(L *lua.LState) int {
 
 	// 创建 metatable 用于访问变量和常量
 	mt := L.NewTypeMetatable(LuaPackageName)
+	L.SetField(mt, "__name", lua.LString(LuaPackageName))
+	getter := map[string]func(L *lua.LState) lua.LValue{
+		"ErrRange":  lua_ErrRange_getter,
+		"ErrSyntax": lua_ErrSyntax_getter,
+		"IntSize":   lua_IntSize_getter,
+	}
 	// __index 元方法: 读取变量和常量
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "ErrRange":
-				return lua_ErrRange_getter(L)
-			case "ErrSyntax":
-				return lua_ErrSyntax_getter(L)
-			case "IntSize":
-				return lua_IntSize_getter(L)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+	setter := map[string]func(L *lua.LState, idx int) int{
+		"ErrRange":  lua_ErrRange_setter,
+		"ErrSyntax": lua_ErrSyntax_setter,
+	}
 	// __newindex 元方法: 写入变量
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "ErrRange":
-				return lua_ErrRange_setter(L, 3)
-			case "ErrSyntax":
-				return lua_ErrSyntax_setter(L, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
 	L.SetMetatable(tb, mt)
 
 	// 注册包级函数
@@ -701,6 +647,7 @@ func loader(L *lua.LState) int {
 	// 注册所有类型
 	registerNumError(L, tb)
 
+	L.Push(tb)
 	return 1
 }
 

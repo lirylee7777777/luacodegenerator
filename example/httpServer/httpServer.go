@@ -2,10 +2,12 @@ package main
 
 import (
 	"fmt"
+
 	"luacodegenerator/lua_bindings/lua_fmt"
-	"luacodegenerator/lua_bindings/lua_http"
 	"luacodegenerator/lua_bindings/lua_time"
-	"luacodegenerator/lua_bindings/lua_url"
+	"luacodegenerator/lua_bindings/net/lua_http"
+	"luacodegenerator/lua_bindings/net/lua_url"
+	"luacodegenerator/pkg/lua_utils"
 
 	lua "github.com/yuin/gopher-lua"
 )
@@ -20,6 +22,7 @@ func main() {
 	lua_fmt.Preload(l)
 	lua_time.Preload(l)
 	lua_url.Preload(l)
+	lua_utils.Preload(l)
 
 	fn, err := l.LoadFile(luaFile)
 	if err != nil {

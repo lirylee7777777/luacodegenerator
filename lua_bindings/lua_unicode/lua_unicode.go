@@ -7,6 +7,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+// require的包名
 var LuaPackageName = "unicode"
 
 // ============================================================
@@ -26,17 +27,7 @@ var LuaPackageName = "unicode"
 // 返回:
 //   - *unicode.CaseRange: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToCaseRange(L *lua.LState, lv lua.LValue) *unicode.CaseRange {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*unicode.CaseRange)
-	if !ok {
-		L.ArgError(1, "is not '*unicode.CaseRange'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*unicode.CaseRange](L, lv)
 }
 
 // CaseRangeToLuaValue 将 Go *unicode.CaseRange 对象转换为 Lua 值
@@ -47,31 +38,14 @@ func LuaValueToCaseRange(L *lua.LState, lv lua.LValue) *unicode.CaseRange {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func CaseRangeToLuaValue(L *lua.LState, obj *unicode.CaseRange) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "unicode.CaseRange")
-}
-
-// lua_CaseRange_Lo_getter 获取 CaseRange.Lo 字段值
-// Lua 用法: local value = obj.Lo
-func lua_CaseRange_Lo_getter(L *lua.LState, obj *unicode.CaseRange) int {
-	var Lo = lua.LNumber(obj.Lo)
-	L.Push(Lo)
-	return 1
-}
-
-// lua_CaseRange_Lo_setter 设置 CaseRange.Lo 字段值
-// Lua 用法: obj.Lo = value
-func lua_CaseRange_Lo_setter(L *lua.LState, obj *unicode.CaseRange, index int) int {
-	var Lo = (uint32)(lua.LVAsNumber(L.Get(index)))
-	obj.Lo = Lo
-	return 0
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 // lua_CaseRange_Hi_getter 获取 CaseRange.Hi 字段值
 // Lua 用法: local value = obj.Hi
-func lua_CaseRange_Hi_getter(L *lua.LState, obj *unicode.CaseRange) int {
+func lua_CaseRange_Hi_getter(L *lua.LState, obj *unicode.CaseRange) lua.LValue {
 	var Hi = lua.LNumber(obj.Hi)
-	L.Push(Hi)
-	return 1
+	return Hi
 }
 
 // lua_CaseRange_Hi_setter 设置 CaseRange.Hi 字段值
@@ -82,48 +56,47 @@ func lua_CaseRange_Hi_setter(L *lua.LState, obj *unicode.CaseRange, index int) i
 	return 0
 }
 
+// lua_CaseRange_Lo_getter 获取 CaseRange.Lo 字段值
+// Lua 用法: local value = obj.Lo
+func lua_CaseRange_Lo_getter(L *lua.LState, obj *unicode.CaseRange) lua.LValue {
+	var Lo = lua.LNumber(obj.Lo)
+	return Lo
+}
+
+// lua_CaseRange_Lo_setter 设置 CaseRange.Lo 字段值
+// Lua 用法: obj.Lo = value
+func lua_CaseRange_Lo_setter(L *lua.LState, obj *unicode.CaseRange, index int) int {
+	var Lo = (uint32)(lua.LVAsNumber(L.Get(index)))
+	obj.Lo = Lo
+	return 0
+}
+
 // registerCaseRange 注册 CaseRange 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerCaseRange(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("unicode.CaseRange")
+
+	mt := converter.RegisterTypeMetatable[*unicode.CaseRange](L)
+	L.SetField(mt, "__metatable", lua.LString("unicode.CaseRange"))
+	getter := map[string]func(L *lua.LState, obj *unicode.CaseRange) lua.LValue{
+		"Hi": lua_CaseRange_Hi_getter,
+		"Lo": lua_CaseRange_Lo_getter,
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToCaseRange(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Lo":
-				return lua_CaseRange_Lo_getter(L, obj)
-			case "Hi":
-				return lua_CaseRange_Hi_getter(L, obj)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToCaseRange)))
+
+	setter := map[string]func(L *lua.LState, obj *unicode.CaseRange, idx int) int{
+		"Hi": lua_CaseRange_Hi_setter,
+		"Lo": lua_CaseRange_Lo_setter,
+	}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToCaseRange(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Lo":
-				return lua_CaseRange_Lo_setter(L, obj, 3)
-			case "Hi":
-				return lua_CaseRange_Hi_setter(L, obj, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToCaseRange)))
 
 	// 注册构造方法
 	creatorFunc := func() *unicode.CaseRange { return new(unicode.CaseRange) }
 	convertFunc := CaseRangeToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("CaseRange"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*unicode.CaseRange](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -148,17 +121,7 @@ func registerCaseRange(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *unicode.Range16: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToRange16(L *lua.LState, lv lua.LValue) *unicode.Range16 {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*unicode.Range16)
-	if !ok {
-		L.ArgError(1, "is not '*unicode.Range16'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*unicode.Range16](L, lv)
 }
 
 // Range16ToLuaValue 将 Go *unicode.Range16 对象转换为 Lua 值
@@ -169,31 +132,14 @@ func LuaValueToRange16(L *lua.LState, lv lua.LValue) *unicode.Range16 {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func Range16ToLuaValue(L *lua.LState, obj *unicode.Range16) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "unicode.Range16")
-}
-
-// lua_Range16_Lo_getter 获取 Range16.Lo 字段值
-// Lua 用法: local value = obj.Lo
-func lua_Range16_Lo_getter(L *lua.LState, obj *unicode.Range16) int {
-	var Lo = lua.LNumber(obj.Lo)
-	L.Push(Lo)
-	return 1
-}
-
-// lua_Range16_Lo_setter 设置 Range16.Lo 字段值
-// Lua 用法: obj.Lo = value
-func lua_Range16_Lo_setter(L *lua.LState, obj *unicode.Range16, index int) int {
-	var Lo = (uint16)(lua.LVAsNumber(L.Get(index)))
-	obj.Lo = Lo
-	return 0
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 // lua_Range16_Hi_getter 获取 Range16.Hi 字段值
 // Lua 用法: local value = obj.Hi
-func lua_Range16_Hi_getter(L *lua.LState, obj *unicode.Range16) int {
+func lua_Range16_Hi_getter(L *lua.LState, obj *unicode.Range16) lua.LValue {
 	var Hi = lua.LNumber(obj.Hi)
-	L.Push(Hi)
-	return 1
+	return Hi
 }
 
 // lua_Range16_Hi_setter 设置 Range16.Hi 字段值
@@ -204,12 +150,26 @@ func lua_Range16_Hi_setter(L *lua.LState, obj *unicode.Range16, index int) int {
 	return 0
 }
 
+// lua_Range16_Lo_getter 获取 Range16.Lo 字段值
+// Lua 用法: local value = obj.Lo
+func lua_Range16_Lo_getter(L *lua.LState, obj *unicode.Range16) lua.LValue {
+	var Lo = lua.LNumber(obj.Lo)
+	return Lo
+}
+
+// lua_Range16_Lo_setter 设置 Range16.Lo 字段值
+// Lua 用法: obj.Lo = value
+func lua_Range16_Lo_setter(L *lua.LState, obj *unicode.Range16, index int) int {
+	var Lo = (uint16)(lua.LVAsNumber(L.Get(index)))
+	obj.Lo = Lo
+	return 0
+}
+
 // lua_Range16_Stride_getter 获取 Range16.Stride 字段值
 // Lua 用法: local value = obj.Stride
-func lua_Range16_Stride_getter(L *lua.LState, obj *unicode.Range16) int {
+func lua_Range16_Stride_getter(L *lua.LState, obj *unicode.Range16) lua.LValue {
 	var Stride = lua.LNumber(obj.Stride)
-	L.Push(Stride)
-	return 1
+	return Stride
 }
 
 // lua_Range16_Stride_setter 设置 Range16.Stride 字段值
@@ -223,49 +183,31 @@ func lua_Range16_Stride_setter(L *lua.LState, obj *unicode.Range16, index int) i
 // registerRange16 注册 Range16 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerRange16(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("unicode.Range16")
+
+	mt := converter.RegisterTypeMetatable[*unicode.Range16](L)
+	L.SetField(mt, "__metatable", lua.LString("unicode.Range16"))
+	getter := map[string]func(L *lua.LState, obj *unicode.Range16) lua.LValue{
+		"Hi":     lua_Range16_Hi_getter,
+		"Lo":     lua_Range16_Lo_getter,
+		"Stride": lua_Range16_Stride_getter,
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToRange16(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Lo":
-				return lua_Range16_Lo_getter(L, obj)
-			case "Hi":
-				return lua_Range16_Hi_getter(L, obj)
-			case "Stride":
-				return lua_Range16_Stride_getter(L, obj)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToRange16)))
+
+	setter := map[string]func(L *lua.LState, obj *unicode.Range16, idx int) int{
+		"Hi":     lua_Range16_Hi_setter,
+		"Lo":     lua_Range16_Lo_setter,
+		"Stride": lua_Range16_Stride_setter,
+	}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToRange16(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Lo":
-				return lua_Range16_Lo_setter(L, obj, 3)
-			case "Hi":
-				return lua_Range16_Hi_setter(L, obj, 3)
-			case "Stride":
-				return lua_Range16_Stride_setter(L, obj, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToRange16)))
 
 	// 注册构造方法
 	creatorFunc := func() *unicode.Range16 { return new(unicode.Range16) }
 	convertFunc := Range16ToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Range16"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*unicode.Range16](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -290,17 +232,7 @@ func registerRange16(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *unicode.Range32: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToRange32(L *lua.LState, lv lua.LValue) *unicode.Range32 {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*unicode.Range32)
-	if !ok {
-		L.ArgError(1, "is not '*unicode.Range32'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*unicode.Range32](L, lv)
 }
 
 // Range32ToLuaValue 将 Go *unicode.Range32 对象转换为 Lua 值
@@ -311,31 +243,14 @@ func LuaValueToRange32(L *lua.LState, lv lua.LValue) *unicode.Range32 {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func Range32ToLuaValue(L *lua.LState, obj *unicode.Range32) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "unicode.Range32")
-}
-
-// lua_Range32_Lo_getter 获取 Range32.Lo 字段值
-// Lua 用法: local value = obj.Lo
-func lua_Range32_Lo_getter(L *lua.LState, obj *unicode.Range32) int {
-	var Lo = lua.LNumber(obj.Lo)
-	L.Push(Lo)
-	return 1
-}
-
-// lua_Range32_Lo_setter 设置 Range32.Lo 字段值
-// Lua 用法: obj.Lo = value
-func lua_Range32_Lo_setter(L *lua.LState, obj *unicode.Range32, index int) int {
-	var Lo = (uint32)(lua.LVAsNumber(L.Get(index)))
-	obj.Lo = Lo
-	return 0
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 // lua_Range32_Hi_getter 获取 Range32.Hi 字段值
 // Lua 用法: local value = obj.Hi
-func lua_Range32_Hi_getter(L *lua.LState, obj *unicode.Range32) int {
+func lua_Range32_Hi_getter(L *lua.LState, obj *unicode.Range32) lua.LValue {
 	var Hi = lua.LNumber(obj.Hi)
-	L.Push(Hi)
-	return 1
+	return Hi
 }
 
 // lua_Range32_Hi_setter 设置 Range32.Hi 字段值
@@ -346,12 +261,26 @@ func lua_Range32_Hi_setter(L *lua.LState, obj *unicode.Range32, index int) int {
 	return 0
 }
 
+// lua_Range32_Lo_getter 获取 Range32.Lo 字段值
+// Lua 用法: local value = obj.Lo
+func lua_Range32_Lo_getter(L *lua.LState, obj *unicode.Range32) lua.LValue {
+	var Lo = lua.LNumber(obj.Lo)
+	return Lo
+}
+
+// lua_Range32_Lo_setter 设置 Range32.Lo 字段值
+// Lua 用法: obj.Lo = value
+func lua_Range32_Lo_setter(L *lua.LState, obj *unicode.Range32, index int) int {
+	var Lo = (uint32)(lua.LVAsNumber(L.Get(index)))
+	obj.Lo = Lo
+	return 0
+}
+
 // lua_Range32_Stride_getter 获取 Range32.Stride 字段值
 // Lua 用法: local value = obj.Stride
-func lua_Range32_Stride_getter(L *lua.LState, obj *unicode.Range32) int {
+func lua_Range32_Stride_getter(L *lua.LState, obj *unicode.Range32) lua.LValue {
 	var Stride = lua.LNumber(obj.Stride)
-	L.Push(Stride)
-	return 1
+	return Stride
 }
 
 // lua_Range32_Stride_setter 设置 Range32.Stride 字段值
@@ -365,49 +294,31 @@ func lua_Range32_Stride_setter(L *lua.LState, obj *unicode.Range32, index int) i
 // registerRange32 注册 Range32 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerRange32(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("unicode.Range32")
+
+	mt := converter.RegisterTypeMetatable[*unicode.Range32](L)
+	L.SetField(mt, "__metatable", lua.LString("unicode.Range32"))
+	getter := map[string]func(L *lua.LState, obj *unicode.Range32) lua.LValue{
+		"Hi":     lua_Range32_Hi_getter,
+		"Lo":     lua_Range32_Lo_getter,
+		"Stride": lua_Range32_Stride_getter,
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToRange32(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Lo":
-				return lua_Range32_Lo_getter(L, obj)
-			case "Hi":
-				return lua_Range32_Hi_getter(L, obj)
-			case "Stride":
-				return lua_Range32_Stride_getter(L, obj)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToRange32)))
+
+	setter := map[string]func(L *lua.LState, obj *unicode.Range32, idx int) int{
+		"Hi":     lua_Range32_Hi_setter,
+		"Lo":     lua_Range32_Lo_setter,
+		"Stride": lua_Range32_Stride_setter,
+	}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToRange32(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Lo":
-				return lua_Range32_Lo_setter(L, obj, 3)
-			case "Hi":
-				return lua_Range32_Hi_setter(L, obj, 3)
-			case "Stride":
-				return lua_Range32_Stride_setter(L, obj, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToRange32)))
 
 	// 注册构造方法
 	creatorFunc := func() *unicode.Range32 { return new(unicode.Range32) }
 	convertFunc := Range32ToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Range32"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*unicode.Range32](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -432,17 +343,7 @@ func registerRange32(L *lua.LState, module *lua.LTable) {
 // 返回:
 //   - *unicode.RangeTable: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToRangeTable(L *lua.LState, lv lua.LValue) *unicode.RangeTable {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*unicode.RangeTable)
-	if !ok {
-		L.ArgError(1, "is not '*unicode.RangeTable'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[*unicode.RangeTable](L, lv)
 }
 
 // RangeTableToLuaValue 将 Go *unicode.RangeTable 对象转换为 Lua 值
@@ -453,12 +354,27 @@ func LuaValueToRangeTable(L *lua.LState, lv lua.LValue) *unicode.RangeTable {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func RangeTableToLuaValue(L *lua.LState, obj *unicode.RangeTable) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "unicode.RangeTable")
+	return converter.GoGenericToLuaValue(L, obj)
+}
+
+// lua_RangeTable_LatinOffset_getter 获取 RangeTable.LatinOffset 字段值
+// Lua 用法: local value = obj.LatinOffset
+func lua_RangeTable_LatinOffset_getter(L *lua.LState, obj *unicode.RangeTable) lua.LValue {
+	var LatinOffset = lua.LNumber(obj.LatinOffset)
+	return LatinOffset
+}
+
+// lua_RangeTable_LatinOffset_setter 设置 RangeTable.LatinOffset 字段值
+// Lua 用法: obj.LatinOffset = value
+func lua_RangeTable_LatinOffset_setter(L *lua.LState, obj *unicode.RangeTable, index int) int {
+	var LatinOffset = (int)(lua.LVAsNumber(L.Get(index)))
+	obj.LatinOffset = LatinOffset
+	return 0
 }
 
 // lua_RangeTable_R16_getter 获取 RangeTable.R16 字段值
 // Lua 用法: local value = obj.R16
-func lua_RangeTable_R16_getter(L *lua.LState, obj *unicode.RangeTable) int {
+func lua_RangeTable_R16_getter(L *lua.LState, obj *unicode.RangeTable) lua.LValue {
 	var R16 = L.NewTable()
 	if len(obj.R16) > 0 {
 		for _, gv := range obj.R16 {
@@ -466,8 +382,7 @@ func lua_RangeTable_R16_getter(L *lua.LState, obj *unicode.RangeTable) int {
 			R16.Append(R16_item)
 		}
 	}
-	L.Push(R16)
-	return 1
+	return R16
 }
 
 // lua_RangeTable_R16_setter 设置 RangeTable.R16 字段值
@@ -489,7 +404,7 @@ func lua_RangeTable_R16_setter(L *lua.LState, obj *unicode.RangeTable, index int
 
 // lua_RangeTable_R32_getter 获取 RangeTable.R32 字段值
 // Lua 用法: local value = obj.R32
-func lua_RangeTable_R32_getter(L *lua.LState, obj *unicode.RangeTable) int {
+func lua_RangeTable_R32_getter(L *lua.LState, obj *unicode.RangeTable) lua.LValue {
 	var R32 = L.NewTable()
 	if len(obj.R32) > 0 {
 		for _, gv := range obj.R32 {
@@ -497,8 +412,7 @@ func lua_RangeTable_R32_getter(L *lua.LState, obj *unicode.RangeTable) int {
 			R32.Append(R32_item)
 		}
 	}
-	L.Push(R32)
-	return 1
+	return R32
 }
 
 // lua_RangeTable_R32_setter 设置 RangeTable.R32 字段值
@@ -518,68 +432,34 @@ func lua_RangeTable_R32_setter(L *lua.LState, obj *unicode.RangeTable, index int
 	return 0
 }
 
-// lua_RangeTable_LatinOffset_getter 获取 RangeTable.LatinOffset 字段值
-// Lua 用法: local value = obj.LatinOffset
-func lua_RangeTable_LatinOffset_getter(L *lua.LState, obj *unicode.RangeTable) int {
-	var LatinOffset = lua.LNumber(obj.LatinOffset)
-	L.Push(LatinOffset)
-	return 1
-}
-
-// lua_RangeTable_LatinOffset_setter 设置 RangeTable.LatinOffset 字段值
-// Lua 用法: obj.LatinOffset = value
-func lua_RangeTable_LatinOffset_setter(L *lua.LState, obj *unicode.RangeTable, index int) int {
-	var LatinOffset = (int)(lua.LVAsNumber(L.Get(index)))
-	obj.LatinOffset = LatinOffset
-	return 0
-}
-
 // registerRangeTable 注册 RangeTable 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerRangeTable(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("unicode.RangeTable")
+
+	mt := converter.RegisterTypeMetatable[*unicode.RangeTable](L)
+	L.SetField(mt, "__metatable", lua.LString("unicode.RangeTable"))
+	getter := map[string]func(L *lua.LState, obj *unicode.RangeTable) lua.LValue{
+		"LatinOffset": lua_RangeTable_LatinOffset_getter,
+		"R16":         lua_RangeTable_R16_getter,
+		"R32":         lua_RangeTable_R32_getter,
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToRangeTable(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "R16":
-				return lua_RangeTable_R16_getter(L, obj)
-			case "R32":
-				return lua_RangeTable_R32_getter(L, obj)
-			case "LatinOffset":
-				return lua_RangeTable_LatinOffset_getter(L, obj)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToRangeTable)))
+
+	setter := map[string]func(L *lua.LState, obj *unicode.RangeTable, idx int) int{
+		"LatinOffset": lua_RangeTable_LatinOffset_setter,
+		"R16":         lua_RangeTable_R16_setter,
+		"R32":         lua_RangeTable_R32_setter,
+	}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToRangeTable(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "R16":
-				return lua_RangeTable_R16_setter(L, obj, 3)
-			case "R32":
-				return lua_RangeTable_R32_setter(L, obj, 3)
-			case "LatinOffset":
-				return lua_RangeTable_LatinOffset_setter(L, obj, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToRangeTable)))
 
 	// 注册构造方法
 	creatorFunc := func() *unicode.RangeTable { return new(unicode.RangeTable) }
 	convertFunc := RangeTableToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("RangeTable"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[*unicode.RangeTable](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -593,52 +473,42 @@ func registerRangeTable(L *lua.LState, module *lua.LTable) {
 //
 // ============================================================
 
-// Go 类型: *unicode.SpecialCase
+// Go 类型: unicode.SpecialCase
 // Lua 类型: SpecialCase
 // Metatable 名称: unicode.SpecialCase
-// LuaValueToSpecialCase 将 Lua 值转换为 Go *unicode.SpecialCase 类型
+// LuaValueToSpecialCase 将 Lua 值转换为 Go unicode.SpecialCase 类型
 // 参数:
 //   - L: Lua 状态机
 //   - lv: Lua 值 (必须是 LUserData 类型)
 //
 // 返回:
-//   - *unicode.SpecialCase: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
-func LuaValueToSpecialCase(L *lua.LState, lv lua.LValue) *unicode.SpecialCase {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(*unicode.SpecialCase)
-	if !ok {
-		L.ArgError(1, "is not '*unicode.SpecialCase'")
-		return nil
-	}
-	return obj
+//   - unicode.SpecialCase: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
+func LuaValueToSpecialCase(L *lua.LState, lv lua.LValue) unicode.SpecialCase {
+	return converter.LuaValueToGoGeneric[unicode.SpecialCase](L, lv)
 }
 
-// SpecialCaseToLuaValue 将 Go *unicode.SpecialCase 对象转换为 Lua 值
+// SpecialCaseToLuaValue 将 Go unicode.SpecialCase 对象转换为 Lua 值
 // 参数:
 //   - L: Lua 状态机
 //   - obj: Go 对象指针或接口
 //
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
-func SpecialCaseToLuaValue(L *lua.LState, obj *unicode.SpecialCase) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "unicode.SpecialCase")
+func SpecialCaseToLuaValue(L *lua.LState, obj unicode.SpecialCase) lua.LValue {
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
-func lua_SpecialCase_ToUpper(L *lua.LState) int {
+func lua_SpecialCase_ToLower(L *lua.LState) int {
 	if obj := LuaValueToSpecialCase(L, L.Get(1)); obj != nil {
 		var arg1 = (rune)(lua.LVAsNumber(L.Get(2)))
 
-		result1 := obj.ToUpper(arg1)
+		result1 := obj.ToLower(arg1)
 
 		var lresult1 = lua.LNumber(result1)
 		L.Push(lresult1)
 		return 1
 	}
-	L.ArgError(1, "does not 'ToUpper'")
+	L.ArgError(1, "does not 'ToLower'")
 	return 0
 }
 
@@ -656,63 +526,44 @@ func lua_SpecialCase_ToTitle(L *lua.LState) int {
 	return 0
 }
 
-func lua_SpecialCase_ToLower(L *lua.LState) int {
+func lua_SpecialCase_ToUpper(L *lua.LState) int {
 	if obj := LuaValueToSpecialCase(L, L.Get(1)); obj != nil {
 		var arg1 = (rune)(lua.LVAsNumber(L.Get(2)))
 
-		result1 := obj.ToLower(arg1)
+		result1 := obj.ToUpper(arg1)
 
 		var lresult1 = lua.LNumber(result1)
 		L.Push(lresult1)
 		return 1
 	}
-	L.ArgError(1, "does not 'ToLower'")
+	L.ArgError(1, "does not 'ToUpper'")
 	return 0
 }
 
 // registerSpecialCase 注册 SpecialCase 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerSpecialCase(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("unicode.SpecialCase")
+
+	mt := converter.RegisterTypeMetatable[unicode.SpecialCase](L)
+	L.SetField(mt, "__metatable", lua.LString("unicode.SpecialCase"))
+	getter := map[string]func(L *lua.LState, obj unicode.SpecialCase) lua.LValue{
+		"ToLower": func(L *lua.LState, obj unicode.SpecialCase) lua.LValue { return L.NewFunction(lua_SpecialCase_ToLower) },
+		"ToTitle": func(L *lua.LState, obj unicode.SpecialCase) lua.LValue { return L.NewFunction(lua_SpecialCase_ToTitle) },
+		"ToUpper": func(L *lua.LState, obj unicode.SpecialCase) lua.LValue { return L.NewFunction(lua_SpecialCase_ToUpper) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToSpecialCase(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "ToUpper":
-				L.Push(L.NewFunction(lua_SpecialCase_ToUpper))
-				return 1
-			case "ToTitle":
-				L.Push(L.NewFunction(lua_SpecialCase_ToTitle))
-				return 1
-			case "ToLower":
-				L.Push(L.NewFunction(lua_SpecialCase_ToLower))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToSpecialCase)))
+
+	setter := map[string]func(L *lua.LState, obj unicode.SpecialCase, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToSpecialCase(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToSpecialCase)))
 
 	// 注册构造方法
-	creatorFunc := func() *unicode.SpecialCase { return new(unicode.SpecialCase) }
+	creatorFunc := func() unicode.SpecialCase { return nil }
 	convertFunc := SpecialCaseToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("SpecialCase"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[unicode.SpecialCase](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -955,10 +806,9 @@ func lua_ToUpper(L *lua.LState) int {
 
 // lua_ASCII_Hex_Digit_getter 获取 ASCII_Hex_Digit 字段值
 // Lua 用法: local value = obj.ASCII_Hex_Digit
-func lua_ASCII_Hex_Digit_getter(L *lua.LState) int {
+func lua_ASCII_Hex_Digit_getter(L *lua.LState) lua.LValue {
 	var ASCII_Hex_Digit = RangeTableToLuaValue(L, unicode.ASCII_Hex_Digit)
-	L.Push(ASCII_Hex_Digit)
-	return 1
+	return ASCII_Hex_Digit
 }
 
 // lua_ASCII_Hex_Digit_setter 设置 ASCII_Hex_Digit 字段值
@@ -974,10 +824,9 @@ func lua_ASCII_Hex_Digit_setter(L *lua.LState, index int) int {
 
 // lua_Adlam_getter 获取 Adlam 字段值
 // Lua 用法: local value = obj.Adlam
-func lua_Adlam_getter(L *lua.LState) int {
+func lua_Adlam_getter(L *lua.LState) lua.LValue {
 	var Adlam = RangeTableToLuaValue(L, unicode.Adlam)
-	L.Push(Adlam)
-	return 1
+	return Adlam
 }
 
 // lua_Adlam_setter 设置 Adlam 字段值
@@ -993,10 +842,9 @@ func lua_Adlam_setter(L *lua.LState, index int) int {
 
 // lua_Ahom_getter 获取 Ahom 字段值
 // Lua 用法: local value = obj.Ahom
-func lua_Ahom_getter(L *lua.LState) int {
+func lua_Ahom_getter(L *lua.LState) lua.LValue {
 	var Ahom = RangeTableToLuaValue(L, unicode.Ahom)
-	L.Push(Ahom)
-	return 1
+	return Ahom
 }
 
 // lua_Ahom_setter 设置 Ahom 字段值
@@ -1012,10 +860,9 @@ func lua_Ahom_setter(L *lua.LState, index int) int {
 
 // lua_Anatolian_Hieroglyphs_getter 获取 Anatolian_Hieroglyphs 字段值
 // Lua 用法: local value = obj.Anatolian_Hieroglyphs
-func lua_Anatolian_Hieroglyphs_getter(L *lua.LState) int {
+func lua_Anatolian_Hieroglyphs_getter(L *lua.LState) lua.LValue {
 	var Anatolian_Hieroglyphs = RangeTableToLuaValue(L, unicode.Anatolian_Hieroglyphs)
-	L.Push(Anatolian_Hieroglyphs)
-	return 1
+	return Anatolian_Hieroglyphs
 }
 
 // lua_Anatolian_Hieroglyphs_setter 设置 Anatolian_Hieroglyphs 字段值
@@ -1031,10 +878,9 @@ func lua_Anatolian_Hieroglyphs_setter(L *lua.LState, index int) int {
 
 // lua_Arabic_getter 获取 Arabic 字段值
 // Lua 用法: local value = obj.Arabic
-func lua_Arabic_getter(L *lua.LState) int {
+func lua_Arabic_getter(L *lua.LState) lua.LValue {
 	var Arabic = RangeTableToLuaValue(L, unicode.Arabic)
-	L.Push(Arabic)
-	return 1
+	return Arabic
 }
 
 // lua_Arabic_setter 设置 Arabic 字段值
@@ -1050,10 +896,9 @@ func lua_Arabic_setter(L *lua.LState, index int) int {
 
 // lua_Armenian_getter 获取 Armenian 字段值
 // Lua 用法: local value = obj.Armenian
-func lua_Armenian_getter(L *lua.LState) int {
+func lua_Armenian_getter(L *lua.LState) lua.LValue {
 	var Armenian = RangeTableToLuaValue(L, unicode.Armenian)
-	L.Push(Armenian)
-	return 1
+	return Armenian
 }
 
 // lua_Armenian_setter 设置 Armenian 字段值
@@ -1069,10 +914,9 @@ func lua_Armenian_setter(L *lua.LState, index int) int {
 
 // lua_Avestan_getter 获取 Avestan 字段值
 // Lua 用法: local value = obj.Avestan
-func lua_Avestan_getter(L *lua.LState) int {
+func lua_Avestan_getter(L *lua.LState) lua.LValue {
 	var Avestan = RangeTableToLuaValue(L, unicode.Avestan)
-	L.Push(Avestan)
-	return 1
+	return Avestan
 }
 
 // lua_Avestan_setter 设置 Avestan 字段值
@@ -1088,7 +932,7 @@ func lua_Avestan_setter(L *lua.LState, index int) int {
 
 // lua_AzeriCase_getter 获取 AzeriCase 字段值
 // Lua 用法: local value = obj.AzeriCase
-func lua_AzeriCase_getter(L *lua.LState) int {
+func lua_AzeriCase_getter(L *lua.LState) lua.LValue {
 	var AzeriCase = L.NewTable()
 	if len(unicode.AzeriCase) > 0 {
 		for _, gv := range unicode.AzeriCase {
@@ -1096,8 +940,7 @@ func lua_AzeriCase_getter(L *lua.LState) int {
 			AzeriCase.Append(AzeriCase_item)
 		}
 	}
-	L.Push(AzeriCase)
-	return 1
+	return AzeriCase
 }
 
 // lua_AzeriCase_setter 设置 AzeriCase 字段值
@@ -1119,10 +962,9 @@ func lua_AzeriCase_setter(L *lua.LState, index int) int {
 
 // lua_Balinese_getter 获取 Balinese 字段值
 // Lua 用法: local value = obj.Balinese
-func lua_Balinese_getter(L *lua.LState) int {
+func lua_Balinese_getter(L *lua.LState) lua.LValue {
 	var Balinese = RangeTableToLuaValue(L, unicode.Balinese)
-	L.Push(Balinese)
-	return 1
+	return Balinese
 }
 
 // lua_Balinese_setter 设置 Balinese 字段值
@@ -1138,10 +980,9 @@ func lua_Balinese_setter(L *lua.LState, index int) int {
 
 // lua_Bamum_getter 获取 Bamum 字段值
 // Lua 用法: local value = obj.Bamum
-func lua_Bamum_getter(L *lua.LState) int {
+func lua_Bamum_getter(L *lua.LState) lua.LValue {
 	var Bamum = RangeTableToLuaValue(L, unicode.Bamum)
-	L.Push(Bamum)
-	return 1
+	return Bamum
 }
 
 // lua_Bamum_setter 设置 Bamum 字段值
@@ -1157,10 +998,9 @@ func lua_Bamum_setter(L *lua.LState, index int) int {
 
 // lua_Bassa_Vah_getter 获取 Bassa_Vah 字段值
 // Lua 用法: local value = obj.Bassa_Vah
-func lua_Bassa_Vah_getter(L *lua.LState) int {
+func lua_Bassa_Vah_getter(L *lua.LState) lua.LValue {
 	var Bassa_Vah = RangeTableToLuaValue(L, unicode.Bassa_Vah)
-	L.Push(Bassa_Vah)
-	return 1
+	return Bassa_Vah
 }
 
 // lua_Bassa_Vah_setter 设置 Bassa_Vah 字段值
@@ -1176,10 +1016,9 @@ func lua_Bassa_Vah_setter(L *lua.LState, index int) int {
 
 // lua_Batak_getter 获取 Batak 字段值
 // Lua 用法: local value = obj.Batak
-func lua_Batak_getter(L *lua.LState) int {
+func lua_Batak_getter(L *lua.LState) lua.LValue {
 	var Batak = RangeTableToLuaValue(L, unicode.Batak)
-	L.Push(Batak)
-	return 1
+	return Batak
 }
 
 // lua_Batak_setter 设置 Batak 字段值
@@ -1195,10 +1034,9 @@ func lua_Batak_setter(L *lua.LState, index int) int {
 
 // lua_Bengali_getter 获取 Bengali 字段值
 // Lua 用法: local value = obj.Bengali
-func lua_Bengali_getter(L *lua.LState) int {
+func lua_Bengali_getter(L *lua.LState) lua.LValue {
 	var Bengali = RangeTableToLuaValue(L, unicode.Bengali)
-	L.Push(Bengali)
-	return 1
+	return Bengali
 }
 
 // lua_Bengali_setter 设置 Bengali 字段值
@@ -1214,10 +1052,9 @@ func lua_Bengali_setter(L *lua.LState, index int) int {
 
 // lua_Bhaiksuki_getter 获取 Bhaiksuki 字段值
 // Lua 用法: local value = obj.Bhaiksuki
-func lua_Bhaiksuki_getter(L *lua.LState) int {
+func lua_Bhaiksuki_getter(L *lua.LState) lua.LValue {
 	var Bhaiksuki = RangeTableToLuaValue(L, unicode.Bhaiksuki)
-	L.Push(Bhaiksuki)
-	return 1
+	return Bhaiksuki
 }
 
 // lua_Bhaiksuki_setter 设置 Bhaiksuki 字段值
@@ -1233,10 +1070,9 @@ func lua_Bhaiksuki_setter(L *lua.LState, index int) int {
 
 // lua_Bidi_Control_getter 获取 Bidi_Control 字段值
 // Lua 用法: local value = obj.Bidi_Control
-func lua_Bidi_Control_getter(L *lua.LState) int {
+func lua_Bidi_Control_getter(L *lua.LState) lua.LValue {
 	var Bidi_Control = RangeTableToLuaValue(L, unicode.Bidi_Control)
-	L.Push(Bidi_Control)
-	return 1
+	return Bidi_Control
 }
 
 // lua_Bidi_Control_setter 设置 Bidi_Control 字段值
@@ -1252,10 +1088,9 @@ func lua_Bidi_Control_setter(L *lua.LState, index int) int {
 
 // lua_Bopomofo_getter 获取 Bopomofo 字段值
 // Lua 用法: local value = obj.Bopomofo
-func lua_Bopomofo_getter(L *lua.LState) int {
+func lua_Bopomofo_getter(L *lua.LState) lua.LValue {
 	var Bopomofo = RangeTableToLuaValue(L, unicode.Bopomofo)
-	L.Push(Bopomofo)
-	return 1
+	return Bopomofo
 }
 
 // lua_Bopomofo_setter 设置 Bopomofo 字段值
@@ -1271,10 +1106,9 @@ func lua_Bopomofo_setter(L *lua.LState, index int) int {
 
 // lua_Brahmi_getter 获取 Brahmi 字段值
 // Lua 用法: local value = obj.Brahmi
-func lua_Brahmi_getter(L *lua.LState) int {
+func lua_Brahmi_getter(L *lua.LState) lua.LValue {
 	var Brahmi = RangeTableToLuaValue(L, unicode.Brahmi)
-	L.Push(Brahmi)
-	return 1
+	return Brahmi
 }
 
 // lua_Brahmi_setter 设置 Brahmi 字段值
@@ -1290,10 +1124,9 @@ func lua_Brahmi_setter(L *lua.LState, index int) int {
 
 // lua_Braille_getter 获取 Braille 字段值
 // Lua 用法: local value = obj.Braille
-func lua_Braille_getter(L *lua.LState) int {
+func lua_Braille_getter(L *lua.LState) lua.LValue {
 	var Braille = RangeTableToLuaValue(L, unicode.Braille)
-	L.Push(Braille)
-	return 1
+	return Braille
 }
 
 // lua_Braille_setter 设置 Braille 字段值
@@ -1309,10 +1142,9 @@ func lua_Braille_setter(L *lua.LState, index int) int {
 
 // lua_Buginese_getter 获取 Buginese 字段值
 // Lua 用法: local value = obj.Buginese
-func lua_Buginese_getter(L *lua.LState) int {
+func lua_Buginese_getter(L *lua.LState) lua.LValue {
 	var Buginese = RangeTableToLuaValue(L, unicode.Buginese)
-	L.Push(Buginese)
-	return 1
+	return Buginese
 }
 
 // lua_Buginese_setter 设置 Buginese 字段值
@@ -1328,10 +1160,9 @@ func lua_Buginese_setter(L *lua.LState, index int) int {
 
 // lua_Buhid_getter 获取 Buhid 字段值
 // Lua 用法: local value = obj.Buhid
-func lua_Buhid_getter(L *lua.LState) int {
+func lua_Buhid_getter(L *lua.LState) lua.LValue {
 	var Buhid = RangeTableToLuaValue(L, unicode.Buhid)
-	L.Push(Buhid)
-	return 1
+	return Buhid
 }
 
 // lua_Buhid_setter 设置 Buhid 字段值
@@ -1347,10 +1178,9 @@ func lua_Buhid_setter(L *lua.LState, index int) int {
 
 // lua_C_getter 获取 C 字段值
 // Lua 用法: local value = obj.C
-func lua_C_getter(L *lua.LState) int {
+func lua_C_getter(L *lua.LState) lua.LValue {
 	var C = RangeTableToLuaValue(L, unicode.C)
-	L.Push(C)
-	return 1
+	return C
 }
 
 // lua_C_setter 设置 C 字段值
@@ -1366,10 +1196,9 @@ func lua_C_setter(L *lua.LState, index int) int {
 
 // lua_Canadian_Aboriginal_getter 获取 Canadian_Aboriginal 字段值
 // Lua 用法: local value = obj.Canadian_Aboriginal
-func lua_Canadian_Aboriginal_getter(L *lua.LState) int {
+func lua_Canadian_Aboriginal_getter(L *lua.LState) lua.LValue {
 	var Canadian_Aboriginal = RangeTableToLuaValue(L, unicode.Canadian_Aboriginal)
-	L.Push(Canadian_Aboriginal)
-	return 1
+	return Canadian_Aboriginal
 }
 
 // lua_Canadian_Aboriginal_setter 设置 Canadian_Aboriginal 字段值
@@ -1385,10 +1214,9 @@ func lua_Canadian_Aboriginal_setter(L *lua.LState, index int) int {
 
 // lua_Carian_getter 获取 Carian 字段值
 // Lua 用法: local value = obj.Carian
-func lua_Carian_getter(L *lua.LState) int {
+func lua_Carian_getter(L *lua.LState) lua.LValue {
 	var Carian = RangeTableToLuaValue(L, unicode.Carian)
-	L.Push(Carian)
-	return 1
+	return Carian
 }
 
 // lua_Carian_setter 设置 Carian 字段值
@@ -1404,7 +1232,7 @@ func lua_Carian_setter(L *lua.LState, index int) int {
 
 // lua_CaseRanges_getter 获取 CaseRanges 字段值
 // Lua 用法: local value = obj.CaseRanges
-func lua_CaseRanges_getter(L *lua.LState) int {
+func lua_CaseRanges_getter(L *lua.LState) lua.LValue {
 	var CaseRanges = L.NewTable()
 	if len(unicode.CaseRanges) > 0 {
 		for _, gv := range unicode.CaseRanges {
@@ -1412,8 +1240,7 @@ func lua_CaseRanges_getter(L *lua.LState) int {
 			CaseRanges.Append(CaseRanges_item)
 		}
 	}
-	L.Push(CaseRanges)
-	return 1
+	return CaseRanges
 }
 
 // lua_CaseRanges_setter 设置 CaseRanges 字段值
@@ -1435,26 +1262,24 @@ func lua_CaseRanges_setter(L *lua.LState, index int) int {
 
 // lua_Categories_getter 获取 Categories 字段值
 // Lua 用法: local value = obj.Categories
-func lua_Categories_getter(L *lua.LState) int {
-	var Categories = converter.GoAnyToLuaValue(L, unicode.Categories)
-	L.Push(Categories)
-	return 1
+func lua_Categories_getter(L *lua.LState) lua.LValue {
+	var Categories = converter.GoGenericToLuaValue(L, unicode.Categories)
+	return Categories
 }
 
 // lua_Categories_setter 设置 Categories 字段值
 // Lua 用法: obj.Categories = value
 func lua_Categories_setter(L *lua.LState, index int) int {
-	var Categories = converter.LuaValueToGoAny(L, L.Get(index)).(map[string]*unicode.RangeTable)
+	var Categories = converter.LuaValueToGoGeneric[map[string]*unicode.RangeTable](L, L.Get(index))
 	unicode.Categories = Categories
 	return 0
 }
 
 // lua_Caucasian_Albanian_getter 获取 Caucasian_Albanian 字段值
 // Lua 用法: local value = obj.Caucasian_Albanian
-func lua_Caucasian_Albanian_getter(L *lua.LState) int {
+func lua_Caucasian_Albanian_getter(L *lua.LState) lua.LValue {
 	var Caucasian_Albanian = RangeTableToLuaValue(L, unicode.Caucasian_Albanian)
-	L.Push(Caucasian_Albanian)
-	return 1
+	return Caucasian_Albanian
 }
 
 // lua_Caucasian_Albanian_setter 设置 Caucasian_Albanian 字段值
@@ -1470,10 +1295,9 @@ func lua_Caucasian_Albanian_setter(L *lua.LState, index int) int {
 
 // lua_Cc_getter 获取 Cc 字段值
 // Lua 用法: local value = obj.Cc
-func lua_Cc_getter(L *lua.LState) int {
+func lua_Cc_getter(L *lua.LState) lua.LValue {
 	var Cc = RangeTableToLuaValue(L, unicode.Cc)
-	L.Push(Cc)
-	return 1
+	return Cc
 }
 
 // lua_Cc_setter 设置 Cc 字段值
@@ -1489,10 +1313,9 @@ func lua_Cc_setter(L *lua.LState, index int) int {
 
 // lua_Cf_getter 获取 Cf 字段值
 // Lua 用法: local value = obj.Cf
-func lua_Cf_getter(L *lua.LState) int {
+func lua_Cf_getter(L *lua.LState) lua.LValue {
 	var Cf = RangeTableToLuaValue(L, unicode.Cf)
-	L.Push(Cf)
-	return 1
+	return Cf
 }
 
 // lua_Cf_setter 设置 Cf 字段值
@@ -1508,10 +1331,9 @@ func lua_Cf_setter(L *lua.LState, index int) int {
 
 // lua_Chakma_getter 获取 Chakma 字段值
 // Lua 用法: local value = obj.Chakma
-func lua_Chakma_getter(L *lua.LState) int {
+func lua_Chakma_getter(L *lua.LState) lua.LValue {
 	var Chakma = RangeTableToLuaValue(L, unicode.Chakma)
-	L.Push(Chakma)
-	return 1
+	return Chakma
 }
 
 // lua_Chakma_setter 设置 Chakma 字段值
@@ -1527,10 +1349,9 @@ func lua_Chakma_setter(L *lua.LState, index int) int {
 
 // lua_Cham_getter 获取 Cham 字段值
 // Lua 用法: local value = obj.Cham
-func lua_Cham_getter(L *lua.LState) int {
+func lua_Cham_getter(L *lua.LState) lua.LValue {
 	var Cham = RangeTableToLuaValue(L, unicode.Cham)
-	L.Push(Cham)
-	return 1
+	return Cham
 }
 
 // lua_Cham_setter 设置 Cham 字段值
@@ -1546,10 +1367,9 @@ func lua_Cham_setter(L *lua.LState, index int) int {
 
 // lua_Cherokee_getter 获取 Cherokee 字段值
 // Lua 用法: local value = obj.Cherokee
-func lua_Cherokee_getter(L *lua.LState) int {
+func lua_Cherokee_getter(L *lua.LState) lua.LValue {
 	var Cherokee = RangeTableToLuaValue(L, unicode.Cherokee)
-	L.Push(Cherokee)
-	return 1
+	return Cherokee
 }
 
 // lua_Cherokee_setter 设置 Cherokee 字段值
@@ -1565,10 +1385,9 @@ func lua_Cherokee_setter(L *lua.LState, index int) int {
 
 // lua_Chorasmian_getter 获取 Chorasmian 字段值
 // Lua 用法: local value = obj.Chorasmian
-func lua_Chorasmian_getter(L *lua.LState) int {
+func lua_Chorasmian_getter(L *lua.LState) lua.LValue {
 	var Chorasmian = RangeTableToLuaValue(L, unicode.Chorasmian)
-	L.Push(Chorasmian)
-	return 1
+	return Chorasmian
 }
 
 // lua_Chorasmian_setter 设置 Chorasmian 字段值
@@ -1584,10 +1403,9 @@ func lua_Chorasmian_setter(L *lua.LState, index int) int {
 
 // lua_Co_getter 获取 Co 字段值
 // Lua 用法: local value = obj.Co
-func lua_Co_getter(L *lua.LState) int {
+func lua_Co_getter(L *lua.LState) lua.LValue {
 	var Co = RangeTableToLuaValue(L, unicode.Co)
-	L.Push(Co)
-	return 1
+	return Co
 }
 
 // lua_Co_setter 设置 Co 字段值
@@ -1603,10 +1421,9 @@ func lua_Co_setter(L *lua.LState, index int) int {
 
 // lua_Common_getter 获取 Common 字段值
 // Lua 用法: local value = obj.Common
-func lua_Common_getter(L *lua.LState) int {
+func lua_Common_getter(L *lua.LState) lua.LValue {
 	var Common = RangeTableToLuaValue(L, unicode.Common)
-	L.Push(Common)
-	return 1
+	return Common
 }
 
 // lua_Common_setter 设置 Common 字段值
@@ -1622,10 +1439,9 @@ func lua_Common_setter(L *lua.LState, index int) int {
 
 // lua_Coptic_getter 获取 Coptic 字段值
 // Lua 用法: local value = obj.Coptic
-func lua_Coptic_getter(L *lua.LState) int {
+func lua_Coptic_getter(L *lua.LState) lua.LValue {
 	var Coptic = RangeTableToLuaValue(L, unicode.Coptic)
-	L.Push(Coptic)
-	return 1
+	return Coptic
 }
 
 // lua_Coptic_setter 设置 Coptic 字段值
@@ -1641,10 +1457,9 @@ func lua_Coptic_setter(L *lua.LState, index int) int {
 
 // lua_Cs_getter 获取 Cs 字段值
 // Lua 用法: local value = obj.Cs
-func lua_Cs_getter(L *lua.LState) int {
+func lua_Cs_getter(L *lua.LState) lua.LValue {
 	var Cs = RangeTableToLuaValue(L, unicode.Cs)
-	L.Push(Cs)
-	return 1
+	return Cs
 }
 
 // lua_Cs_setter 设置 Cs 字段值
@@ -1660,10 +1475,9 @@ func lua_Cs_setter(L *lua.LState, index int) int {
 
 // lua_Cuneiform_getter 获取 Cuneiform 字段值
 // Lua 用法: local value = obj.Cuneiform
-func lua_Cuneiform_getter(L *lua.LState) int {
+func lua_Cuneiform_getter(L *lua.LState) lua.LValue {
 	var Cuneiform = RangeTableToLuaValue(L, unicode.Cuneiform)
-	L.Push(Cuneiform)
-	return 1
+	return Cuneiform
 }
 
 // lua_Cuneiform_setter 设置 Cuneiform 字段值
@@ -1679,10 +1493,9 @@ func lua_Cuneiform_setter(L *lua.LState, index int) int {
 
 // lua_Cypriot_getter 获取 Cypriot 字段值
 // Lua 用法: local value = obj.Cypriot
-func lua_Cypriot_getter(L *lua.LState) int {
+func lua_Cypriot_getter(L *lua.LState) lua.LValue {
 	var Cypriot = RangeTableToLuaValue(L, unicode.Cypriot)
-	L.Push(Cypriot)
-	return 1
+	return Cypriot
 }
 
 // lua_Cypriot_setter 设置 Cypriot 字段值
@@ -1698,10 +1511,9 @@ func lua_Cypriot_setter(L *lua.LState, index int) int {
 
 // lua_Cypro_Minoan_getter 获取 Cypro_Minoan 字段值
 // Lua 用法: local value = obj.Cypro_Minoan
-func lua_Cypro_Minoan_getter(L *lua.LState) int {
+func lua_Cypro_Minoan_getter(L *lua.LState) lua.LValue {
 	var Cypro_Minoan = RangeTableToLuaValue(L, unicode.Cypro_Minoan)
-	L.Push(Cypro_Minoan)
-	return 1
+	return Cypro_Minoan
 }
 
 // lua_Cypro_Minoan_setter 设置 Cypro_Minoan 字段值
@@ -1717,10 +1529,9 @@ func lua_Cypro_Minoan_setter(L *lua.LState, index int) int {
 
 // lua_Cyrillic_getter 获取 Cyrillic 字段值
 // Lua 用法: local value = obj.Cyrillic
-func lua_Cyrillic_getter(L *lua.LState) int {
+func lua_Cyrillic_getter(L *lua.LState) lua.LValue {
 	var Cyrillic = RangeTableToLuaValue(L, unicode.Cyrillic)
-	L.Push(Cyrillic)
-	return 1
+	return Cyrillic
 }
 
 // lua_Cyrillic_setter 设置 Cyrillic 字段值
@@ -1736,10 +1547,9 @@ func lua_Cyrillic_setter(L *lua.LState, index int) int {
 
 // lua_Dash_getter 获取 Dash 字段值
 // Lua 用法: local value = obj.Dash
-func lua_Dash_getter(L *lua.LState) int {
+func lua_Dash_getter(L *lua.LState) lua.LValue {
 	var Dash = RangeTableToLuaValue(L, unicode.Dash)
-	L.Push(Dash)
-	return 1
+	return Dash
 }
 
 // lua_Dash_setter 设置 Dash 字段值
@@ -1755,10 +1565,9 @@ func lua_Dash_setter(L *lua.LState, index int) int {
 
 // lua_Deprecated_getter 获取 Deprecated 字段值
 // Lua 用法: local value = obj.Deprecated
-func lua_Deprecated_getter(L *lua.LState) int {
+func lua_Deprecated_getter(L *lua.LState) lua.LValue {
 	var Deprecated = RangeTableToLuaValue(L, unicode.Deprecated)
-	L.Push(Deprecated)
-	return 1
+	return Deprecated
 }
 
 // lua_Deprecated_setter 设置 Deprecated 字段值
@@ -1774,10 +1583,9 @@ func lua_Deprecated_setter(L *lua.LState, index int) int {
 
 // lua_Deseret_getter 获取 Deseret 字段值
 // Lua 用法: local value = obj.Deseret
-func lua_Deseret_getter(L *lua.LState) int {
+func lua_Deseret_getter(L *lua.LState) lua.LValue {
 	var Deseret = RangeTableToLuaValue(L, unicode.Deseret)
-	L.Push(Deseret)
-	return 1
+	return Deseret
 }
 
 // lua_Deseret_setter 设置 Deseret 字段值
@@ -1793,10 +1601,9 @@ func lua_Deseret_setter(L *lua.LState, index int) int {
 
 // lua_Devanagari_getter 获取 Devanagari 字段值
 // Lua 用法: local value = obj.Devanagari
-func lua_Devanagari_getter(L *lua.LState) int {
+func lua_Devanagari_getter(L *lua.LState) lua.LValue {
 	var Devanagari = RangeTableToLuaValue(L, unicode.Devanagari)
-	L.Push(Devanagari)
-	return 1
+	return Devanagari
 }
 
 // lua_Devanagari_setter 设置 Devanagari 字段值
@@ -1812,10 +1619,9 @@ func lua_Devanagari_setter(L *lua.LState, index int) int {
 
 // lua_Diacritic_getter 获取 Diacritic 字段值
 // Lua 用法: local value = obj.Diacritic
-func lua_Diacritic_getter(L *lua.LState) int {
+func lua_Diacritic_getter(L *lua.LState) lua.LValue {
 	var Diacritic = RangeTableToLuaValue(L, unicode.Diacritic)
-	L.Push(Diacritic)
-	return 1
+	return Diacritic
 }
 
 // lua_Diacritic_setter 设置 Diacritic 字段值
@@ -1831,10 +1637,9 @@ func lua_Diacritic_setter(L *lua.LState, index int) int {
 
 // lua_Digit_getter 获取 Digit 字段值
 // Lua 用法: local value = obj.Digit
-func lua_Digit_getter(L *lua.LState) int {
+func lua_Digit_getter(L *lua.LState) lua.LValue {
 	var Digit = RangeTableToLuaValue(L, unicode.Digit)
-	L.Push(Digit)
-	return 1
+	return Digit
 }
 
 // lua_Digit_setter 设置 Digit 字段值
@@ -1850,10 +1655,9 @@ func lua_Digit_setter(L *lua.LState, index int) int {
 
 // lua_Dives_Akuru_getter 获取 Dives_Akuru 字段值
 // Lua 用法: local value = obj.Dives_Akuru
-func lua_Dives_Akuru_getter(L *lua.LState) int {
+func lua_Dives_Akuru_getter(L *lua.LState) lua.LValue {
 	var Dives_Akuru = RangeTableToLuaValue(L, unicode.Dives_Akuru)
-	L.Push(Dives_Akuru)
-	return 1
+	return Dives_Akuru
 }
 
 // lua_Dives_Akuru_setter 设置 Dives_Akuru 字段值
@@ -1869,10 +1673,9 @@ func lua_Dives_Akuru_setter(L *lua.LState, index int) int {
 
 // lua_Dogra_getter 获取 Dogra 字段值
 // Lua 用法: local value = obj.Dogra
-func lua_Dogra_getter(L *lua.LState) int {
+func lua_Dogra_getter(L *lua.LState) lua.LValue {
 	var Dogra = RangeTableToLuaValue(L, unicode.Dogra)
-	L.Push(Dogra)
-	return 1
+	return Dogra
 }
 
 // lua_Dogra_setter 设置 Dogra 字段值
@@ -1888,10 +1691,9 @@ func lua_Dogra_setter(L *lua.LState, index int) int {
 
 // lua_Duployan_getter 获取 Duployan 字段值
 // Lua 用法: local value = obj.Duployan
-func lua_Duployan_getter(L *lua.LState) int {
+func lua_Duployan_getter(L *lua.LState) lua.LValue {
 	var Duployan = RangeTableToLuaValue(L, unicode.Duployan)
-	L.Push(Duployan)
-	return 1
+	return Duployan
 }
 
 // lua_Duployan_setter 设置 Duployan 字段值
@@ -1907,10 +1709,9 @@ func lua_Duployan_setter(L *lua.LState, index int) int {
 
 // lua_Egyptian_Hieroglyphs_getter 获取 Egyptian_Hieroglyphs 字段值
 // Lua 用法: local value = obj.Egyptian_Hieroglyphs
-func lua_Egyptian_Hieroglyphs_getter(L *lua.LState) int {
+func lua_Egyptian_Hieroglyphs_getter(L *lua.LState) lua.LValue {
 	var Egyptian_Hieroglyphs = RangeTableToLuaValue(L, unicode.Egyptian_Hieroglyphs)
-	L.Push(Egyptian_Hieroglyphs)
-	return 1
+	return Egyptian_Hieroglyphs
 }
 
 // lua_Egyptian_Hieroglyphs_setter 设置 Egyptian_Hieroglyphs 字段值
@@ -1926,10 +1727,9 @@ func lua_Egyptian_Hieroglyphs_setter(L *lua.LState, index int) int {
 
 // lua_Elbasan_getter 获取 Elbasan 字段值
 // Lua 用法: local value = obj.Elbasan
-func lua_Elbasan_getter(L *lua.LState) int {
+func lua_Elbasan_getter(L *lua.LState) lua.LValue {
 	var Elbasan = RangeTableToLuaValue(L, unicode.Elbasan)
-	L.Push(Elbasan)
-	return 1
+	return Elbasan
 }
 
 // lua_Elbasan_setter 设置 Elbasan 字段值
@@ -1945,10 +1745,9 @@ func lua_Elbasan_setter(L *lua.LState, index int) int {
 
 // lua_Elymaic_getter 获取 Elymaic 字段值
 // Lua 用法: local value = obj.Elymaic
-func lua_Elymaic_getter(L *lua.LState) int {
+func lua_Elymaic_getter(L *lua.LState) lua.LValue {
 	var Elymaic = RangeTableToLuaValue(L, unicode.Elymaic)
-	L.Push(Elymaic)
-	return 1
+	return Elymaic
 }
 
 // lua_Elymaic_setter 设置 Elymaic 字段值
@@ -1964,10 +1763,9 @@ func lua_Elymaic_setter(L *lua.LState, index int) int {
 
 // lua_Ethiopic_getter 获取 Ethiopic 字段值
 // Lua 用法: local value = obj.Ethiopic
-func lua_Ethiopic_getter(L *lua.LState) int {
+func lua_Ethiopic_getter(L *lua.LState) lua.LValue {
 	var Ethiopic = RangeTableToLuaValue(L, unicode.Ethiopic)
-	L.Push(Ethiopic)
-	return 1
+	return Ethiopic
 }
 
 // lua_Ethiopic_setter 设置 Ethiopic 字段值
@@ -1983,10 +1781,9 @@ func lua_Ethiopic_setter(L *lua.LState, index int) int {
 
 // lua_Extender_getter 获取 Extender 字段值
 // Lua 用法: local value = obj.Extender
-func lua_Extender_getter(L *lua.LState) int {
+func lua_Extender_getter(L *lua.LState) lua.LValue {
 	var Extender = RangeTableToLuaValue(L, unicode.Extender)
-	L.Push(Extender)
-	return 1
+	return Extender
 }
 
 // lua_Extender_setter 设置 Extender 字段值
@@ -2002,42 +1799,39 @@ func lua_Extender_setter(L *lua.LState, index int) int {
 
 // lua_FoldCategory_getter 获取 FoldCategory 字段值
 // Lua 用法: local value = obj.FoldCategory
-func lua_FoldCategory_getter(L *lua.LState) int {
-	var FoldCategory = converter.GoAnyToLuaValue(L, unicode.FoldCategory)
-	L.Push(FoldCategory)
-	return 1
+func lua_FoldCategory_getter(L *lua.LState) lua.LValue {
+	var FoldCategory = converter.GoGenericToLuaValue(L, unicode.FoldCategory)
+	return FoldCategory
 }
 
 // lua_FoldCategory_setter 设置 FoldCategory 字段值
 // Lua 用法: obj.FoldCategory = value
 func lua_FoldCategory_setter(L *lua.LState, index int) int {
-	var FoldCategory = converter.LuaValueToGoAny(L, L.Get(index)).(map[string]*unicode.RangeTable)
+	var FoldCategory = converter.LuaValueToGoGeneric[map[string]*unicode.RangeTable](L, L.Get(index))
 	unicode.FoldCategory = FoldCategory
 	return 0
 }
 
 // lua_FoldScript_getter 获取 FoldScript 字段值
 // Lua 用法: local value = obj.FoldScript
-func lua_FoldScript_getter(L *lua.LState) int {
-	var FoldScript = converter.GoAnyToLuaValue(L, unicode.FoldScript)
-	L.Push(FoldScript)
-	return 1
+func lua_FoldScript_getter(L *lua.LState) lua.LValue {
+	var FoldScript = converter.GoGenericToLuaValue(L, unicode.FoldScript)
+	return FoldScript
 }
 
 // lua_FoldScript_setter 设置 FoldScript 字段值
 // Lua 用法: obj.FoldScript = value
 func lua_FoldScript_setter(L *lua.LState, index int) int {
-	var FoldScript = converter.LuaValueToGoAny(L, L.Get(index)).(map[string]*unicode.RangeTable)
+	var FoldScript = converter.LuaValueToGoGeneric[map[string]*unicode.RangeTable](L, L.Get(index))
 	unicode.FoldScript = FoldScript
 	return 0
 }
 
 // lua_Georgian_getter 获取 Georgian 字段值
 // Lua 用法: local value = obj.Georgian
-func lua_Georgian_getter(L *lua.LState) int {
+func lua_Georgian_getter(L *lua.LState) lua.LValue {
 	var Georgian = RangeTableToLuaValue(L, unicode.Georgian)
-	L.Push(Georgian)
-	return 1
+	return Georgian
 }
 
 // lua_Georgian_setter 设置 Georgian 字段值
@@ -2053,10 +1847,9 @@ func lua_Georgian_setter(L *lua.LState, index int) int {
 
 // lua_Glagolitic_getter 获取 Glagolitic 字段值
 // Lua 用法: local value = obj.Glagolitic
-func lua_Glagolitic_getter(L *lua.LState) int {
+func lua_Glagolitic_getter(L *lua.LState) lua.LValue {
 	var Glagolitic = RangeTableToLuaValue(L, unicode.Glagolitic)
-	L.Push(Glagolitic)
-	return 1
+	return Glagolitic
 }
 
 // lua_Glagolitic_setter 设置 Glagolitic 字段值
@@ -2072,10 +1865,9 @@ func lua_Glagolitic_setter(L *lua.LState, index int) int {
 
 // lua_Gothic_getter 获取 Gothic 字段值
 // Lua 用法: local value = obj.Gothic
-func lua_Gothic_getter(L *lua.LState) int {
+func lua_Gothic_getter(L *lua.LState) lua.LValue {
 	var Gothic = RangeTableToLuaValue(L, unicode.Gothic)
-	L.Push(Gothic)
-	return 1
+	return Gothic
 }
 
 // lua_Gothic_setter 设置 Gothic 字段值
@@ -2091,10 +1883,9 @@ func lua_Gothic_setter(L *lua.LState, index int) int {
 
 // lua_Grantha_getter 获取 Grantha 字段值
 // Lua 用法: local value = obj.Grantha
-func lua_Grantha_getter(L *lua.LState) int {
+func lua_Grantha_getter(L *lua.LState) lua.LValue {
 	var Grantha = RangeTableToLuaValue(L, unicode.Grantha)
-	L.Push(Grantha)
-	return 1
+	return Grantha
 }
 
 // lua_Grantha_setter 设置 Grantha 字段值
@@ -2110,7 +1901,7 @@ func lua_Grantha_setter(L *lua.LState, index int) int {
 
 // lua_GraphicRanges_getter 获取 GraphicRanges 字段值
 // Lua 用法: local value = obj.GraphicRanges
-func lua_GraphicRanges_getter(L *lua.LState) int {
+func lua_GraphicRanges_getter(L *lua.LState) lua.LValue {
 	var GraphicRanges = L.NewTable()
 	if len(unicode.GraphicRanges) > 0 {
 		for _, gv := range unicode.GraphicRanges {
@@ -2118,8 +1909,7 @@ func lua_GraphicRanges_getter(L *lua.LState) int {
 			GraphicRanges.Append(GraphicRanges_item)
 		}
 	}
-	L.Push(GraphicRanges)
-	return 1
+	return GraphicRanges
 }
 
 // lua_GraphicRanges_setter 设置 GraphicRanges 字段值
@@ -2141,10 +1931,9 @@ func lua_GraphicRanges_setter(L *lua.LState, index int) int {
 
 // lua_Greek_getter 获取 Greek 字段值
 // Lua 用法: local value = obj.Greek
-func lua_Greek_getter(L *lua.LState) int {
+func lua_Greek_getter(L *lua.LState) lua.LValue {
 	var Greek = RangeTableToLuaValue(L, unicode.Greek)
-	L.Push(Greek)
-	return 1
+	return Greek
 }
 
 // lua_Greek_setter 设置 Greek 字段值
@@ -2160,10 +1949,9 @@ func lua_Greek_setter(L *lua.LState, index int) int {
 
 // lua_Gujarati_getter 获取 Gujarati 字段值
 // Lua 用法: local value = obj.Gujarati
-func lua_Gujarati_getter(L *lua.LState) int {
+func lua_Gujarati_getter(L *lua.LState) lua.LValue {
 	var Gujarati = RangeTableToLuaValue(L, unicode.Gujarati)
-	L.Push(Gujarati)
-	return 1
+	return Gujarati
 }
 
 // lua_Gujarati_setter 设置 Gujarati 字段值
@@ -2179,10 +1967,9 @@ func lua_Gujarati_setter(L *lua.LState, index int) int {
 
 // lua_Gunjala_Gondi_getter 获取 Gunjala_Gondi 字段值
 // Lua 用法: local value = obj.Gunjala_Gondi
-func lua_Gunjala_Gondi_getter(L *lua.LState) int {
+func lua_Gunjala_Gondi_getter(L *lua.LState) lua.LValue {
 	var Gunjala_Gondi = RangeTableToLuaValue(L, unicode.Gunjala_Gondi)
-	L.Push(Gunjala_Gondi)
-	return 1
+	return Gunjala_Gondi
 }
 
 // lua_Gunjala_Gondi_setter 设置 Gunjala_Gondi 字段值
@@ -2198,10 +1985,9 @@ func lua_Gunjala_Gondi_setter(L *lua.LState, index int) int {
 
 // lua_Gurmukhi_getter 获取 Gurmukhi 字段值
 // Lua 用法: local value = obj.Gurmukhi
-func lua_Gurmukhi_getter(L *lua.LState) int {
+func lua_Gurmukhi_getter(L *lua.LState) lua.LValue {
 	var Gurmukhi = RangeTableToLuaValue(L, unicode.Gurmukhi)
-	L.Push(Gurmukhi)
-	return 1
+	return Gurmukhi
 }
 
 // lua_Gurmukhi_setter 设置 Gurmukhi 字段值
@@ -2217,10 +2003,9 @@ func lua_Gurmukhi_setter(L *lua.LState, index int) int {
 
 // lua_Han_getter 获取 Han 字段值
 // Lua 用法: local value = obj.Han
-func lua_Han_getter(L *lua.LState) int {
+func lua_Han_getter(L *lua.LState) lua.LValue {
 	var Han = RangeTableToLuaValue(L, unicode.Han)
-	L.Push(Han)
-	return 1
+	return Han
 }
 
 // lua_Han_setter 设置 Han 字段值
@@ -2236,10 +2021,9 @@ func lua_Han_setter(L *lua.LState, index int) int {
 
 // lua_Hangul_getter 获取 Hangul 字段值
 // Lua 用法: local value = obj.Hangul
-func lua_Hangul_getter(L *lua.LState) int {
+func lua_Hangul_getter(L *lua.LState) lua.LValue {
 	var Hangul = RangeTableToLuaValue(L, unicode.Hangul)
-	L.Push(Hangul)
-	return 1
+	return Hangul
 }
 
 // lua_Hangul_setter 设置 Hangul 字段值
@@ -2255,10 +2039,9 @@ func lua_Hangul_setter(L *lua.LState, index int) int {
 
 // lua_Hanifi_Rohingya_getter 获取 Hanifi_Rohingya 字段值
 // Lua 用法: local value = obj.Hanifi_Rohingya
-func lua_Hanifi_Rohingya_getter(L *lua.LState) int {
+func lua_Hanifi_Rohingya_getter(L *lua.LState) lua.LValue {
 	var Hanifi_Rohingya = RangeTableToLuaValue(L, unicode.Hanifi_Rohingya)
-	L.Push(Hanifi_Rohingya)
-	return 1
+	return Hanifi_Rohingya
 }
 
 // lua_Hanifi_Rohingya_setter 设置 Hanifi_Rohingya 字段值
@@ -2274,10 +2057,9 @@ func lua_Hanifi_Rohingya_setter(L *lua.LState, index int) int {
 
 // lua_Hanunoo_getter 获取 Hanunoo 字段值
 // Lua 用法: local value = obj.Hanunoo
-func lua_Hanunoo_getter(L *lua.LState) int {
+func lua_Hanunoo_getter(L *lua.LState) lua.LValue {
 	var Hanunoo = RangeTableToLuaValue(L, unicode.Hanunoo)
-	L.Push(Hanunoo)
-	return 1
+	return Hanunoo
 }
 
 // lua_Hanunoo_setter 设置 Hanunoo 字段值
@@ -2293,10 +2075,9 @@ func lua_Hanunoo_setter(L *lua.LState, index int) int {
 
 // lua_Hatran_getter 获取 Hatran 字段值
 // Lua 用法: local value = obj.Hatran
-func lua_Hatran_getter(L *lua.LState) int {
+func lua_Hatran_getter(L *lua.LState) lua.LValue {
 	var Hatran = RangeTableToLuaValue(L, unicode.Hatran)
-	L.Push(Hatran)
-	return 1
+	return Hatran
 }
 
 // lua_Hatran_setter 设置 Hatran 字段值
@@ -2312,10 +2093,9 @@ func lua_Hatran_setter(L *lua.LState, index int) int {
 
 // lua_Hebrew_getter 获取 Hebrew 字段值
 // Lua 用法: local value = obj.Hebrew
-func lua_Hebrew_getter(L *lua.LState) int {
+func lua_Hebrew_getter(L *lua.LState) lua.LValue {
 	var Hebrew = RangeTableToLuaValue(L, unicode.Hebrew)
-	L.Push(Hebrew)
-	return 1
+	return Hebrew
 }
 
 // lua_Hebrew_setter 设置 Hebrew 字段值
@@ -2331,10 +2111,9 @@ func lua_Hebrew_setter(L *lua.LState, index int) int {
 
 // lua_Hex_Digit_getter 获取 Hex_Digit 字段值
 // Lua 用法: local value = obj.Hex_Digit
-func lua_Hex_Digit_getter(L *lua.LState) int {
+func lua_Hex_Digit_getter(L *lua.LState) lua.LValue {
 	var Hex_Digit = RangeTableToLuaValue(L, unicode.Hex_Digit)
-	L.Push(Hex_Digit)
-	return 1
+	return Hex_Digit
 }
 
 // lua_Hex_Digit_setter 设置 Hex_Digit 字段值
@@ -2350,10 +2129,9 @@ func lua_Hex_Digit_setter(L *lua.LState, index int) int {
 
 // lua_Hiragana_getter 获取 Hiragana 字段值
 // Lua 用法: local value = obj.Hiragana
-func lua_Hiragana_getter(L *lua.LState) int {
+func lua_Hiragana_getter(L *lua.LState) lua.LValue {
 	var Hiragana = RangeTableToLuaValue(L, unicode.Hiragana)
-	L.Push(Hiragana)
-	return 1
+	return Hiragana
 }
 
 // lua_Hiragana_setter 设置 Hiragana 字段值
@@ -2369,10 +2147,9 @@ func lua_Hiragana_setter(L *lua.LState, index int) int {
 
 // lua_Hyphen_getter 获取 Hyphen 字段值
 // Lua 用法: local value = obj.Hyphen
-func lua_Hyphen_getter(L *lua.LState) int {
+func lua_Hyphen_getter(L *lua.LState) lua.LValue {
 	var Hyphen = RangeTableToLuaValue(L, unicode.Hyphen)
-	L.Push(Hyphen)
-	return 1
+	return Hyphen
 }
 
 // lua_Hyphen_setter 设置 Hyphen 字段值
@@ -2388,10 +2165,9 @@ func lua_Hyphen_setter(L *lua.LState, index int) int {
 
 // lua_IDS_Binary_Operator_getter 获取 IDS_Binary_Operator 字段值
 // Lua 用法: local value = obj.IDS_Binary_Operator
-func lua_IDS_Binary_Operator_getter(L *lua.LState) int {
+func lua_IDS_Binary_Operator_getter(L *lua.LState) lua.LValue {
 	var IDS_Binary_Operator = RangeTableToLuaValue(L, unicode.IDS_Binary_Operator)
-	L.Push(IDS_Binary_Operator)
-	return 1
+	return IDS_Binary_Operator
 }
 
 // lua_IDS_Binary_Operator_setter 设置 IDS_Binary_Operator 字段值
@@ -2407,10 +2183,9 @@ func lua_IDS_Binary_Operator_setter(L *lua.LState, index int) int {
 
 // lua_IDS_Trinary_Operator_getter 获取 IDS_Trinary_Operator 字段值
 // Lua 用法: local value = obj.IDS_Trinary_Operator
-func lua_IDS_Trinary_Operator_getter(L *lua.LState) int {
+func lua_IDS_Trinary_Operator_getter(L *lua.LState) lua.LValue {
 	var IDS_Trinary_Operator = RangeTableToLuaValue(L, unicode.IDS_Trinary_Operator)
-	L.Push(IDS_Trinary_Operator)
-	return 1
+	return IDS_Trinary_Operator
 }
 
 // lua_IDS_Trinary_Operator_setter 设置 IDS_Trinary_Operator 字段值
@@ -2426,10 +2201,9 @@ func lua_IDS_Trinary_Operator_setter(L *lua.LState, index int) int {
 
 // lua_Ideographic_getter 获取 Ideographic 字段值
 // Lua 用法: local value = obj.Ideographic
-func lua_Ideographic_getter(L *lua.LState) int {
+func lua_Ideographic_getter(L *lua.LState) lua.LValue {
 	var Ideographic = RangeTableToLuaValue(L, unicode.Ideographic)
-	L.Push(Ideographic)
-	return 1
+	return Ideographic
 }
 
 // lua_Ideographic_setter 设置 Ideographic 字段值
@@ -2445,10 +2219,9 @@ func lua_Ideographic_setter(L *lua.LState, index int) int {
 
 // lua_Imperial_Aramaic_getter 获取 Imperial_Aramaic 字段值
 // Lua 用法: local value = obj.Imperial_Aramaic
-func lua_Imperial_Aramaic_getter(L *lua.LState) int {
+func lua_Imperial_Aramaic_getter(L *lua.LState) lua.LValue {
 	var Imperial_Aramaic = RangeTableToLuaValue(L, unicode.Imperial_Aramaic)
-	L.Push(Imperial_Aramaic)
-	return 1
+	return Imperial_Aramaic
 }
 
 // lua_Imperial_Aramaic_setter 设置 Imperial_Aramaic 字段值
@@ -2464,10 +2237,9 @@ func lua_Imperial_Aramaic_setter(L *lua.LState, index int) int {
 
 // lua_Inherited_getter 获取 Inherited 字段值
 // Lua 用法: local value = obj.Inherited
-func lua_Inherited_getter(L *lua.LState) int {
+func lua_Inherited_getter(L *lua.LState) lua.LValue {
 	var Inherited = RangeTableToLuaValue(L, unicode.Inherited)
-	L.Push(Inherited)
-	return 1
+	return Inherited
 }
 
 // lua_Inherited_setter 设置 Inherited 字段值
@@ -2483,10 +2255,9 @@ func lua_Inherited_setter(L *lua.LState, index int) int {
 
 // lua_Inscriptional_Pahlavi_getter 获取 Inscriptional_Pahlavi 字段值
 // Lua 用法: local value = obj.Inscriptional_Pahlavi
-func lua_Inscriptional_Pahlavi_getter(L *lua.LState) int {
+func lua_Inscriptional_Pahlavi_getter(L *lua.LState) lua.LValue {
 	var Inscriptional_Pahlavi = RangeTableToLuaValue(L, unicode.Inscriptional_Pahlavi)
-	L.Push(Inscriptional_Pahlavi)
-	return 1
+	return Inscriptional_Pahlavi
 }
 
 // lua_Inscriptional_Pahlavi_setter 设置 Inscriptional_Pahlavi 字段值
@@ -2502,10 +2273,9 @@ func lua_Inscriptional_Pahlavi_setter(L *lua.LState, index int) int {
 
 // lua_Inscriptional_Parthian_getter 获取 Inscriptional_Parthian 字段值
 // Lua 用法: local value = obj.Inscriptional_Parthian
-func lua_Inscriptional_Parthian_getter(L *lua.LState) int {
+func lua_Inscriptional_Parthian_getter(L *lua.LState) lua.LValue {
 	var Inscriptional_Parthian = RangeTableToLuaValue(L, unicode.Inscriptional_Parthian)
-	L.Push(Inscriptional_Parthian)
-	return 1
+	return Inscriptional_Parthian
 }
 
 // lua_Inscriptional_Parthian_setter 设置 Inscriptional_Parthian 字段值
@@ -2521,10 +2291,9 @@ func lua_Inscriptional_Parthian_setter(L *lua.LState, index int) int {
 
 // lua_Javanese_getter 获取 Javanese 字段值
 // Lua 用法: local value = obj.Javanese
-func lua_Javanese_getter(L *lua.LState) int {
+func lua_Javanese_getter(L *lua.LState) lua.LValue {
 	var Javanese = RangeTableToLuaValue(L, unicode.Javanese)
-	L.Push(Javanese)
-	return 1
+	return Javanese
 }
 
 // lua_Javanese_setter 设置 Javanese 字段值
@@ -2540,10 +2309,9 @@ func lua_Javanese_setter(L *lua.LState, index int) int {
 
 // lua_Join_Control_getter 获取 Join_Control 字段值
 // Lua 用法: local value = obj.Join_Control
-func lua_Join_Control_getter(L *lua.LState) int {
+func lua_Join_Control_getter(L *lua.LState) lua.LValue {
 	var Join_Control = RangeTableToLuaValue(L, unicode.Join_Control)
-	L.Push(Join_Control)
-	return 1
+	return Join_Control
 }
 
 // lua_Join_Control_setter 设置 Join_Control 字段值
@@ -2559,10 +2327,9 @@ func lua_Join_Control_setter(L *lua.LState, index int) int {
 
 // lua_Kaithi_getter 获取 Kaithi 字段值
 // Lua 用法: local value = obj.Kaithi
-func lua_Kaithi_getter(L *lua.LState) int {
+func lua_Kaithi_getter(L *lua.LState) lua.LValue {
 	var Kaithi = RangeTableToLuaValue(L, unicode.Kaithi)
-	L.Push(Kaithi)
-	return 1
+	return Kaithi
 }
 
 // lua_Kaithi_setter 设置 Kaithi 字段值
@@ -2578,10 +2345,9 @@ func lua_Kaithi_setter(L *lua.LState, index int) int {
 
 // lua_Kannada_getter 获取 Kannada 字段值
 // Lua 用法: local value = obj.Kannada
-func lua_Kannada_getter(L *lua.LState) int {
+func lua_Kannada_getter(L *lua.LState) lua.LValue {
 	var Kannada = RangeTableToLuaValue(L, unicode.Kannada)
-	L.Push(Kannada)
-	return 1
+	return Kannada
 }
 
 // lua_Kannada_setter 设置 Kannada 字段值
@@ -2597,10 +2363,9 @@ func lua_Kannada_setter(L *lua.LState, index int) int {
 
 // lua_Katakana_getter 获取 Katakana 字段值
 // Lua 用法: local value = obj.Katakana
-func lua_Katakana_getter(L *lua.LState) int {
+func lua_Katakana_getter(L *lua.LState) lua.LValue {
 	var Katakana = RangeTableToLuaValue(L, unicode.Katakana)
-	L.Push(Katakana)
-	return 1
+	return Katakana
 }
 
 // lua_Katakana_setter 设置 Katakana 字段值
@@ -2616,10 +2381,9 @@ func lua_Katakana_setter(L *lua.LState, index int) int {
 
 // lua_Kawi_getter 获取 Kawi 字段值
 // Lua 用法: local value = obj.Kawi
-func lua_Kawi_getter(L *lua.LState) int {
+func lua_Kawi_getter(L *lua.LState) lua.LValue {
 	var Kawi = RangeTableToLuaValue(L, unicode.Kawi)
-	L.Push(Kawi)
-	return 1
+	return Kawi
 }
 
 // lua_Kawi_setter 设置 Kawi 字段值
@@ -2635,10 +2399,9 @@ func lua_Kawi_setter(L *lua.LState, index int) int {
 
 // lua_Kayah_Li_getter 获取 Kayah_Li 字段值
 // Lua 用法: local value = obj.Kayah_Li
-func lua_Kayah_Li_getter(L *lua.LState) int {
+func lua_Kayah_Li_getter(L *lua.LState) lua.LValue {
 	var Kayah_Li = RangeTableToLuaValue(L, unicode.Kayah_Li)
-	L.Push(Kayah_Li)
-	return 1
+	return Kayah_Li
 }
 
 // lua_Kayah_Li_setter 设置 Kayah_Li 字段值
@@ -2654,10 +2417,9 @@ func lua_Kayah_Li_setter(L *lua.LState, index int) int {
 
 // lua_Kharoshthi_getter 获取 Kharoshthi 字段值
 // Lua 用法: local value = obj.Kharoshthi
-func lua_Kharoshthi_getter(L *lua.LState) int {
+func lua_Kharoshthi_getter(L *lua.LState) lua.LValue {
 	var Kharoshthi = RangeTableToLuaValue(L, unicode.Kharoshthi)
-	L.Push(Kharoshthi)
-	return 1
+	return Kharoshthi
 }
 
 // lua_Kharoshthi_setter 设置 Kharoshthi 字段值
@@ -2673,10 +2435,9 @@ func lua_Kharoshthi_setter(L *lua.LState, index int) int {
 
 // lua_Khitan_Small_Script_getter 获取 Khitan_Small_Script 字段值
 // Lua 用法: local value = obj.Khitan_Small_Script
-func lua_Khitan_Small_Script_getter(L *lua.LState) int {
+func lua_Khitan_Small_Script_getter(L *lua.LState) lua.LValue {
 	var Khitan_Small_Script = RangeTableToLuaValue(L, unicode.Khitan_Small_Script)
-	L.Push(Khitan_Small_Script)
-	return 1
+	return Khitan_Small_Script
 }
 
 // lua_Khitan_Small_Script_setter 设置 Khitan_Small_Script 字段值
@@ -2692,10 +2453,9 @@ func lua_Khitan_Small_Script_setter(L *lua.LState, index int) int {
 
 // lua_Khmer_getter 获取 Khmer 字段值
 // Lua 用法: local value = obj.Khmer
-func lua_Khmer_getter(L *lua.LState) int {
+func lua_Khmer_getter(L *lua.LState) lua.LValue {
 	var Khmer = RangeTableToLuaValue(L, unicode.Khmer)
-	L.Push(Khmer)
-	return 1
+	return Khmer
 }
 
 // lua_Khmer_setter 设置 Khmer 字段值
@@ -2711,10 +2471,9 @@ func lua_Khmer_setter(L *lua.LState, index int) int {
 
 // lua_Khojki_getter 获取 Khojki 字段值
 // Lua 用法: local value = obj.Khojki
-func lua_Khojki_getter(L *lua.LState) int {
+func lua_Khojki_getter(L *lua.LState) lua.LValue {
 	var Khojki = RangeTableToLuaValue(L, unicode.Khojki)
-	L.Push(Khojki)
-	return 1
+	return Khojki
 }
 
 // lua_Khojki_setter 设置 Khojki 字段值
@@ -2730,10 +2489,9 @@ func lua_Khojki_setter(L *lua.LState, index int) int {
 
 // lua_Khudawadi_getter 获取 Khudawadi 字段值
 // Lua 用法: local value = obj.Khudawadi
-func lua_Khudawadi_getter(L *lua.LState) int {
+func lua_Khudawadi_getter(L *lua.LState) lua.LValue {
 	var Khudawadi = RangeTableToLuaValue(L, unicode.Khudawadi)
-	L.Push(Khudawadi)
-	return 1
+	return Khudawadi
 }
 
 // lua_Khudawadi_setter 设置 Khudawadi 字段值
@@ -2749,10 +2507,9 @@ func lua_Khudawadi_setter(L *lua.LState, index int) int {
 
 // lua_L_getter 获取 L 字段值
 // Lua 用法: local value = obj.L
-func lua_L_getter(L *lua.LState) int {
+func lua_L_getter(L *lua.LState) lua.LValue {
 	var _L = RangeTableToLuaValue(L, unicode.L)
-	L.Push(_L)
-	return 1
+	return _L
 }
 
 // lua_L_setter 设置 L 字段值
@@ -2768,10 +2525,9 @@ func lua_L_setter(L *lua.LState, index int) int {
 
 // lua_Lao_getter 获取 Lao 字段值
 // Lua 用法: local value = obj.Lao
-func lua_Lao_getter(L *lua.LState) int {
+func lua_Lao_getter(L *lua.LState) lua.LValue {
 	var Lao = RangeTableToLuaValue(L, unicode.Lao)
-	L.Push(Lao)
-	return 1
+	return Lao
 }
 
 // lua_Lao_setter 设置 Lao 字段值
@@ -2787,10 +2543,9 @@ func lua_Lao_setter(L *lua.LState, index int) int {
 
 // lua_Latin_getter 获取 Latin 字段值
 // Lua 用法: local value = obj.Latin
-func lua_Latin_getter(L *lua.LState) int {
+func lua_Latin_getter(L *lua.LState) lua.LValue {
 	var Latin = RangeTableToLuaValue(L, unicode.Latin)
-	L.Push(Latin)
-	return 1
+	return Latin
 }
 
 // lua_Latin_setter 设置 Latin 字段值
@@ -2806,10 +2561,9 @@ func lua_Latin_setter(L *lua.LState, index int) int {
 
 // lua_Lepcha_getter 获取 Lepcha 字段值
 // Lua 用法: local value = obj.Lepcha
-func lua_Lepcha_getter(L *lua.LState) int {
+func lua_Lepcha_getter(L *lua.LState) lua.LValue {
 	var Lepcha = RangeTableToLuaValue(L, unicode.Lepcha)
-	L.Push(Lepcha)
-	return 1
+	return Lepcha
 }
 
 // lua_Lepcha_setter 设置 Lepcha 字段值
@@ -2825,10 +2579,9 @@ func lua_Lepcha_setter(L *lua.LState, index int) int {
 
 // lua_Letter_getter 获取 Letter 字段值
 // Lua 用法: local value = obj.Letter
-func lua_Letter_getter(L *lua.LState) int {
+func lua_Letter_getter(L *lua.LState) lua.LValue {
 	var Letter = RangeTableToLuaValue(L, unicode.Letter)
-	L.Push(Letter)
-	return 1
+	return Letter
 }
 
 // lua_Letter_setter 设置 Letter 字段值
@@ -2844,10 +2597,9 @@ func lua_Letter_setter(L *lua.LState, index int) int {
 
 // lua_Limbu_getter 获取 Limbu 字段值
 // Lua 用法: local value = obj.Limbu
-func lua_Limbu_getter(L *lua.LState) int {
+func lua_Limbu_getter(L *lua.LState) lua.LValue {
 	var Limbu = RangeTableToLuaValue(L, unicode.Limbu)
-	L.Push(Limbu)
-	return 1
+	return Limbu
 }
 
 // lua_Limbu_setter 设置 Limbu 字段值
@@ -2863,10 +2615,9 @@ func lua_Limbu_setter(L *lua.LState, index int) int {
 
 // lua_Linear_A_getter 获取 Linear_A 字段值
 // Lua 用法: local value = obj.Linear_A
-func lua_Linear_A_getter(L *lua.LState) int {
+func lua_Linear_A_getter(L *lua.LState) lua.LValue {
 	var Linear_A = RangeTableToLuaValue(L, unicode.Linear_A)
-	L.Push(Linear_A)
-	return 1
+	return Linear_A
 }
 
 // lua_Linear_A_setter 设置 Linear_A 字段值
@@ -2882,10 +2633,9 @@ func lua_Linear_A_setter(L *lua.LState, index int) int {
 
 // lua_Linear_B_getter 获取 Linear_B 字段值
 // Lua 用法: local value = obj.Linear_B
-func lua_Linear_B_getter(L *lua.LState) int {
+func lua_Linear_B_getter(L *lua.LState) lua.LValue {
 	var Linear_B = RangeTableToLuaValue(L, unicode.Linear_B)
-	L.Push(Linear_B)
-	return 1
+	return Linear_B
 }
 
 // lua_Linear_B_setter 设置 Linear_B 字段值
@@ -2901,10 +2651,9 @@ func lua_Linear_B_setter(L *lua.LState, index int) int {
 
 // lua_Lisu_getter 获取 Lisu 字段值
 // Lua 用法: local value = obj.Lisu
-func lua_Lisu_getter(L *lua.LState) int {
+func lua_Lisu_getter(L *lua.LState) lua.LValue {
 	var Lisu = RangeTableToLuaValue(L, unicode.Lisu)
-	L.Push(Lisu)
-	return 1
+	return Lisu
 }
 
 // lua_Lisu_setter 设置 Lisu 字段值
@@ -2920,10 +2669,9 @@ func lua_Lisu_setter(L *lua.LState, index int) int {
 
 // lua_Ll_getter 获取 Ll 字段值
 // Lua 用法: local value = obj.Ll
-func lua_Ll_getter(L *lua.LState) int {
+func lua_Ll_getter(L *lua.LState) lua.LValue {
 	var Ll = RangeTableToLuaValue(L, unicode.Ll)
-	L.Push(Ll)
-	return 1
+	return Ll
 }
 
 // lua_Ll_setter 设置 Ll 字段值
@@ -2939,10 +2687,9 @@ func lua_Ll_setter(L *lua.LState, index int) int {
 
 // lua_Lm_getter 获取 Lm 字段值
 // Lua 用法: local value = obj.Lm
-func lua_Lm_getter(L *lua.LState) int {
+func lua_Lm_getter(L *lua.LState) lua.LValue {
 	var Lm = RangeTableToLuaValue(L, unicode.Lm)
-	L.Push(Lm)
-	return 1
+	return Lm
 }
 
 // lua_Lm_setter 设置 Lm 字段值
@@ -2958,10 +2705,9 @@ func lua_Lm_setter(L *lua.LState, index int) int {
 
 // lua_Lo_getter 获取 Lo 字段值
 // Lua 用法: local value = obj.Lo
-func lua_Lo_getter(L *lua.LState) int {
+func lua_Lo_getter(L *lua.LState) lua.LValue {
 	var Lo = RangeTableToLuaValue(L, unicode.Lo)
-	L.Push(Lo)
-	return 1
+	return Lo
 }
 
 // lua_Lo_setter 设置 Lo 字段值
@@ -2977,10 +2723,9 @@ func lua_Lo_setter(L *lua.LState, index int) int {
 
 // lua_Logical_Order_Exception_getter 获取 Logical_Order_Exception 字段值
 // Lua 用法: local value = obj.Logical_Order_Exception
-func lua_Logical_Order_Exception_getter(L *lua.LState) int {
+func lua_Logical_Order_Exception_getter(L *lua.LState) lua.LValue {
 	var Logical_Order_Exception = RangeTableToLuaValue(L, unicode.Logical_Order_Exception)
-	L.Push(Logical_Order_Exception)
-	return 1
+	return Logical_Order_Exception
 }
 
 // lua_Logical_Order_Exception_setter 设置 Logical_Order_Exception 字段值
@@ -2996,10 +2741,9 @@ func lua_Logical_Order_Exception_setter(L *lua.LState, index int) int {
 
 // lua_Lower_getter 获取 Lower 字段值
 // Lua 用法: local value = obj.Lower
-func lua_Lower_getter(L *lua.LState) int {
+func lua_Lower_getter(L *lua.LState) lua.LValue {
 	var Lower = RangeTableToLuaValue(L, unicode.Lower)
-	L.Push(Lower)
-	return 1
+	return Lower
 }
 
 // lua_Lower_setter 设置 Lower 字段值
@@ -3015,10 +2759,9 @@ func lua_Lower_setter(L *lua.LState, index int) int {
 
 // lua_Lt_getter 获取 Lt 字段值
 // Lua 用法: local value = obj.Lt
-func lua_Lt_getter(L *lua.LState) int {
+func lua_Lt_getter(L *lua.LState) lua.LValue {
 	var Lt = RangeTableToLuaValue(L, unicode.Lt)
-	L.Push(Lt)
-	return 1
+	return Lt
 }
 
 // lua_Lt_setter 设置 Lt 字段值
@@ -3034,10 +2777,9 @@ func lua_Lt_setter(L *lua.LState, index int) int {
 
 // lua_Lu_getter 获取 Lu 字段值
 // Lua 用法: local value = obj.Lu
-func lua_Lu_getter(L *lua.LState) int {
+func lua_Lu_getter(L *lua.LState) lua.LValue {
 	var Lu = RangeTableToLuaValue(L, unicode.Lu)
-	L.Push(Lu)
-	return 1
+	return Lu
 }
 
 // lua_Lu_setter 设置 Lu 字段值
@@ -3053,10 +2795,9 @@ func lua_Lu_setter(L *lua.LState, index int) int {
 
 // lua_Lycian_getter 获取 Lycian 字段值
 // Lua 用法: local value = obj.Lycian
-func lua_Lycian_getter(L *lua.LState) int {
+func lua_Lycian_getter(L *lua.LState) lua.LValue {
 	var Lycian = RangeTableToLuaValue(L, unicode.Lycian)
-	L.Push(Lycian)
-	return 1
+	return Lycian
 }
 
 // lua_Lycian_setter 设置 Lycian 字段值
@@ -3072,10 +2813,9 @@ func lua_Lycian_setter(L *lua.LState, index int) int {
 
 // lua_Lydian_getter 获取 Lydian 字段值
 // Lua 用法: local value = obj.Lydian
-func lua_Lydian_getter(L *lua.LState) int {
+func lua_Lydian_getter(L *lua.LState) lua.LValue {
 	var Lydian = RangeTableToLuaValue(L, unicode.Lydian)
-	L.Push(Lydian)
-	return 1
+	return Lydian
 }
 
 // lua_Lydian_setter 设置 Lydian 字段值
@@ -3091,10 +2831,9 @@ func lua_Lydian_setter(L *lua.LState, index int) int {
 
 // lua_M_getter 获取 M 字段值
 // Lua 用法: local value = obj.M
-func lua_M_getter(L *lua.LState) int {
+func lua_M_getter(L *lua.LState) lua.LValue {
 	var M = RangeTableToLuaValue(L, unicode.M)
-	L.Push(M)
-	return 1
+	return M
 }
 
 // lua_M_setter 设置 M 字段值
@@ -3110,10 +2849,9 @@ func lua_M_setter(L *lua.LState, index int) int {
 
 // lua_Mahajani_getter 获取 Mahajani 字段值
 // Lua 用法: local value = obj.Mahajani
-func lua_Mahajani_getter(L *lua.LState) int {
+func lua_Mahajani_getter(L *lua.LState) lua.LValue {
 	var Mahajani = RangeTableToLuaValue(L, unicode.Mahajani)
-	L.Push(Mahajani)
-	return 1
+	return Mahajani
 }
 
 // lua_Mahajani_setter 设置 Mahajani 字段值
@@ -3129,10 +2867,9 @@ func lua_Mahajani_setter(L *lua.LState, index int) int {
 
 // lua_Makasar_getter 获取 Makasar 字段值
 // Lua 用法: local value = obj.Makasar
-func lua_Makasar_getter(L *lua.LState) int {
+func lua_Makasar_getter(L *lua.LState) lua.LValue {
 	var Makasar = RangeTableToLuaValue(L, unicode.Makasar)
-	L.Push(Makasar)
-	return 1
+	return Makasar
 }
 
 // lua_Makasar_setter 设置 Makasar 字段值
@@ -3148,10 +2885,9 @@ func lua_Makasar_setter(L *lua.LState, index int) int {
 
 // lua_Malayalam_getter 获取 Malayalam 字段值
 // Lua 用法: local value = obj.Malayalam
-func lua_Malayalam_getter(L *lua.LState) int {
+func lua_Malayalam_getter(L *lua.LState) lua.LValue {
 	var Malayalam = RangeTableToLuaValue(L, unicode.Malayalam)
-	L.Push(Malayalam)
-	return 1
+	return Malayalam
 }
 
 // lua_Malayalam_setter 设置 Malayalam 字段值
@@ -3167,10 +2903,9 @@ func lua_Malayalam_setter(L *lua.LState, index int) int {
 
 // lua_Mandaic_getter 获取 Mandaic 字段值
 // Lua 用法: local value = obj.Mandaic
-func lua_Mandaic_getter(L *lua.LState) int {
+func lua_Mandaic_getter(L *lua.LState) lua.LValue {
 	var Mandaic = RangeTableToLuaValue(L, unicode.Mandaic)
-	L.Push(Mandaic)
-	return 1
+	return Mandaic
 }
 
 // lua_Mandaic_setter 设置 Mandaic 字段值
@@ -3186,10 +2921,9 @@ func lua_Mandaic_setter(L *lua.LState, index int) int {
 
 // lua_Manichaean_getter 获取 Manichaean 字段值
 // Lua 用法: local value = obj.Manichaean
-func lua_Manichaean_getter(L *lua.LState) int {
+func lua_Manichaean_getter(L *lua.LState) lua.LValue {
 	var Manichaean = RangeTableToLuaValue(L, unicode.Manichaean)
-	L.Push(Manichaean)
-	return 1
+	return Manichaean
 }
 
 // lua_Manichaean_setter 设置 Manichaean 字段值
@@ -3205,10 +2939,9 @@ func lua_Manichaean_setter(L *lua.LState, index int) int {
 
 // lua_Marchen_getter 获取 Marchen 字段值
 // Lua 用法: local value = obj.Marchen
-func lua_Marchen_getter(L *lua.LState) int {
+func lua_Marchen_getter(L *lua.LState) lua.LValue {
 	var Marchen = RangeTableToLuaValue(L, unicode.Marchen)
-	L.Push(Marchen)
-	return 1
+	return Marchen
 }
 
 // lua_Marchen_setter 设置 Marchen 字段值
@@ -3224,10 +2957,9 @@ func lua_Marchen_setter(L *lua.LState, index int) int {
 
 // lua_Mark_getter 获取 Mark 字段值
 // Lua 用法: local value = obj.Mark
-func lua_Mark_getter(L *lua.LState) int {
+func lua_Mark_getter(L *lua.LState) lua.LValue {
 	var Mark = RangeTableToLuaValue(L, unicode.Mark)
-	L.Push(Mark)
-	return 1
+	return Mark
 }
 
 // lua_Mark_setter 设置 Mark 字段值
@@ -3243,10 +2975,9 @@ func lua_Mark_setter(L *lua.LState, index int) int {
 
 // lua_Masaram_Gondi_getter 获取 Masaram_Gondi 字段值
 // Lua 用法: local value = obj.Masaram_Gondi
-func lua_Masaram_Gondi_getter(L *lua.LState) int {
+func lua_Masaram_Gondi_getter(L *lua.LState) lua.LValue {
 	var Masaram_Gondi = RangeTableToLuaValue(L, unicode.Masaram_Gondi)
-	L.Push(Masaram_Gondi)
-	return 1
+	return Masaram_Gondi
 }
 
 // lua_Masaram_Gondi_setter 设置 Masaram_Gondi 字段值
@@ -3262,10 +2993,9 @@ func lua_Masaram_Gondi_setter(L *lua.LState, index int) int {
 
 // lua_Mc_getter 获取 Mc 字段值
 // Lua 用法: local value = obj.Mc
-func lua_Mc_getter(L *lua.LState) int {
+func lua_Mc_getter(L *lua.LState) lua.LValue {
 	var Mc = RangeTableToLuaValue(L, unicode.Mc)
-	L.Push(Mc)
-	return 1
+	return Mc
 }
 
 // lua_Mc_setter 设置 Mc 字段值
@@ -3281,10 +3011,9 @@ func lua_Mc_setter(L *lua.LState, index int) int {
 
 // lua_Me_getter 获取 Me 字段值
 // Lua 用法: local value = obj.Me
-func lua_Me_getter(L *lua.LState) int {
+func lua_Me_getter(L *lua.LState) lua.LValue {
 	var Me = RangeTableToLuaValue(L, unicode.Me)
-	L.Push(Me)
-	return 1
+	return Me
 }
 
 // lua_Me_setter 设置 Me 字段值
@@ -3300,10 +3029,9 @@ func lua_Me_setter(L *lua.LState, index int) int {
 
 // lua_Medefaidrin_getter 获取 Medefaidrin 字段值
 // Lua 用法: local value = obj.Medefaidrin
-func lua_Medefaidrin_getter(L *lua.LState) int {
+func lua_Medefaidrin_getter(L *lua.LState) lua.LValue {
 	var Medefaidrin = RangeTableToLuaValue(L, unicode.Medefaidrin)
-	L.Push(Medefaidrin)
-	return 1
+	return Medefaidrin
 }
 
 // lua_Medefaidrin_setter 设置 Medefaidrin 字段值
@@ -3319,10 +3047,9 @@ func lua_Medefaidrin_setter(L *lua.LState, index int) int {
 
 // lua_Meetei_Mayek_getter 获取 Meetei_Mayek 字段值
 // Lua 用法: local value = obj.Meetei_Mayek
-func lua_Meetei_Mayek_getter(L *lua.LState) int {
+func lua_Meetei_Mayek_getter(L *lua.LState) lua.LValue {
 	var Meetei_Mayek = RangeTableToLuaValue(L, unicode.Meetei_Mayek)
-	L.Push(Meetei_Mayek)
-	return 1
+	return Meetei_Mayek
 }
 
 // lua_Meetei_Mayek_setter 设置 Meetei_Mayek 字段值
@@ -3338,10 +3065,9 @@ func lua_Meetei_Mayek_setter(L *lua.LState, index int) int {
 
 // lua_Mende_Kikakui_getter 获取 Mende_Kikakui 字段值
 // Lua 用法: local value = obj.Mende_Kikakui
-func lua_Mende_Kikakui_getter(L *lua.LState) int {
+func lua_Mende_Kikakui_getter(L *lua.LState) lua.LValue {
 	var Mende_Kikakui = RangeTableToLuaValue(L, unicode.Mende_Kikakui)
-	L.Push(Mende_Kikakui)
-	return 1
+	return Mende_Kikakui
 }
 
 // lua_Mende_Kikakui_setter 设置 Mende_Kikakui 字段值
@@ -3357,10 +3083,9 @@ func lua_Mende_Kikakui_setter(L *lua.LState, index int) int {
 
 // lua_Meroitic_Cursive_getter 获取 Meroitic_Cursive 字段值
 // Lua 用法: local value = obj.Meroitic_Cursive
-func lua_Meroitic_Cursive_getter(L *lua.LState) int {
+func lua_Meroitic_Cursive_getter(L *lua.LState) lua.LValue {
 	var Meroitic_Cursive = RangeTableToLuaValue(L, unicode.Meroitic_Cursive)
-	L.Push(Meroitic_Cursive)
-	return 1
+	return Meroitic_Cursive
 }
 
 // lua_Meroitic_Cursive_setter 设置 Meroitic_Cursive 字段值
@@ -3376,10 +3101,9 @@ func lua_Meroitic_Cursive_setter(L *lua.LState, index int) int {
 
 // lua_Meroitic_Hieroglyphs_getter 获取 Meroitic_Hieroglyphs 字段值
 // Lua 用法: local value = obj.Meroitic_Hieroglyphs
-func lua_Meroitic_Hieroglyphs_getter(L *lua.LState) int {
+func lua_Meroitic_Hieroglyphs_getter(L *lua.LState) lua.LValue {
 	var Meroitic_Hieroglyphs = RangeTableToLuaValue(L, unicode.Meroitic_Hieroglyphs)
-	L.Push(Meroitic_Hieroglyphs)
-	return 1
+	return Meroitic_Hieroglyphs
 }
 
 // lua_Meroitic_Hieroglyphs_setter 设置 Meroitic_Hieroglyphs 字段值
@@ -3395,10 +3119,9 @@ func lua_Meroitic_Hieroglyphs_setter(L *lua.LState, index int) int {
 
 // lua_Miao_getter 获取 Miao 字段值
 // Lua 用法: local value = obj.Miao
-func lua_Miao_getter(L *lua.LState) int {
+func lua_Miao_getter(L *lua.LState) lua.LValue {
 	var Miao = RangeTableToLuaValue(L, unicode.Miao)
-	L.Push(Miao)
-	return 1
+	return Miao
 }
 
 // lua_Miao_setter 设置 Miao 字段值
@@ -3414,10 +3137,9 @@ func lua_Miao_setter(L *lua.LState, index int) int {
 
 // lua_Mn_getter 获取 Mn 字段值
 // Lua 用法: local value = obj.Mn
-func lua_Mn_getter(L *lua.LState) int {
+func lua_Mn_getter(L *lua.LState) lua.LValue {
 	var Mn = RangeTableToLuaValue(L, unicode.Mn)
-	L.Push(Mn)
-	return 1
+	return Mn
 }
 
 // lua_Mn_setter 设置 Mn 字段值
@@ -3433,10 +3155,9 @@ func lua_Mn_setter(L *lua.LState, index int) int {
 
 // lua_Modi_getter 获取 Modi 字段值
 // Lua 用法: local value = obj.Modi
-func lua_Modi_getter(L *lua.LState) int {
+func lua_Modi_getter(L *lua.LState) lua.LValue {
 	var Modi = RangeTableToLuaValue(L, unicode.Modi)
-	L.Push(Modi)
-	return 1
+	return Modi
 }
 
 // lua_Modi_setter 设置 Modi 字段值
@@ -3452,10 +3173,9 @@ func lua_Modi_setter(L *lua.LState, index int) int {
 
 // lua_Mongolian_getter 获取 Mongolian 字段值
 // Lua 用法: local value = obj.Mongolian
-func lua_Mongolian_getter(L *lua.LState) int {
+func lua_Mongolian_getter(L *lua.LState) lua.LValue {
 	var Mongolian = RangeTableToLuaValue(L, unicode.Mongolian)
-	L.Push(Mongolian)
-	return 1
+	return Mongolian
 }
 
 // lua_Mongolian_setter 设置 Mongolian 字段值
@@ -3471,10 +3191,9 @@ func lua_Mongolian_setter(L *lua.LState, index int) int {
 
 // lua_Mro_getter 获取 Mro 字段值
 // Lua 用法: local value = obj.Mro
-func lua_Mro_getter(L *lua.LState) int {
+func lua_Mro_getter(L *lua.LState) lua.LValue {
 	var Mro = RangeTableToLuaValue(L, unicode.Mro)
-	L.Push(Mro)
-	return 1
+	return Mro
 }
 
 // lua_Mro_setter 设置 Mro 字段值
@@ -3490,10 +3209,9 @@ func lua_Mro_setter(L *lua.LState, index int) int {
 
 // lua_Multani_getter 获取 Multani 字段值
 // Lua 用法: local value = obj.Multani
-func lua_Multani_getter(L *lua.LState) int {
+func lua_Multani_getter(L *lua.LState) lua.LValue {
 	var Multani = RangeTableToLuaValue(L, unicode.Multani)
-	L.Push(Multani)
-	return 1
+	return Multani
 }
 
 // lua_Multani_setter 设置 Multani 字段值
@@ -3509,10 +3227,9 @@ func lua_Multani_setter(L *lua.LState, index int) int {
 
 // lua_Myanmar_getter 获取 Myanmar 字段值
 // Lua 用法: local value = obj.Myanmar
-func lua_Myanmar_getter(L *lua.LState) int {
+func lua_Myanmar_getter(L *lua.LState) lua.LValue {
 	var Myanmar = RangeTableToLuaValue(L, unicode.Myanmar)
-	L.Push(Myanmar)
-	return 1
+	return Myanmar
 }
 
 // lua_Myanmar_setter 设置 Myanmar 字段值
@@ -3528,10 +3245,9 @@ func lua_Myanmar_setter(L *lua.LState, index int) int {
 
 // lua_N_getter 获取 N 字段值
 // Lua 用法: local value = obj.N
-func lua_N_getter(L *lua.LState) int {
+func lua_N_getter(L *lua.LState) lua.LValue {
 	var N = RangeTableToLuaValue(L, unicode.N)
-	L.Push(N)
-	return 1
+	return N
 }
 
 // lua_N_setter 设置 N 字段值
@@ -3547,10 +3263,9 @@ func lua_N_setter(L *lua.LState, index int) int {
 
 // lua_Nabataean_getter 获取 Nabataean 字段值
 // Lua 用法: local value = obj.Nabataean
-func lua_Nabataean_getter(L *lua.LState) int {
+func lua_Nabataean_getter(L *lua.LState) lua.LValue {
 	var Nabataean = RangeTableToLuaValue(L, unicode.Nabataean)
-	L.Push(Nabataean)
-	return 1
+	return Nabataean
 }
 
 // lua_Nabataean_setter 设置 Nabataean 字段值
@@ -3566,10 +3281,9 @@ func lua_Nabataean_setter(L *lua.LState, index int) int {
 
 // lua_Nag_Mundari_getter 获取 Nag_Mundari 字段值
 // Lua 用法: local value = obj.Nag_Mundari
-func lua_Nag_Mundari_getter(L *lua.LState) int {
+func lua_Nag_Mundari_getter(L *lua.LState) lua.LValue {
 	var Nag_Mundari = RangeTableToLuaValue(L, unicode.Nag_Mundari)
-	L.Push(Nag_Mundari)
-	return 1
+	return Nag_Mundari
 }
 
 // lua_Nag_Mundari_setter 设置 Nag_Mundari 字段值
@@ -3585,10 +3299,9 @@ func lua_Nag_Mundari_setter(L *lua.LState, index int) int {
 
 // lua_Nandinagari_getter 获取 Nandinagari 字段值
 // Lua 用法: local value = obj.Nandinagari
-func lua_Nandinagari_getter(L *lua.LState) int {
+func lua_Nandinagari_getter(L *lua.LState) lua.LValue {
 	var Nandinagari = RangeTableToLuaValue(L, unicode.Nandinagari)
-	L.Push(Nandinagari)
-	return 1
+	return Nandinagari
 }
 
 // lua_Nandinagari_setter 设置 Nandinagari 字段值
@@ -3604,10 +3317,9 @@ func lua_Nandinagari_setter(L *lua.LState, index int) int {
 
 // lua_Nd_getter 获取 Nd 字段值
 // Lua 用法: local value = obj.Nd
-func lua_Nd_getter(L *lua.LState) int {
+func lua_Nd_getter(L *lua.LState) lua.LValue {
 	var Nd = RangeTableToLuaValue(L, unicode.Nd)
-	L.Push(Nd)
-	return 1
+	return Nd
 }
 
 // lua_Nd_setter 设置 Nd 字段值
@@ -3623,10 +3335,9 @@ func lua_Nd_setter(L *lua.LState, index int) int {
 
 // lua_New_Tai_Lue_getter 获取 New_Tai_Lue 字段值
 // Lua 用法: local value = obj.New_Tai_Lue
-func lua_New_Tai_Lue_getter(L *lua.LState) int {
+func lua_New_Tai_Lue_getter(L *lua.LState) lua.LValue {
 	var New_Tai_Lue = RangeTableToLuaValue(L, unicode.New_Tai_Lue)
-	L.Push(New_Tai_Lue)
-	return 1
+	return New_Tai_Lue
 }
 
 // lua_New_Tai_Lue_setter 设置 New_Tai_Lue 字段值
@@ -3642,10 +3353,9 @@ func lua_New_Tai_Lue_setter(L *lua.LState, index int) int {
 
 // lua_Newa_getter 获取 Newa 字段值
 // Lua 用法: local value = obj.Newa
-func lua_Newa_getter(L *lua.LState) int {
+func lua_Newa_getter(L *lua.LState) lua.LValue {
 	var Newa = RangeTableToLuaValue(L, unicode.Newa)
-	L.Push(Newa)
-	return 1
+	return Newa
 }
 
 // lua_Newa_setter 设置 Newa 字段值
@@ -3661,10 +3371,9 @@ func lua_Newa_setter(L *lua.LState, index int) int {
 
 // lua_Nko_getter 获取 Nko 字段值
 // Lua 用法: local value = obj.Nko
-func lua_Nko_getter(L *lua.LState) int {
+func lua_Nko_getter(L *lua.LState) lua.LValue {
 	var Nko = RangeTableToLuaValue(L, unicode.Nko)
-	L.Push(Nko)
-	return 1
+	return Nko
 }
 
 // lua_Nko_setter 设置 Nko 字段值
@@ -3680,10 +3389,9 @@ func lua_Nko_setter(L *lua.LState, index int) int {
 
 // lua_Nl_getter 获取 Nl 字段值
 // Lua 用法: local value = obj.Nl
-func lua_Nl_getter(L *lua.LState) int {
+func lua_Nl_getter(L *lua.LState) lua.LValue {
 	var Nl = RangeTableToLuaValue(L, unicode.Nl)
-	L.Push(Nl)
-	return 1
+	return Nl
 }
 
 // lua_Nl_setter 设置 Nl 字段值
@@ -3699,10 +3407,9 @@ func lua_Nl_setter(L *lua.LState, index int) int {
 
 // lua_No_getter 获取 No 字段值
 // Lua 用法: local value = obj.No
-func lua_No_getter(L *lua.LState) int {
+func lua_No_getter(L *lua.LState) lua.LValue {
 	var No = RangeTableToLuaValue(L, unicode.No)
-	L.Push(No)
-	return 1
+	return No
 }
 
 // lua_No_setter 设置 No 字段值
@@ -3718,10 +3425,9 @@ func lua_No_setter(L *lua.LState, index int) int {
 
 // lua_Noncharacter_Code_Point_getter 获取 Noncharacter_Code_Point 字段值
 // Lua 用法: local value = obj.Noncharacter_Code_Point
-func lua_Noncharacter_Code_Point_getter(L *lua.LState) int {
+func lua_Noncharacter_Code_Point_getter(L *lua.LState) lua.LValue {
 	var Noncharacter_Code_Point = RangeTableToLuaValue(L, unicode.Noncharacter_Code_Point)
-	L.Push(Noncharacter_Code_Point)
-	return 1
+	return Noncharacter_Code_Point
 }
 
 // lua_Noncharacter_Code_Point_setter 设置 Noncharacter_Code_Point 字段值
@@ -3737,10 +3443,9 @@ func lua_Noncharacter_Code_Point_setter(L *lua.LState, index int) int {
 
 // lua_Number_getter 获取 Number 字段值
 // Lua 用法: local value = obj.Number
-func lua_Number_getter(L *lua.LState) int {
+func lua_Number_getter(L *lua.LState) lua.LValue {
 	var Number = RangeTableToLuaValue(L, unicode.Number)
-	L.Push(Number)
-	return 1
+	return Number
 }
 
 // lua_Number_setter 设置 Number 字段值
@@ -3756,10 +3461,9 @@ func lua_Number_setter(L *lua.LState, index int) int {
 
 // lua_Nushu_getter 获取 Nushu 字段值
 // Lua 用法: local value = obj.Nushu
-func lua_Nushu_getter(L *lua.LState) int {
+func lua_Nushu_getter(L *lua.LState) lua.LValue {
 	var Nushu = RangeTableToLuaValue(L, unicode.Nushu)
-	L.Push(Nushu)
-	return 1
+	return Nushu
 }
 
 // lua_Nushu_setter 设置 Nushu 字段值
@@ -3775,10 +3479,9 @@ func lua_Nushu_setter(L *lua.LState, index int) int {
 
 // lua_Nyiakeng_Puachue_Hmong_getter 获取 Nyiakeng_Puachue_Hmong 字段值
 // Lua 用法: local value = obj.Nyiakeng_Puachue_Hmong
-func lua_Nyiakeng_Puachue_Hmong_getter(L *lua.LState) int {
+func lua_Nyiakeng_Puachue_Hmong_getter(L *lua.LState) lua.LValue {
 	var Nyiakeng_Puachue_Hmong = RangeTableToLuaValue(L, unicode.Nyiakeng_Puachue_Hmong)
-	L.Push(Nyiakeng_Puachue_Hmong)
-	return 1
+	return Nyiakeng_Puachue_Hmong
 }
 
 // lua_Nyiakeng_Puachue_Hmong_setter 设置 Nyiakeng_Puachue_Hmong 字段值
@@ -3794,10 +3497,9 @@ func lua_Nyiakeng_Puachue_Hmong_setter(L *lua.LState, index int) int {
 
 // lua_Ogham_getter 获取 Ogham 字段值
 // Lua 用法: local value = obj.Ogham
-func lua_Ogham_getter(L *lua.LState) int {
+func lua_Ogham_getter(L *lua.LState) lua.LValue {
 	var Ogham = RangeTableToLuaValue(L, unicode.Ogham)
-	L.Push(Ogham)
-	return 1
+	return Ogham
 }
 
 // lua_Ogham_setter 设置 Ogham 字段值
@@ -3813,10 +3515,9 @@ func lua_Ogham_setter(L *lua.LState, index int) int {
 
 // lua_Ol_Chiki_getter 获取 Ol_Chiki 字段值
 // Lua 用法: local value = obj.Ol_Chiki
-func lua_Ol_Chiki_getter(L *lua.LState) int {
+func lua_Ol_Chiki_getter(L *lua.LState) lua.LValue {
 	var Ol_Chiki = RangeTableToLuaValue(L, unicode.Ol_Chiki)
-	L.Push(Ol_Chiki)
-	return 1
+	return Ol_Chiki
 }
 
 // lua_Ol_Chiki_setter 设置 Ol_Chiki 字段值
@@ -3832,10 +3533,9 @@ func lua_Ol_Chiki_setter(L *lua.LState, index int) int {
 
 // lua_Old_Hungarian_getter 获取 Old_Hungarian 字段值
 // Lua 用法: local value = obj.Old_Hungarian
-func lua_Old_Hungarian_getter(L *lua.LState) int {
+func lua_Old_Hungarian_getter(L *lua.LState) lua.LValue {
 	var Old_Hungarian = RangeTableToLuaValue(L, unicode.Old_Hungarian)
-	L.Push(Old_Hungarian)
-	return 1
+	return Old_Hungarian
 }
 
 // lua_Old_Hungarian_setter 设置 Old_Hungarian 字段值
@@ -3851,10 +3551,9 @@ func lua_Old_Hungarian_setter(L *lua.LState, index int) int {
 
 // lua_Old_Italic_getter 获取 Old_Italic 字段值
 // Lua 用法: local value = obj.Old_Italic
-func lua_Old_Italic_getter(L *lua.LState) int {
+func lua_Old_Italic_getter(L *lua.LState) lua.LValue {
 	var Old_Italic = RangeTableToLuaValue(L, unicode.Old_Italic)
-	L.Push(Old_Italic)
-	return 1
+	return Old_Italic
 }
 
 // lua_Old_Italic_setter 设置 Old_Italic 字段值
@@ -3870,10 +3569,9 @@ func lua_Old_Italic_setter(L *lua.LState, index int) int {
 
 // lua_Old_North_Arabian_getter 获取 Old_North_Arabian 字段值
 // Lua 用法: local value = obj.Old_North_Arabian
-func lua_Old_North_Arabian_getter(L *lua.LState) int {
+func lua_Old_North_Arabian_getter(L *lua.LState) lua.LValue {
 	var Old_North_Arabian = RangeTableToLuaValue(L, unicode.Old_North_Arabian)
-	L.Push(Old_North_Arabian)
-	return 1
+	return Old_North_Arabian
 }
 
 // lua_Old_North_Arabian_setter 设置 Old_North_Arabian 字段值
@@ -3889,10 +3587,9 @@ func lua_Old_North_Arabian_setter(L *lua.LState, index int) int {
 
 // lua_Old_Permic_getter 获取 Old_Permic 字段值
 // Lua 用法: local value = obj.Old_Permic
-func lua_Old_Permic_getter(L *lua.LState) int {
+func lua_Old_Permic_getter(L *lua.LState) lua.LValue {
 	var Old_Permic = RangeTableToLuaValue(L, unicode.Old_Permic)
-	L.Push(Old_Permic)
-	return 1
+	return Old_Permic
 }
 
 // lua_Old_Permic_setter 设置 Old_Permic 字段值
@@ -3908,10 +3605,9 @@ func lua_Old_Permic_setter(L *lua.LState, index int) int {
 
 // lua_Old_Persian_getter 获取 Old_Persian 字段值
 // Lua 用法: local value = obj.Old_Persian
-func lua_Old_Persian_getter(L *lua.LState) int {
+func lua_Old_Persian_getter(L *lua.LState) lua.LValue {
 	var Old_Persian = RangeTableToLuaValue(L, unicode.Old_Persian)
-	L.Push(Old_Persian)
-	return 1
+	return Old_Persian
 }
 
 // lua_Old_Persian_setter 设置 Old_Persian 字段值
@@ -3927,10 +3623,9 @@ func lua_Old_Persian_setter(L *lua.LState, index int) int {
 
 // lua_Old_Sogdian_getter 获取 Old_Sogdian 字段值
 // Lua 用法: local value = obj.Old_Sogdian
-func lua_Old_Sogdian_getter(L *lua.LState) int {
+func lua_Old_Sogdian_getter(L *lua.LState) lua.LValue {
 	var Old_Sogdian = RangeTableToLuaValue(L, unicode.Old_Sogdian)
-	L.Push(Old_Sogdian)
-	return 1
+	return Old_Sogdian
 }
 
 // lua_Old_Sogdian_setter 设置 Old_Sogdian 字段值
@@ -3946,10 +3641,9 @@ func lua_Old_Sogdian_setter(L *lua.LState, index int) int {
 
 // lua_Old_South_Arabian_getter 获取 Old_South_Arabian 字段值
 // Lua 用法: local value = obj.Old_South_Arabian
-func lua_Old_South_Arabian_getter(L *lua.LState) int {
+func lua_Old_South_Arabian_getter(L *lua.LState) lua.LValue {
 	var Old_South_Arabian = RangeTableToLuaValue(L, unicode.Old_South_Arabian)
-	L.Push(Old_South_Arabian)
-	return 1
+	return Old_South_Arabian
 }
 
 // lua_Old_South_Arabian_setter 设置 Old_South_Arabian 字段值
@@ -3965,10 +3659,9 @@ func lua_Old_South_Arabian_setter(L *lua.LState, index int) int {
 
 // lua_Old_Turkic_getter 获取 Old_Turkic 字段值
 // Lua 用法: local value = obj.Old_Turkic
-func lua_Old_Turkic_getter(L *lua.LState) int {
+func lua_Old_Turkic_getter(L *lua.LState) lua.LValue {
 	var Old_Turkic = RangeTableToLuaValue(L, unicode.Old_Turkic)
-	L.Push(Old_Turkic)
-	return 1
+	return Old_Turkic
 }
 
 // lua_Old_Turkic_setter 设置 Old_Turkic 字段值
@@ -3984,10 +3677,9 @@ func lua_Old_Turkic_setter(L *lua.LState, index int) int {
 
 // lua_Old_Uyghur_getter 获取 Old_Uyghur 字段值
 // Lua 用法: local value = obj.Old_Uyghur
-func lua_Old_Uyghur_getter(L *lua.LState) int {
+func lua_Old_Uyghur_getter(L *lua.LState) lua.LValue {
 	var Old_Uyghur = RangeTableToLuaValue(L, unicode.Old_Uyghur)
-	L.Push(Old_Uyghur)
-	return 1
+	return Old_Uyghur
 }
 
 // lua_Old_Uyghur_setter 设置 Old_Uyghur 字段值
@@ -4003,10 +3695,9 @@ func lua_Old_Uyghur_setter(L *lua.LState, index int) int {
 
 // lua_Oriya_getter 获取 Oriya 字段值
 // Lua 用法: local value = obj.Oriya
-func lua_Oriya_getter(L *lua.LState) int {
+func lua_Oriya_getter(L *lua.LState) lua.LValue {
 	var Oriya = RangeTableToLuaValue(L, unicode.Oriya)
-	L.Push(Oriya)
-	return 1
+	return Oriya
 }
 
 // lua_Oriya_setter 设置 Oriya 字段值
@@ -4022,10 +3713,9 @@ func lua_Oriya_setter(L *lua.LState, index int) int {
 
 // lua_Osage_getter 获取 Osage 字段值
 // Lua 用法: local value = obj.Osage
-func lua_Osage_getter(L *lua.LState) int {
+func lua_Osage_getter(L *lua.LState) lua.LValue {
 	var Osage = RangeTableToLuaValue(L, unicode.Osage)
-	L.Push(Osage)
-	return 1
+	return Osage
 }
 
 // lua_Osage_setter 设置 Osage 字段值
@@ -4041,10 +3731,9 @@ func lua_Osage_setter(L *lua.LState, index int) int {
 
 // lua_Osmanya_getter 获取 Osmanya 字段值
 // Lua 用法: local value = obj.Osmanya
-func lua_Osmanya_getter(L *lua.LState) int {
+func lua_Osmanya_getter(L *lua.LState) lua.LValue {
 	var Osmanya = RangeTableToLuaValue(L, unicode.Osmanya)
-	L.Push(Osmanya)
-	return 1
+	return Osmanya
 }
 
 // lua_Osmanya_setter 设置 Osmanya 字段值
@@ -4060,10 +3749,9 @@ func lua_Osmanya_setter(L *lua.LState, index int) int {
 
 // lua_Other_getter 获取 Other 字段值
 // Lua 用法: local value = obj.Other
-func lua_Other_getter(L *lua.LState) int {
+func lua_Other_getter(L *lua.LState) lua.LValue {
 	var Other = RangeTableToLuaValue(L, unicode.Other)
-	L.Push(Other)
-	return 1
+	return Other
 }
 
 // lua_Other_setter 设置 Other 字段值
@@ -4079,10 +3767,9 @@ func lua_Other_setter(L *lua.LState, index int) int {
 
 // lua_Other_Alphabetic_getter 获取 Other_Alphabetic 字段值
 // Lua 用法: local value = obj.Other_Alphabetic
-func lua_Other_Alphabetic_getter(L *lua.LState) int {
+func lua_Other_Alphabetic_getter(L *lua.LState) lua.LValue {
 	var Other_Alphabetic = RangeTableToLuaValue(L, unicode.Other_Alphabetic)
-	L.Push(Other_Alphabetic)
-	return 1
+	return Other_Alphabetic
 }
 
 // lua_Other_Alphabetic_setter 设置 Other_Alphabetic 字段值
@@ -4098,10 +3785,9 @@ func lua_Other_Alphabetic_setter(L *lua.LState, index int) int {
 
 // lua_Other_Default_Ignorable_Code_Point_getter 获取 Other_Default_Ignorable_Code_Point 字段值
 // Lua 用法: local value = obj.Other_Default_Ignorable_Code_Point
-func lua_Other_Default_Ignorable_Code_Point_getter(L *lua.LState) int {
+func lua_Other_Default_Ignorable_Code_Point_getter(L *lua.LState) lua.LValue {
 	var Other_Default_Ignorable_Code_Point = RangeTableToLuaValue(L, unicode.Other_Default_Ignorable_Code_Point)
-	L.Push(Other_Default_Ignorable_Code_Point)
-	return 1
+	return Other_Default_Ignorable_Code_Point
 }
 
 // lua_Other_Default_Ignorable_Code_Point_setter 设置 Other_Default_Ignorable_Code_Point 字段值
@@ -4117,10 +3803,9 @@ func lua_Other_Default_Ignorable_Code_Point_setter(L *lua.LState, index int) int
 
 // lua_Other_Grapheme_Extend_getter 获取 Other_Grapheme_Extend 字段值
 // Lua 用法: local value = obj.Other_Grapheme_Extend
-func lua_Other_Grapheme_Extend_getter(L *lua.LState) int {
+func lua_Other_Grapheme_Extend_getter(L *lua.LState) lua.LValue {
 	var Other_Grapheme_Extend = RangeTableToLuaValue(L, unicode.Other_Grapheme_Extend)
-	L.Push(Other_Grapheme_Extend)
-	return 1
+	return Other_Grapheme_Extend
 }
 
 // lua_Other_Grapheme_Extend_setter 设置 Other_Grapheme_Extend 字段值
@@ -4136,10 +3821,9 @@ func lua_Other_Grapheme_Extend_setter(L *lua.LState, index int) int {
 
 // lua_Other_ID_Continue_getter 获取 Other_ID_Continue 字段值
 // Lua 用法: local value = obj.Other_ID_Continue
-func lua_Other_ID_Continue_getter(L *lua.LState) int {
+func lua_Other_ID_Continue_getter(L *lua.LState) lua.LValue {
 	var Other_ID_Continue = RangeTableToLuaValue(L, unicode.Other_ID_Continue)
-	L.Push(Other_ID_Continue)
-	return 1
+	return Other_ID_Continue
 }
 
 // lua_Other_ID_Continue_setter 设置 Other_ID_Continue 字段值
@@ -4155,10 +3839,9 @@ func lua_Other_ID_Continue_setter(L *lua.LState, index int) int {
 
 // lua_Other_ID_Start_getter 获取 Other_ID_Start 字段值
 // Lua 用法: local value = obj.Other_ID_Start
-func lua_Other_ID_Start_getter(L *lua.LState) int {
+func lua_Other_ID_Start_getter(L *lua.LState) lua.LValue {
 	var Other_ID_Start = RangeTableToLuaValue(L, unicode.Other_ID_Start)
-	L.Push(Other_ID_Start)
-	return 1
+	return Other_ID_Start
 }
 
 // lua_Other_ID_Start_setter 设置 Other_ID_Start 字段值
@@ -4174,10 +3857,9 @@ func lua_Other_ID_Start_setter(L *lua.LState, index int) int {
 
 // lua_Other_Lowercase_getter 获取 Other_Lowercase 字段值
 // Lua 用法: local value = obj.Other_Lowercase
-func lua_Other_Lowercase_getter(L *lua.LState) int {
+func lua_Other_Lowercase_getter(L *lua.LState) lua.LValue {
 	var Other_Lowercase = RangeTableToLuaValue(L, unicode.Other_Lowercase)
-	L.Push(Other_Lowercase)
-	return 1
+	return Other_Lowercase
 }
 
 // lua_Other_Lowercase_setter 设置 Other_Lowercase 字段值
@@ -4193,10 +3875,9 @@ func lua_Other_Lowercase_setter(L *lua.LState, index int) int {
 
 // lua_Other_Math_getter 获取 Other_Math 字段值
 // Lua 用法: local value = obj.Other_Math
-func lua_Other_Math_getter(L *lua.LState) int {
+func lua_Other_Math_getter(L *lua.LState) lua.LValue {
 	var Other_Math = RangeTableToLuaValue(L, unicode.Other_Math)
-	L.Push(Other_Math)
-	return 1
+	return Other_Math
 }
 
 // lua_Other_Math_setter 设置 Other_Math 字段值
@@ -4212,10 +3893,9 @@ func lua_Other_Math_setter(L *lua.LState, index int) int {
 
 // lua_Other_Uppercase_getter 获取 Other_Uppercase 字段值
 // Lua 用法: local value = obj.Other_Uppercase
-func lua_Other_Uppercase_getter(L *lua.LState) int {
+func lua_Other_Uppercase_getter(L *lua.LState) lua.LValue {
 	var Other_Uppercase = RangeTableToLuaValue(L, unicode.Other_Uppercase)
-	L.Push(Other_Uppercase)
-	return 1
+	return Other_Uppercase
 }
 
 // lua_Other_Uppercase_setter 设置 Other_Uppercase 字段值
@@ -4231,10 +3911,9 @@ func lua_Other_Uppercase_setter(L *lua.LState, index int) int {
 
 // lua_P_getter 获取 P 字段值
 // Lua 用法: local value = obj.P
-func lua_P_getter(L *lua.LState) int {
+func lua_P_getter(L *lua.LState) lua.LValue {
 	var P = RangeTableToLuaValue(L, unicode.P)
-	L.Push(P)
-	return 1
+	return P
 }
 
 // lua_P_setter 设置 P 字段值
@@ -4250,10 +3929,9 @@ func lua_P_setter(L *lua.LState, index int) int {
 
 // lua_Pahawh_Hmong_getter 获取 Pahawh_Hmong 字段值
 // Lua 用法: local value = obj.Pahawh_Hmong
-func lua_Pahawh_Hmong_getter(L *lua.LState) int {
+func lua_Pahawh_Hmong_getter(L *lua.LState) lua.LValue {
 	var Pahawh_Hmong = RangeTableToLuaValue(L, unicode.Pahawh_Hmong)
-	L.Push(Pahawh_Hmong)
-	return 1
+	return Pahawh_Hmong
 }
 
 // lua_Pahawh_Hmong_setter 设置 Pahawh_Hmong 字段值
@@ -4269,10 +3947,9 @@ func lua_Pahawh_Hmong_setter(L *lua.LState, index int) int {
 
 // lua_Palmyrene_getter 获取 Palmyrene 字段值
 // Lua 用法: local value = obj.Palmyrene
-func lua_Palmyrene_getter(L *lua.LState) int {
+func lua_Palmyrene_getter(L *lua.LState) lua.LValue {
 	var Palmyrene = RangeTableToLuaValue(L, unicode.Palmyrene)
-	L.Push(Palmyrene)
-	return 1
+	return Palmyrene
 }
 
 // lua_Palmyrene_setter 设置 Palmyrene 字段值
@@ -4288,10 +3965,9 @@ func lua_Palmyrene_setter(L *lua.LState, index int) int {
 
 // lua_Pattern_Syntax_getter 获取 Pattern_Syntax 字段值
 // Lua 用法: local value = obj.Pattern_Syntax
-func lua_Pattern_Syntax_getter(L *lua.LState) int {
+func lua_Pattern_Syntax_getter(L *lua.LState) lua.LValue {
 	var Pattern_Syntax = RangeTableToLuaValue(L, unicode.Pattern_Syntax)
-	L.Push(Pattern_Syntax)
-	return 1
+	return Pattern_Syntax
 }
 
 // lua_Pattern_Syntax_setter 设置 Pattern_Syntax 字段值
@@ -4307,10 +3983,9 @@ func lua_Pattern_Syntax_setter(L *lua.LState, index int) int {
 
 // lua_Pattern_White_Space_getter 获取 Pattern_White_Space 字段值
 // Lua 用法: local value = obj.Pattern_White_Space
-func lua_Pattern_White_Space_getter(L *lua.LState) int {
+func lua_Pattern_White_Space_getter(L *lua.LState) lua.LValue {
 	var Pattern_White_Space = RangeTableToLuaValue(L, unicode.Pattern_White_Space)
-	L.Push(Pattern_White_Space)
-	return 1
+	return Pattern_White_Space
 }
 
 // lua_Pattern_White_Space_setter 设置 Pattern_White_Space 字段值
@@ -4326,10 +4001,9 @@ func lua_Pattern_White_Space_setter(L *lua.LState, index int) int {
 
 // lua_Pau_Cin_Hau_getter 获取 Pau_Cin_Hau 字段值
 // Lua 用法: local value = obj.Pau_Cin_Hau
-func lua_Pau_Cin_Hau_getter(L *lua.LState) int {
+func lua_Pau_Cin_Hau_getter(L *lua.LState) lua.LValue {
 	var Pau_Cin_Hau = RangeTableToLuaValue(L, unicode.Pau_Cin_Hau)
-	L.Push(Pau_Cin_Hau)
-	return 1
+	return Pau_Cin_Hau
 }
 
 // lua_Pau_Cin_Hau_setter 设置 Pau_Cin_Hau 字段值
@@ -4345,10 +4019,9 @@ func lua_Pau_Cin_Hau_setter(L *lua.LState, index int) int {
 
 // lua_Pc_getter 获取 Pc 字段值
 // Lua 用法: local value = obj.Pc
-func lua_Pc_getter(L *lua.LState) int {
+func lua_Pc_getter(L *lua.LState) lua.LValue {
 	var Pc = RangeTableToLuaValue(L, unicode.Pc)
-	L.Push(Pc)
-	return 1
+	return Pc
 }
 
 // lua_Pc_setter 设置 Pc 字段值
@@ -4364,10 +4037,9 @@ func lua_Pc_setter(L *lua.LState, index int) int {
 
 // lua_Pd_getter 获取 Pd 字段值
 // Lua 用法: local value = obj.Pd
-func lua_Pd_getter(L *lua.LState) int {
+func lua_Pd_getter(L *lua.LState) lua.LValue {
 	var Pd = RangeTableToLuaValue(L, unicode.Pd)
-	L.Push(Pd)
-	return 1
+	return Pd
 }
 
 // lua_Pd_setter 设置 Pd 字段值
@@ -4383,10 +4055,9 @@ func lua_Pd_setter(L *lua.LState, index int) int {
 
 // lua_Pe_getter 获取 Pe 字段值
 // Lua 用法: local value = obj.Pe
-func lua_Pe_getter(L *lua.LState) int {
+func lua_Pe_getter(L *lua.LState) lua.LValue {
 	var Pe = RangeTableToLuaValue(L, unicode.Pe)
-	L.Push(Pe)
-	return 1
+	return Pe
 }
 
 // lua_Pe_setter 设置 Pe 字段值
@@ -4402,10 +4073,9 @@ func lua_Pe_setter(L *lua.LState, index int) int {
 
 // lua_Pf_getter 获取 Pf 字段值
 // Lua 用法: local value = obj.Pf
-func lua_Pf_getter(L *lua.LState) int {
+func lua_Pf_getter(L *lua.LState) lua.LValue {
 	var Pf = RangeTableToLuaValue(L, unicode.Pf)
-	L.Push(Pf)
-	return 1
+	return Pf
 }
 
 // lua_Pf_setter 设置 Pf 字段值
@@ -4421,10 +4091,9 @@ func lua_Pf_setter(L *lua.LState, index int) int {
 
 // lua_Phags_Pa_getter 获取 Phags_Pa 字段值
 // Lua 用法: local value = obj.Phags_Pa
-func lua_Phags_Pa_getter(L *lua.LState) int {
+func lua_Phags_Pa_getter(L *lua.LState) lua.LValue {
 	var Phags_Pa = RangeTableToLuaValue(L, unicode.Phags_Pa)
-	L.Push(Phags_Pa)
-	return 1
+	return Phags_Pa
 }
 
 // lua_Phags_Pa_setter 设置 Phags_Pa 字段值
@@ -4440,10 +4109,9 @@ func lua_Phags_Pa_setter(L *lua.LState, index int) int {
 
 // lua_Phoenician_getter 获取 Phoenician 字段值
 // Lua 用法: local value = obj.Phoenician
-func lua_Phoenician_getter(L *lua.LState) int {
+func lua_Phoenician_getter(L *lua.LState) lua.LValue {
 	var Phoenician = RangeTableToLuaValue(L, unicode.Phoenician)
-	L.Push(Phoenician)
-	return 1
+	return Phoenician
 }
 
 // lua_Phoenician_setter 设置 Phoenician 字段值
@@ -4459,10 +4127,9 @@ func lua_Phoenician_setter(L *lua.LState, index int) int {
 
 // lua_Pi_getter 获取 Pi 字段值
 // Lua 用法: local value = obj.Pi
-func lua_Pi_getter(L *lua.LState) int {
+func lua_Pi_getter(L *lua.LState) lua.LValue {
 	var Pi = RangeTableToLuaValue(L, unicode.Pi)
-	L.Push(Pi)
-	return 1
+	return Pi
 }
 
 // lua_Pi_setter 设置 Pi 字段值
@@ -4478,10 +4145,9 @@ func lua_Pi_setter(L *lua.LState, index int) int {
 
 // lua_Po_getter 获取 Po 字段值
 // Lua 用法: local value = obj.Po
-func lua_Po_getter(L *lua.LState) int {
+func lua_Po_getter(L *lua.LState) lua.LValue {
 	var Po = RangeTableToLuaValue(L, unicode.Po)
-	L.Push(Po)
-	return 1
+	return Po
 }
 
 // lua_Po_setter 设置 Po 字段值
@@ -4497,10 +4163,9 @@ func lua_Po_setter(L *lua.LState, index int) int {
 
 // lua_Prepended_Concatenation_Mark_getter 获取 Prepended_Concatenation_Mark 字段值
 // Lua 用法: local value = obj.Prepended_Concatenation_Mark
-func lua_Prepended_Concatenation_Mark_getter(L *lua.LState) int {
+func lua_Prepended_Concatenation_Mark_getter(L *lua.LState) lua.LValue {
 	var Prepended_Concatenation_Mark = RangeTableToLuaValue(L, unicode.Prepended_Concatenation_Mark)
-	L.Push(Prepended_Concatenation_Mark)
-	return 1
+	return Prepended_Concatenation_Mark
 }
 
 // lua_Prepended_Concatenation_Mark_setter 设置 Prepended_Concatenation_Mark 字段值
@@ -4516,7 +4181,7 @@ func lua_Prepended_Concatenation_Mark_setter(L *lua.LState, index int) int {
 
 // lua_PrintRanges_getter 获取 PrintRanges 字段值
 // Lua 用法: local value = obj.PrintRanges
-func lua_PrintRanges_getter(L *lua.LState) int {
+func lua_PrintRanges_getter(L *lua.LState) lua.LValue {
 	var PrintRanges = L.NewTable()
 	if len(unicode.PrintRanges) > 0 {
 		for _, gv := range unicode.PrintRanges {
@@ -4524,8 +4189,7 @@ func lua_PrintRanges_getter(L *lua.LState) int {
 			PrintRanges.Append(PrintRanges_item)
 		}
 	}
-	L.Push(PrintRanges)
-	return 1
+	return PrintRanges
 }
 
 // lua_PrintRanges_setter 设置 PrintRanges 字段值
@@ -4547,26 +4211,24 @@ func lua_PrintRanges_setter(L *lua.LState, index int) int {
 
 // lua_Properties_getter 获取 Properties 字段值
 // Lua 用法: local value = obj.Properties
-func lua_Properties_getter(L *lua.LState) int {
-	var Properties = converter.GoAnyToLuaValue(L, unicode.Properties)
-	L.Push(Properties)
-	return 1
+func lua_Properties_getter(L *lua.LState) lua.LValue {
+	var Properties = converter.GoGenericToLuaValue(L, unicode.Properties)
+	return Properties
 }
 
 // lua_Properties_setter 设置 Properties 字段值
 // Lua 用法: obj.Properties = value
 func lua_Properties_setter(L *lua.LState, index int) int {
-	var Properties = converter.LuaValueToGoAny(L, L.Get(index)).(map[string]*unicode.RangeTable)
+	var Properties = converter.LuaValueToGoGeneric[map[string]*unicode.RangeTable](L, L.Get(index))
 	unicode.Properties = Properties
 	return 0
 }
 
 // lua_Ps_getter 获取 Ps 字段值
 // Lua 用法: local value = obj.Ps
-func lua_Ps_getter(L *lua.LState) int {
+func lua_Ps_getter(L *lua.LState) lua.LValue {
 	var Ps = RangeTableToLuaValue(L, unicode.Ps)
-	L.Push(Ps)
-	return 1
+	return Ps
 }
 
 // lua_Ps_setter 设置 Ps 字段值
@@ -4582,10 +4244,9 @@ func lua_Ps_setter(L *lua.LState, index int) int {
 
 // lua_Psalter_Pahlavi_getter 获取 Psalter_Pahlavi 字段值
 // Lua 用法: local value = obj.Psalter_Pahlavi
-func lua_Psalter_Pahlavi_getter(L *lua.LState) int {
+func lua_Psalter_Pahlavi_getter(L *lua.LState) lua.LValue {
 	var Psalter_Pahlavi = RangeTableToLuaValue(L, unicode.Psalter_Pahlavi)
-	L.Push(Psalter_Pahlavi)
-	return 1
+	return Psalter_Pahlavi
 }
 
 // lua_Psalter_Pahlavi_setter 设置 Psalter_Pahlavi 字段值
@@ -4601,10 +4262,9 @@ func lua_Psalter_Pahlavi_setter(L *lua.LState, index int) int {
 
 // lua_Punct_getter 获取 Punct 字段值
 // Lua 用法: local value = obj.Punct
-func lua_Punct_getter(L *lua.LState) int {
+func lua_Punct_getter(L *lua.LState) lua.LValue {
 	var Punct = RangeTableToLuaValue(L, unicode.Punct)
-	L.Push(Punct)
-	return 1
+	return Punct
 }
 
 // lua_Punct_setter 设置 Punct 字段值
@@ -4620,10 +4280,9 @@ func lua_Punct_setter(L *lua.LState, index int) int {
 
 // lua_Quotation_Mark_getter 获取 Quotation_Mark 字段值
 // Lua 用法: local value = obj.Quotation_Mark
-func lua_Quotation_Mark_getter(L *lua.LState) int {
+func lua_Quotation_Mark_getter(L *lua.LState) lua.LValue {
 	var Quotation_Mark = RangeTableToLuaValue(L, unicode.Quotation_Mark)
-	L.Push(Quotation_Mark)
-	return 1
+	return Quotation_Mark
 }
 
 // lua_Quotation_Mark_setter 设置 Quotation_Mark 字段值
@@ -4639,10 +4298,9 @@ func lua_Quotation_Mark_setter(L *lua.LState, index int) int {
 
 // lua_Radical_getter 获取 Radical 字段值
 // Lua 用法: local value = obj.Radical
-func lua_Radical_getter(L *lua.LState) int {
+func lua_Radical_getter(L *lua.LState) lua.LValue {
 	var Radical = RangeTableToLuaValue(L, unicode.Radical)
-	L.Push(Radical)
-	return 1
+	return Radical
 }
 
 // lua_Radical_setter 设置 Radical 字段值
@@ -4658,10 +4316,9 @@ func lua_Radical_setter(L *lua.LState, index int) int {
 
 // lua_Regional_Indicator_getter 获取 Regional_Indicator 字段值
 // Lua 用法: local value = obj.Regional_Indicator
-func lua_Regional_Indicator_getter(L *lua.LState) int {
+func lua_Regional_Indicator_getter(L *lua.LState) lua.LValue {
 	var Regional_Indicator = RangeTableToLuaValue(L, unicode.Regional_Indicator)
-	L.Push(Regional_Indicator)
-	return 1
+	return Regional_Indicator
 }
 
 // lua_Regional_Indicator_setter 设置 Regional_Indicator 字段值
@@ -4677,10 +4334,9 @@ func lua_Regional_Indicator_setter(L *lua.LState, index int) int {
 
 // lua_Rejang_getter 获取 Rejang 字段值
 // Lua 用法: local value = obj.Rejang
-func lua_Rejang_getter(L *lua.LState) int {
+func lua_Rejang_getter(L *lua.LState) lua.LValue {
 	var Rejang = RangeTableToLuaValue(L, unicode.Rejang)
-	L.Push(Rejang)
-	return 1
+	return Rejang
 }
 
 // lua_Rejang_setter 设置 Rejang 字段值
@@ -4696,10 +4352,9 @@ func lua_Rejang_setter(L *lua.LState, index int) int {
 
 // lua_Runic_getter 获取 Runic 字段值
 // Lua 用法: local value = obj.Runic
-func lua_Runic_getter(L *lua.LState) int {
+func lua_Runic_getter(L *lua.LState) lua.LValue {
 	var Runic = RangeTableToLuaValue(L, unicode.Runic)
-	L.Push(Runic)
-	return 1
+	return Runic
 }
 
 // lua_Runic_setter 设置 Runic 字段值
@@ -4715,10 +4370,9 @@ func lua_Runic_setter(L *lua.LState, index int) int {
 
 // lua_S_getter 获取 S 字段值
 // Lua 用法: local value = obj.S
-func lua_S_getter(L *lua.LState) int {
+func lua_S_getter(L *lua.LState) lua.LValue {
 	var S = RangeTableToLuaValue(L, unicode.S)
-	L.Push(S)
-	return 1
+	return S
 }
 
 // lua_S_setter 设置 S 字段值
@@ -4734,10 +4388,9 @@ func lua_S_setter(L *lua.LState, index int) int {
 
 // lua_STerm_getter 获取 STerm 字段值
 // Lua 用法: local value = obj.STerm
-func lua_STerm_getter(L *lua.LState) int {
+func lua_STerm_getter(L *lua.LState) lua.LValue {
 	var STerm = RangeTableToLuaValue(L, unicode.STerm)
-	L.Push(STerm)
-	return 1
+	return STerm
 }
 
 // lua_STerm_setter 设置 STerm 字段值
@@ -4753,10 +4406,9 @@ func lua_STerm_setter(L *lua.LState, index int) int {
 
 // lua_Samaritan_getter 获取 Samaritan 字段值
 // Lua 用法: local value = obj.Samaritan
-func lua_Samaritan_getter(L *lua.LState) int {
+func lua_Samaritan_getter(L *lua.LState) lua.LValue {
 	var Samaritan = RangeTableToLuaValue(L, unicode.Samaritan)
-	L.Push(Samaritan)
-	return 1
+	return Samaritan
 }
 
 // lua_Samaritan_setter 设置 Samaritan 字段值
@@ -4772,10 +4424,9 @@ func lua_Samaritan_setter(L *lua.LState, index int) int {
 
 // lua_Saurashtra_getter 获取 Saurashtra 字段值
 // Lua 用法: local value = obj.Saurashtra
-func lua_Saurashtra_getter(L *lua.LState) int {
+func lua_Saurashtra_getter(L *lua.LState) lua.LValue {
 	var Saurashtra = RangeTableToLuaValue(L, unicode.Saurashtra)
-	L.Push(Saurashtra)
-	return 1
+	return Saurashtra
 }
 
 // lua_Saurashtra_setter 设置 Saurashtra 字段值
@@ -4791,10 +4442,9 @@ func lua_Saurashtra_setter(L *lua.LState, index int) int {
 
 // lua_Sc_getter 获取 Sc 字段值
 // Lua 用法: local value = obj.Sc
-func lua_Sc_getter(L *lua.LState) int {
+func lua_Sc_getter(L *lua.LState) lua.LValue {
 	var Sc = RangeTableToLuaValue(L, unicode.Sc)
-	L.Push(Sc)
-	return 1
+	return Sc
 }
 
 // lua_Sc_setter 设置 Sc 字段值
@@ -4810,26 +4460,24 @@ func lua_Sc_setter(L *lua.LState, index int) int {
 
 // lua_Scripts_getter 获取 Scripts 字段值
 // Lua 用法: local value = obj.Scripts
-func lua_Scripts_getter(L *lua.LState) int {
-	var Scripts = converter.GoAnyToLuaValue(L, unicode.Scripts)
-	L.Push(Scripts)
-	return 1
+func lua_Scripts_getter(L *lua.LState) lua.LValue {
+	var Scripts = converter.GoGenericToLuaValue(L, unicode.Scripts)
+	return Scripts
 }
 
 // lua_Scripts_setter 设置 Scripts 字段值
 // Lua 用法: obj.Scripts = value
 func lua_Scripts_setter(L *lua.LState, index int) int {
-	var Scripts = converter.LuaValueToGoAny(L, L.Get(index)).(map[string]*unicode.RangeTable)
+	var Scripts = converter.LuaValueToGoGeneric[map[string]*unicode.RangeTable](L, L.Get(index))
 	unicode.Scripts = Scripts
 	return 0
 }
 
 // lua_Sentence_Terminal_getter 获取 Sentence_Terminal 字段值
 // Lua 用法: local value = obj.Sentence_Terminal
-func lua_Sentence_Terminal_getter(L *lua.LState) int {
+func lua_Sentence_Terminal_getter(L *lua.LState) lua.LValue {
 	var Sentence_Terminal = RangeTableToLuaValue(L, unicode.Sentence_Terminal)
-	L.Push(Sentence_Terminal)
-	return 1
+	return Sentence_Terminal
 }
 
 // lua_Sentence_Terminal_setter 设置 Sentence_Terminal 字段值
@@ -4845,10 +4493,9 @@ func lua_Sentence_Terminal_setter(L *lua.LState, index int) int {
 
 // lua_Sharada_getter 获取 Sharada 字段值
 // Lua 用法: local value = obj.Sharada
-func lua_Sharada_getter(L *lua.LState) int {
+func lua_Sharada_getter(L *lua.LState) lua.LValue {
 	var Sharada = RangeTableToLuaValue(L, unicode.Sharada)
-	L.Push(Sharada)
-	return 1
+	return Sharada
 }
 
 // lua_Sharada_setter 设置 Sharada 字段值
@@ -4864,10 +4511,9 @@ func lua_Sharada_setter(L *lua.LState, index int) int {
 
 // lua_Shavian_getter 获取 Shavian 字段值
 // Lua 用法: local value = obj.Shavian
-func lua_Shavian_getter(L *lua.LState) int {
+func lua_Shavian_getter(L *lua.LState) lua.LValue {
 	var Shavian = RangeTableToLuaValue(L, unicode.Shavian)
-	L.Push(Shavian)
-	return 1
+	return Shavian
 }
 
 // lua_Shavian_setter 设置 Shavian 字段值
@@ -4883,10 +4529,9 @@ func lua_Shavian_setter(L *lua.LState, index int) int {
 
 // lua_Siddham_getter 获取 Siddham 字段值
 // Lua 用法: local value = obj.Siddham
-func lua_Siddham_getter(L *lua.LState) int {
+func lua_Siddham_getter(L *lua.LState) lua.LValue {
 	var Siddham = RangeTableToLuaValue(L, unicode.Siddham)
-	L.Push(Siddham)
-	return 1
+	return Siddham
 }
 
 // lua_Siddham_setter 设置 Siddham 字段值
@@ -4902,10 +4547,9 @@ func lua_Siddham_setter(L *lua.LState, index int) int {
 
 // lua_SignWriting_getter 获取 SignWriting 字段值
 // Lua 用法: local value = obj.SignWriting
-func lua_SignWriting_getter(L *lua.LState) int {
+func lua_SignWriting_getter(L *lua.LState) lua.LValue {
 	var SignWriting = RangeTableToLuaValue(L, unicode.SignWriting)
-	L.Push(SignWriting)
-	return 1
+	return SignWriting
 }
 
 // lua_SignWriting_setter 设置 SignWriting 字段值
@@ -4921,10 +4565,9 @@ func lua_SignWriting_setter(L *lua.LState, index int) int {
 
 // lua_Sinhala_getter 获取 Sinhala 字段值
 // Lua 用法: local value = obj.Sinhala
-func lua_Sinhala_getter(L *lua.LState) int {
+func lua_Sinhala_getter(L *lua.LState) lua.LValue {
 	var Sinhala = RangeTableToLuaValue(L, unicode.Sinhala)
-	L.Push(Sinhala)
-	return 1
+	return Sinhala
 }
 
 // lua_Sinhala_setter 设置 Sinhala 字段值
@@ -4940,10 +4583,9 @@ func lua_Sinhala_setter(L *lua.LState, index int) int {
 
 // lua_Sk_getter 获取 Sk 字段值
 // Lua 用法: local value = obj.Sk
-func lua_Sk_getter(L *lua.LState) int {
+func lua_Sk_getter(L *lua.LState) lua.LValue {
 	var Sk = RangeTableToLuaValue(L, unicode.Sk)
-	L.Push(Sk)
-	return 1
+	return Sk
 }
 
 // lua_Sk_setter 设置 Sk 字段值
@@ -4959,10 +4601,9 @@ func lua_Sk_setter(L *lua.LState, index int) int {
 
 // lua_Sm_getter 获取 Sm 字段值
 // Lua 用法: local value = obj.Sm
-func lua_Sm_getter(L *lua.LState) int {
+func lua_Sm_getter(L *lua.LState) lua.LValue {
 	var Sm = RangeTableToLuaValue(L, unicode.Sm)
-	L.Push(Sm)
-	return 1
+	return Sm
 }
 
 // lua_Sm_setter 设置 Sm 字段值
@@ -4978,10 +4619,9 @@ func lua_Sm_setter(L *lua.LState, index int) int {
 
 // lua_So_getter 获取 So 字段值
 // Lua 用法: local value = obj.So
-func lua_So_getter(L *lua.LState) int {
+func lua_So_getter(L *lua.LState) lua.LValue {
 	var So = RangeTableToLuaValue(L, unicode.So)
-	L.Push(So)
-	return 1
+	return So
 }
 
 // lua_So_setter 设置 So 字段值
@@ -4997,10 +4637,9 @@ func lua_So_setter(L *lua.LState, index int) int {
 
 // lua_Soft_Dotted_getter 获取 Soft_Dotted 字段值
 // Lua 用法: local value = obj.Soft_Dotted
-func lua_Soft_Dotted_getter(L *lua.LState) int {
+func lua_Soft_Dotted_getter(L *lua.LState) lua.LValue {
 	var Soft_Dotted = RangeTableToLuaValue(L, unicode.Soft_Dotted)
-	L.Push(Soft_Dotted)
-	return 1
+	return Soft_Dotted
 }
 
 // lua_Soft_Dotted_setter 设置 Soft_Dotted 字段值
@@ -5016,10 +4655,9 @@ func lua_Soft_Dotted_setter(L *lua.LState, index int) int {
 
 // lua_Sogdian_getter 获取 Sogdian 字段值
 // Lua 用法: local value = obj.Sogdian
-func lua_Sogdian_getter(L *lua.LState) int {
+func lua_Sogdian_getter(L *lua.LState) lua.LValue {
 	var Sogdian = RangeTableToLuaValue(L, unicode.Sogdian)
-	L.Push(Sogdian)
-	return 1
+	return Sogdian
 }
 
 // lua_Sogdian_setter 设置 Sogdian 字段值
@@ -5035,10 +4673,9 @@ func lua_Sogdian_setter(L *lua.LState, index int) int {
 
 // lua_Sora_Sompeng_getter 获取 Sora_Sompeng 字段值
 // Lua 用法: local value = obj.Sora_Sompeng
-func lua_Sora_Sompeng_getter(L *lua.LState) int {
+func lua_Sora_Sompeng_getter(L *lua.LState) lua.LValue {
 	var Sora_Sompeng = RangeTableToLuaValue(L, unicode.Sora_Sompeng)
-	L.Push(Sora_Sompeng)
-	return 1
+	return Sora_Sompeng
 }
 
 // lua_Sora_Sompeng_setter 设置 Sora_Sompeng 字段值
@@ -5054,10 +4691,9 @@ func lua_Sora_Sompeng_setter(L *lua.LState, index int) int {
 
 // lua_Soyombo_getter 获取 Soyombo 字段值
 // Lua 用法: local value = obj.Soyombo
-func lua_Soyombo_getter(L *lua.LState) int {
+func lua_Soyombo_getter(L *lua.LState) lua.LValue {
 	var Soyombo = RangeTableToLuaValue(L, unicode.Soyombo)
-	L.Push(Soyombo)
-	return 1
+	return Soyombo
 }
 
 // lua_Soyombo_setter 设置 Soyombo 字段值
@@ -5073,10 +4709,9 @@ func lua_Soyombo_setter(L *lua.LState, index int) int {
 
 // lua_Space_getter 获取 Space 字段值
 // Lua 用法: local value = obj.Space
-func lua_Space_getter(L *lua.LState) int {
+func lua_Space_getter(L *lua.LState) lua.LValue {
 	var Space = RangeTableToLuaValue(L, unicode.Space)
-	L.Push(Space)
-	return 1
+	return Space
 }
 
 // lua_Space_setter 设置 Space 字段值
@@ -5092,10 +4727,9 @@ func lua_Space_setter(L *lua.LState, index int) int {
 
 // lua_Sundanese_getter 获取 Sundanese 字段值
 // Lua 用法: local value = obj.Sundanese
-func lua_Sundanese_getter(L *lua.LState) int {
+func lua_Sundanese_getter(L *lua.LState) lua.LValue {
 	var Sundanese = RangeTableToLuaValue(L, unicode.Sundanese)
-	L.Push(Sundanese)
-	return 1
+	return Sundanese
 }
 
 // lua_Sundanese_setter 设置 Sundanese 字段值
@@ -5111,10 +4745,9 @@ func lua_Sundanese_setter(L *lua.LState, index int) int {
 
 // lua_Syloti_Nagri_getter 获取 Syloti_Nagri 字段值
 // Lua 用法: local value = obj.Syloti_Nagri
-func lua_Syloti_Nagri_getter(L *lua.LState) int {
+func lua_Syloti_Nagri_getter(L *lua.LState) lua.LValue {
 	var Syloti_Nagri = RangeTableToLuaValue(L, unicode.Syloti_Nagri)
-	L.Push(Syloti_Nagri)
-	return 1
+	return Syloti_Nagri
 }
 
 // lua_Syloti_Nagri_setter 设置 Syloti_Nagri 字段值
@@ -5130,10 +4763,9 @@ func lua_Syloti_Nagri_setter(L *lua.LState, index int) int {
 
 // lua_Symbol_getter 获取 Symbol 字段值
 // Lua 用法: local value = obj.Symbol
-func lua_Symbol_getter(L *lua.LState) int {
+func lua_Symbol_getter(L *lua.LState) lua.LValue {
 	var Symbol = RangeTableToLuaValue(L, unicode.Symbol)
-	L.Push(Symbol)
-	return 1
+	return Symbol
 }
 
 // lua_Symbol_setter 设置 Symbol 字段值
@@ -5149,10 +4781,9 @@ func lua_Symbol_setter(L *lua.LState, index int) int {
 
 // lua_Syriac_getter 获取 Syriac 字段值
 // Lua 用法: local value = obj.Syriac
-func lua_Syriac_getter(L *lua.LState) int {
+func lua_Syriac_getter(L *lua.LState) lua.LValue {
 	var Syriac = RangeTableToLuaValue(L, unicode.Syriac)
-	L.Push(Syriac)
-	return 1
+	return Syriac
 }
 
 // lua_Syriac_setter 设置 Syriac 字段值
@@ -5168,10 +4799,9 @@ func lua_Syriac_setter(L *lua.LState, index int) int {
 
 // lua_Tagalog_getter 获取 Tagalog 字段值
 // Lua 用法: local value = obj.Tagalog
-func lua_Tagalog_getter(L *lua.LState) int {
+func lua_Tagalog_getter(L *lua.LState) lua.LValue {
 	var Tagalog = RangeTableToLuaValue(L, unicode.Tagalog)
-	L.Push(Tagalog)
-	return 1
+	return Tagalog
 }
 
 // lua_Tagalog_setter 设置 Tagalog 字段值
@@ -5187,10 +4817,9 @@ func lua_Tagalog_setter(L *lua.LState, index int) int {
 
 // lua_Tagbanwa_getter 获取 Tagbanwa 字段值
 // Lua 用法: local value = obj.Tagbanwa
-func lua_Tagbanwa_getter(L *lua.LState) int {
+func lua_Tagbanwa_getter(L *lua.LState) lua.LValue {
 	var Tagbanwa = RangeTableToLuaValue(L, unicode.Tagbanwa)
-	L.Push(Tagbanwa)
-	return 1
+	return Tagbanwa
 }
 
 // lua_Tagbanwa_setter 设置 Tagbanwa 字段值
@@ -5206,10 +4835,9 @@ func lua_Tagbanwa_setter(L *lua.LState, index int) int {
 
 // lua_Tai_Le_getter 获取 Tai_Le 字段值
 // Lua 用法: local value = obj.Tai_Le
-func lua_Tai_Le_getter(L *lua.LState) int {
+func lua_Tai_Le_getter(L *lua.LState) lua.LValue {
 	var Tai_Le = RangeTableToLuaValue(L, unicode.Tai_Le)
-	L.Push(Tai_Le)
-	return 1
+	return Tai_Le
 }
 
 // lua_Tai_Le_setter 设置 Tai_Le 字段值
@@ -5225,10 +4853,9 @@ func lua_Tai_Le_setter(L *lua.LState, index int) int {
 
 // lua_Tai_Tham_getter 获取 Tai_Tham 字段值
 // Lua 用法: local value = obj.Tai_Tham
-func lua_Tai_Tham_getter(L *lua.LState) int {
+func lua_Tai_Tham_getter(L *lua.LState) lua.LValue {
 	var Tai_Tham = RangeTableToLuaValue(L, unicode.Tai_Tham)
-	L.Push(Tai_Tham)
-	return 1
+	return Tai_Tham
 }
 
 // lua_Tai_Tham_setter 设置 Tai_Tham 字段值
@@ -5244,10 +4871,9 @@ func lua_Tai_Tham_setter(L *lua.LState, index int) int {
 
 // lua_Tai_Viet_getter 获取 Tai_Viet 字段值
 // Lua 用法: local value = obj.Tai_Viet
-func lua_Tai_Viet_getter(L *lua.LState) int {
+func lua_Tai_Viet_getter(L *lua.LState) lua.LValue {
 	var Tai_Viet = RangeTableToLuaValue(L, unicode.Tai_Viet)
-	L.Push(Tai_Viet)
-	return 1
+	return Tai_Viet
 }
 
 // lua_Tai_Viet_setter 设置 Tai_Viet 字段值
@@ -5263,10 +4889,9 @@ func lua_Tai_Viet_setter(L *lua.LState, index int) int {
 
 // lua_Takri_getter 获取 Takri 字段值
 // Lua 用法: local value = obj.Takri
-func lua_Takri_getter(L *lua.LState) int {
+func lua_Takri_getter(L *lua.LState) lua.LValue {
 	var Takri = RangeTableToLuaValue(L, unicode.Takri)
-	L.Push(Takri)
-	return 1
+	return Takri
 }
 
 // lua_Takri_setter 设置 Takri 字段值
@@ -5282,10 +4907,9 @@ func lua_Takri_setter(L *lua.LState, index int) int {
 
 // lua_Tamil_getter 获取 Tamil 字段值
 // Lua 用法: local value = obj.Tamil
-func lua_Tamil_getter(L *lua.LState) int {
+func lua_Tamil_getter(L *lua.LState) lua.LValue {
 	var Tamil = RangeTableToLuaValue(L, unicode.Tamil)
-	L.Push(Tamil)
-	return 1
+	return Tamil
 }
 
 // lua_Tamil_setter 设置 Tamil 字段值
@@ -5301,10 +4925,9 @@ func lua_Tamil_setter(L *lua.LState, index int) int {
 
 // lua_Tangsa_getter 获取 Tangsa 字段值
 // Lua 用法: local value = obj.Tangsa
-func lua_Tangsa_getter(L *lua.LState) int {
+func lua_Tangsa_getter(L *lua.LState) lua.LValue {
 	var Tangsa = RangeTableToLuaValue(L, unicode.Tangsa)
-	L.Push(Tangsa)
-	return 1
+	return Tangsa
 }
 
 // lua_Tangsa_setter 设置 Tangsa 字段值
@@ -5320,10 +4943,9 @@ func lua_Tangsa_setter(L *lua.LState, index int) int {
 
 // lua_Tangut_getter 获取 Tangut 字段值
 // Lua 用法: local value = obj.Tangut
-func lua_Tangut_getter(L *lua.LState) int {
+func lua_Tangut_getter(L *lua.LState) lua.LValue {
 	var Tangut = RangeTableToLuaValue(L, unicode.Tangut)
-	L.Push(Tangut)
-	return 1
+	return Tangut
 }
 
 // lua_Tangut_setter 设置 Tangut 字段值
@@ -5339,10 +4961,9 @@ func lua_Tangut_setter(L *lua.LState, index int) int {
 
 // lua_Telugu_getter 获取 Telugu 字段值
 // Lua 用法: local value = obj.Telugu
-func lua_Telugu_getter(L *lua.LState) int {
+func lua_Telugu_getter(L *lua.LState) lua.LValue {
 	var Telugu = RangeTableToLuaValue(L, unicode.Telugu)
-	L.Push(Telugu)
-	return 1
+	return Telugu
 }
 
 // lua_Telugu_setter 设置 Telugu 字段值
@@ -5358,10 +4979,9 @@ func lua_Telugu_setter(L *lua.LState, index int) int {
 
 // lua_Terminal_Punctuation_getter 获取 Terminal_Punctuation 字段值
 // Lua 用法: local value = obj.Terminal_Punctuation
-func lua_Terminal_Punctuation_getter(L *lua.LState) int {
+func lua_Terminal_Punctuation_getter(L *lua.LState) lua.LValue {
 	var Terminal_Punctuation = RangeTableToLuaValue(L, unicode.Terminal_Punctuation)
-	L.Push(Terminal_Punctuation)
-	return 1
+	return Terminal_Punctuation
 }
 
 // lua_Terminal_Punctuation_setter 设置 Terminal_Punctuation 字段值
@@ -5377,10 +4997,9 @@ func lua_Terminal_Punctuation_setter(L *lua.LState, index int) int {
 
 // lua_Thaana_getter 获取 Thaana 字段值
 // Lua 用法: local value = obj.Thaana
-func lua_Thaana_getter(L *lua.LState) int {
+func lua_Thaana_getter(L *lua.LState) lua.LValue {
 	var Thaana = RangeTableToLuaValue(L, unicode.Thaana)
-	L.Push(Thaana)
-	return 1
+	return Thaana
 }
 
 // lua_Thaana_setter 设置 Thaana 字段值
@@ -5396,10 +5015,9 @@ func lua_Thaana_setter(L *lua.LState, index int) int {
 
 // lua_Thai_getter 获取 Thai 字段值
 // Lua 用法: local value = obj.Thai
-func lua_Thai_getter(L *lua.LState) int {
+func lua_Thai_getter(L *lua.LState) lua.LValue {
 	var Thai = RangeTableToLuaValue(L, unicode.Thai)
-	L.Push(Thai)
-	return 1
+	return Thai
 }
 
 // lua_Thai_setter 设置 Thai 字段值
@@ -5415,10 +5033,9 @@ func lua_Thai_setter(L *lua.LState, index int) int {
 
 // lua_Tibetan_getter 获取 Tibetan 字段值
 // Lua 用法: local value = obj.Tibetan
-func lua_Tibetan_getter(L *lua.LState) int {
+func lua_Tibetan_getter(L *lua.LState) lua.LValue {
 	var Tibetan = RangeTableToLuaValue(L, unicode.Tibetan)
-	L.Push(Tibetan)
-	return 1
+	return Tibetan
 }
 
 // lua_Tibetan_setter 设置 Tibetan 字段值
@@ -5434,10 +5051,9 @@ func lua_Tibetan_setter(L *lua.LState, index int) int {
 
 // lua_Tifinagh_getter 获取 Tifinagh 字段值
 // Lua 用法: local value = obj.Tifinagh
-func lua_Tifinagh_getter(L *lua.LState) int {
+func lua_Tifinagh_getter(L *lua.LState) lua.LValue {
 	var Tifinagh = RangeTableToLuaValue(L, unicode.Tifinagh)
-	L.Push(Tifinagh)
-	return 1
+	return Tifinagh
 }
 
 // lua_Tifinagh_setter 设置 Tifinagh 字段值
@@ -5453,10 +5069,9 @@ func lua_Tifinagh_setter(L *lua.LState, index int) int {
 
 // lua_Tirhuta_getter 获取 Tirhuta 字段值
 // Lua 用法: local value = obj.Tirhuta
-func lua_Tirhuta_getter(L *lua.LState) int {
+func lua_Tirhuta_getter(L *lua.LState) lua.LValue {
 	var Tirhuta = RangeTableToLuaValue(L, unicode.Tirhuta)
-	L.Push(Tirhuta)
-	return 1
+	return Tirhuta
 }
 
 // lua_Tirhuta_setter 设置 Tirhuta 字段值
@@ -5472,10 +5087,9 @@ func lua_Tirhuta_setter(L *lua.LState, index int) int {
 
 // lua_Title_getter 获取 Title 字段值
 // Lua 用法: local value = obj.Title
-func lua_Title_getter(L *lua.LState) int {
+func lua_Title_getter(L *lua.LState) lua.LValue {
 	var Title = RangeTableToLuaValue(L, unicode.Title)
-	L.Push(Title)
-	return 1
+	return Title
 }
 
 // lua_Title_setter 设置 Title 字段值
@@ -5491,10 +5105,9 @@ func lua_Title_setter(L *lua.LState, index int) int {
 
 // lua_Toto_getter 获取 Toto 字段值
 // Lua 用法: local value = obj.Toto
-func lua_Toto_getter(L *lua.LState) int {
+func lua_Toto_getter(L *lua.LState) lua.LValue {
 	var Toto = RangeTableToLuaValue(L, unicode.Toto)
-	L.Push(Toto)
-	return 1
+	return Toto
 }
 
 // lua_Toto_setter 设置 Toto 字段值
@@ -5510,7 +5123,7 @@ func lua_Toto_setter(L *lua.LState, index int) int {
 
 // lua_TurkishCase_getter 获取 TurkishCase 字段值
 // Lua 用法: local value = obj.TurkishCase
-func lua_TurkishCase_getter(L *lua.LState) int {
+func lua_TurkishCase_getter(L *lua.LState) lua.LValue {
 	var TurkishCase = L.NewTable()
 	if len(unicode.TurkishCase) > 0 {
 		for _, gv := range unicode.TurkishCase {
@@ -5518,8 +5131,7 @@ func lua_TurkishCase_getter(L *lua.LState) int {
 			TurkishCase.Append(TurkishCase_item)
 		}
 	}
-	L.Push(TurkishCase)
-	return 1
+	return TurkishCase
 }
 
 // lua_TurkishCase_setter 设置 TurkishCase 字段值
@@ -5541,10 +5153,9 @@ func lua_TurkishCase_setter(L *lua.LState, index int) int {
 
 // lua_Ugaritic_getter 获取 Ugaritic 字段值
 // Lua 用法: local value = obj.Ugaritic
-func lua_Ugaritic_getter(L *lua.LState) int {
+func lua_Ugaritic_getter(L *lua.LState) lua.LValue {
 	var Ugaritic = RangeTableToLuaValue(L, unicode.Ugaritic)
-	L.Push(Ugaritic)
-	return 1
+	return Ugaritic
 }
 
 // lua_Ugaritic_setter 设置 Ugaritic 字段值
@@ -5560,10 +5171,9 @@ func lua_Ugaritic_setter(L *lua.LState, index int) int {
 
 // lua_Unified_Ideograph_getter 获取 Unified_Ideograph 字段值
 // Lua 用法: local value = obj.Unified_Ideograph
-func lua_Unified_Ideograph_getter(L *lua.LState) int {
+func lua_Unified_Ideograph_getter(L *lua.LState) lua.LValue {
 	var Unified_Ideograph = RangeTableToLuaValue(L, unicode.Unified_Ideograph)
-	L.Push(Unified_Ideograph)
-	return 1
+	return Unified_Ideograph
 }
 
 // lua_Unified_Ideograph_setter 设置 Unified_Ideograph 字段值
@@ -5579,10 +5189,9 @@ func lua_Unified_Ideograph_setter(L *lua.LState, index int) int {
 
 // lua_Upper_getter 获取 Upper 字段值
 // Lua 用法: local value = obj.Upper
-func lua_Upper_getter(L *lua.LState) int {
+func lua_Upper_getter(L *lua.LState) lua.LValue {
 	var Upper = RangeTableToLuaValue(L, unicode.Upper)
-	L.Push(Upper)
-	return 1
+	return Upper
 }
 
 // lua_Upper_setter 设置 Upper 字段值
@@ -5598,10 +5207,9 @@ func lua_Upper_setter(L *lua.LState, index int) int {
 
 // lua_Vai_getter 获取 Vai 字段值
 // Lua 用法: local value = obj.Vai
-func lua_Vai_getter(L *lua.LState) int {
+func lua_Vai_getter(L *lua.LState) lua.LValue {
 	var Vai = RangeTableToLuaValue(L, unicode.Vai)
-	L.Push(Vai)
-	return 1
+	return Vai
 }
 
 // lua_Vai_setter 设置 Vai 字段值
@@ -5617,10 +5225,9 @@ func lua_Vai_setter(L *lua.LState, index int) int {
 
 // lua_Variation_Selector_getter 获取 Variation_Selector 字段值
 // Lua 用法: local value = obj.Variation_Selector
-func lua_Variation_Selector_getter(L *lua.LState) int {
+func lua_Variation_Selector_getter(L *lua.LState) lua.LValue {
 	var Variation_Selector = RangeTableToLuaValue(L, unicode.Variation_Selector)
-	L.Push(Variation_Selector)
-	return 1
+	return Variation_Selector
 }
 
 // lua_Variation_Selector_setter 设置 Variation_Selector 字段值
@@ -5636,10 +5243,9 @@ func lua_Variation_Selector_setter(L *lua.LState, index int) int {
 
 // lua_Vithkuqi_getter 获取 Vithkuqi 字段值
 // Lua 用法: local value = obj.Vithkuqi
-func lua_Vithkuqi_getter(L *lua.LState) int {
+func lua_Vithkuqi_getter(L *lua.LState) lua.LValue {
 	var Vithkuqi = RangeTableToLuaValue(L, unicode.Vithkuqi)
-	L.Push(Vithkuqi)
-	return 1
+	return Vithkuqi
 }
 
 // lua_Vithkuqi_setter 设置 Vithkuqi 字段值
@@ -5655,10 +5261,9 @@ func lua_Vithkuqi_setter(L *lua.LState, index int) int {
 
 // lua_Wancho_getter 获取 Wancho 字段值
 // Lua 用法: local value = obj.Wancho
-func lua_Wancho_getter(L *lua.LState) int {
+func lua_Wancho_getter(L *lua.LState) lua.LValue {
 	var Wancho = RangeTableToLuaValue(L, unicode.Wancho)
-	L.Push(Wancho)
-	return 1
+	return Wancho
 }
 
 // lua_Wancho_setter 设置 Wancho 字段值
@@ -5674,10 +5279,9 @@ func lua_Wancho_setter(L *lua.LState, index int) int {
 
 // lua_Warang_Citi_getter 获取 Warang_Citi 字段值
 // Lua 用法: local value = obj.Warang_Citi
-func lua_Warang_Citi_getter(L *lua.LState) int {
+func lua_Warang_Citi_getter(L *lua.LState) lua.LValue {
 	var Warang_Citi = RangeTableToLuaValue(L, unicode.Warang_Citi)
-	L.Push(Warang_Citi)
-	return 1
+	return Warang_Citi
 }
 
 // lua_Warang_Citi_setter 设置 Warang_Citi 字段值
@@ -5693,10 +5297,9 @@ func lua_Warang_Citi_setter(L *lua.LState, index int) int {
 
 // lua_White_Space_getter 获取 White_Space 字段值
 // Lua 用法: local value = obj.White_Space
-func lua_White_Space_getter(L *lua.LState) int {
+func lua_White_Space_getter(L *lua.LState) lua.LValue {
 	var White_Space = RangeTableToLuaValue(L, unicode.White_Space)
-	L.Push(White_Space)
-	return 1
+	return White_Space
 }
 
 // lua_White_Space_setter 设置 White_Space 字段值
@@ -5712,10 +5315,9 @@ func lua_White_Space_setter(L *lua.LState, index int) int {
 
 // lua_Yezidi_getter 获取 Yezidi 字段值
 // Lua 用法: local value = obj.Yezidi
-func lua_Yezidi_getter(L *lua.LState) int {
+func lua_Yezidi_getter(L *lua.LState) lua.LValue {
 	var Yezidi = RangeTableToLuaValue(L, unicode.Yezidi)
-	L.Push(Yezidi)
-	return 1
+	return Yezidi
 }
 
 // lua_Yezidi_setter 设置 Yezidi 字段值
@@ -5731,10 +5333,9 @@ func lua_Yezidi_setter(L *lua.LState, index int) int {
 
 // lua_Yi_getter 获取 Yi 字段值
 // Lua 用法: local value = obj.Yi
-func lua_Yi_getter(L *lua.LState) int {
+func lua_Yi_getter(L *lua.LState) lua.LValue {
 	var Yi = RangeTableToLuaValue(L, unicode.Yi)
-	L.Push(Yi)
-	return 1
+	return Yi
 }
 
 // lua_Yi_setter 设置 Yi 字段值
@@ -5750,10 +5351,9 @@ func lua_Yi_setter(L *lua.LState, index int) int {
 
 // lua_Z_getter 获取 Z 字段值
 // Lua 用法: local value = obj.Z
-func lua_Z_getter(L *lua.LState) int {
+func lua_Z_getter(L *lua.LState) lua.LValue {
 	var Z = RangeTableToLuaValue(L, unicode.Z)
-	L.Push(Z)
-	return 1
+	return Z
 }
 
 // lua_Z_setter 设置 Z 字段值
@@ -5769,10 +5369,9 @@ func lua_Z_setter(L *lua.LState, index int) int {
 
 // lua_Zanabazar_Square_getter 获取 Zanabazar_Square 字段值
 // Lua 用法: local value = obj.Zanabazar_Square
-func lua_Zanabazar_Square_getter(L *lua.LState) int {
+func lua_Zanabazar_Square_getter(L *lua.LState) lua.LValue {
 	var Zanabazar_Square = RangeTableToLuaValue(L, unicode.Zanabazar_Square)
-	L.Push(Zanabazar_Square)
-	return 1
+	return Zanabazar_Square
 }
 
 // lua_Zanabazar_Square_setter 设置 Zanabazar_Square 字段值
@@ -5788,10 +5387,9 @@ func lua_Zanabazar_Square_setter(L *lua.LState, index int) int {
 
 // lua_Zl_getter 获取 Zl 字段值
 // Lua 用法: local value = obj.Zl
-func lua_Zl_getter(L *lua.LState) int {
+func lua_Zl_getter(L *lua.LState) lua.LValue {
 	var Zl = RangeTableToLuaValue(L, unicode.Zl)
-	L.Push(Zl)
-	return 1
+	return Zl
 }
 
 // lua_Zl_setter 设置 Zl 字段值
@@ -5807,10 +5405,9 @@ func lua_Zl_setter(L *lua.LState, index int) int {
 
 // lua_Zp_getter 获取 Zp 字段值
 // Lua 用法: local value = obj.Zp
-func lua_Zp_getter(L *lua.LState) int {
+func lua_Zp_getter(L *lua.LState) lua.LValue {
 	var Zp = RangeTableToLuaValue(L, unicode.Zp)
-	L.Push(Zp)
-	return 1
+	return Zp
 }
 
 // lua_Zp_setter 设置 Zp 字段值
@@ -5826,10 +5423,9 @@ func lua_Zp_setter(L *lua.LState, index int) int {
 
 // lua_Zs_getter 获取 Zs 字段值
 // Lua 用法: local value = obj.Zs
-func lua_Zs_getter(L *lua.LState) int {
+func lua_Zs_getter(L *lua.LState) lua.LValue {
 	var Zs = RangeTableToLuaValue(L, unicode.Zs)
-	L.Push(Zs)
-	return 1
+	return Zs
 }
 
 // lua_Zs_setter 设置 Zs 字段值
@@ -5846,91 +5442,81 @@ func lua_Zs_setter(L *lua.LState, index int) int {
 // lua_LowerCase_getter 获取常量 LowerCase 的值
 // Lua 用法: local value = mypkg.LowerCase
 // 注意: 常量只读，无 setter
-func lua_LowerCase_getter(L *lua.LState) int {
+func lua_LowerCase_getter(L *lua.LState) lua.LValue {
 	var LowerCase = lua.LNumber(unicode.LowerCase)
-	L.Push(LowerCase)
-	return 1
+	return LowerCase
 }
 
 // lua_MaxASCII_getter 获取常量 MaxASCII 的值
 // Lua 用法: local value = mypkg.MaxASCII
 // 注意: 常量只读，无 setter
-func lua_MaxASCII_getter(L *lua.LState) int {
+func lua_MaxASCII_getter(L *lua.LState) lua.LValue {
 	var MaxASCII = lua.LNumber(unicode.MaxASCII)
-	L.Push(MaxASCII)
-	return 1
+	return MaxASCII
 }
 
 // lua_MaxCase_getter 获取常量 MaxCase 的值
 // Lua 用法: local value = mypkg.MaxCase
 // 注意: 常量只读，无 setter
-func lua_MaxCase_getter(L *lua.LState) int {
+func lua_MaxCase_getter(L *lua.LState) lua.LValue {
 	var MaxCase = lua.LNumber(unicode.MaxCase)
-	L.Push(MaxCase)
-	return 1
+	return MaxCase
 }
 
 // lua_MaxLatin1_getter 获取常量 MaxLatin1 的值
 // Lua 用法: local value = mypkg.MaxLatin1
 // 注意: 常量只读，无 setter
-func lua_MaxLatin1_getter(L *lua.LState) int {
+func lua_MaxLatin1_getter(L *lua.LState) lua.LValue {
 	var MaxLatin1 = lua.LNumber(unicode.MaxLatin1)
-	L.Push(MaxLatin1)
-	return 1
+	return MaxLatin1
 }
 
 // lua_MaxRune_getter 获取常量 MaxRune 的值
 // Lua 用法: local value = mypkg.MaxRune
 // 注意: 常量只读，无 setter
-func lua_MaxRune_getter(L *lua.LState) int {
+func lua_MaxRune_getter(L *lua.LState) lua.LValue {
 	var MaxRune = lua.LNumber(unicode.MaxRune)
-	L.Push(MaxRune)
-	return 1
+	return MaxRune
 }
 
 // lua_ReplacementChar_getter 获取常量 ReplacementChar 的值
 // Lua 用法: local value = mypkg.ReplacementChar
 // 注意: 常量只读，无 setter
-func lua_ReplacementChar_getter(L *lua.LState) int {
+func lua_ReplacementChar_getter(L *lua.LState) lua.LValue {
 	var ReplacementChar = lua.LNumber(unicode.ReplacementChar)
-	L.Push(ReplacementChar)
-	return 1
+	return ReplacementChar
 }
 
 // lua_TitleCase_getter 获取常量 TitleCase 的值
 // Lua 用法: local value = mypkg.TitleCase
 // 注意: 常量只读，无 setter
-func lua_TitleCase_getter(L *lua.LState) int {
+func lua_TitleCase_getter(L *lua.LState) lua.LValue {
 	var TitleCase = lua.LNumber(unicode.TitleCase)
-	L.Push(TitleCase)
-	return 1
+	return TitleCase
 }
 
 // lua_UpperCase_getter 获取常量 UpperCase 的值
 // Lua 用法: local value = mypkg.UpperCase
 // 注意: 常量只读，无 setter
-func lua_UpperCase_getter(L *lua.LState) int {
+func lua_UpperCase_getter(L *lua.LState) lua.LValue {
 	var UpperCase = lua.LNumber(unicode.UpperCase)
-	L.Push(UpperCase)
-	return 1
+	return UpperCase
 }
 
 // lua_UpperLower_getter 获取常量 UpperLower 的值
 // Lua 用法: local value = mypkg.UpperLower
 // 注意: 常量只读，无 setter
-func lua_UpperLower_getter(L *lua.LState) int {
+func lua_UpperLower_getter(L *lua.LState) lua.LValue {
 	var UpperLower = lua.LNumber(unicode.UpperLower)
-	L.Push(UpperLower)
-	return 1
+	return UpperLower
 }
 
 // lua_Version_getter 获取常量 Version 的值
 // Lua 用法: local value = mypkg.Version
 // 注意: 常量只读，无 setter
-func lua_Version_getter(L *lua.LState) int {
+func lua_Version_getter(L *lua.LState) lua.LValue {
 	var Version = lua.LString(unicode.Version)
-	L.Push(Version)
-	return 1
+	return Version
 }
 
 // loader 模块加载函数
@@ -5945,1068 +5531,536 @@ func loader(L *lua.LState) int {
 
 	// 创建 metatable 用于访问变量和常量
 	mt := L.NewTypeMetatable(LuaPackageName)
+	L.SetField(mt, "__name", lua.LString(LuaPackageName))
+	getter := map[string]func(L *lua.LState) lua.LValue{
+		"ASCII_Hex_Digit":                    lua_ASCII_Hex_Digit_getter,
+		"Adlam":                              lua_Adlam_getter,
+		"Ahom":                               lua_Ahom_getter,
+		"Anatolian_Hieroglyphs":              lua_Anatolian_Hieroglyphs_getter,
+		"Arabic":                             lua_Arabic_getter,
+		"Armenian":                           lua_Armenian_getter,
+		"Avestan":                            lua_Avestan_getter,
+		"AzeriCase":                          lua_AzeriCase_getter,
+		"Balinese":                           lua_Balinese_getter,
+		"Bamum":                              lua_Bamum_getter,
+		"Bassa_Vah":                          lua_Bassa_Vah_getter,
+		"Batak":                              lua_Batak_getter,
+		"Bengali":                            lua_Bengali_getter,
+		"Bhaiksuki":                          lua_Bhaiksuki_getter,
+		"Bidi_Control":                       lua_Bidi_Control_getter,
+		"Bopomofo":                           lua_Bopomofo_getter,
+		"Brahmi":                             lua_Brahmi_getter,
+		"Braille":                            lua_Braille_getter,
+		"Buginese":                           lua_Buginese_getter,
+		"Buhid":                              lua_Buhid_getter,
+		"C":                                  lua_C_getter,
+		"Canadian_Aboriginal":                lua_Canadian_Aboriginal_getter,
+		"Carian":                             lua_Carian_getter,
+		"CaseRanges":                         lua_CaseRanges_getter,
+		"Categories":                         lua_Categories_getter,
+		"Caucasian_Albanian":                 lua_Caucasian_Albanian_getter,
+		"Cc":                                 lua_Cc_getter,
+		"Cf":                                 lua_Cf_getter,
+		"Chakma":                             lua_Chakma_getter,
+		"Cham":                               lua_Cham_getter,
+		"Cherokee":                           lua_Cherokee_getter,
+		"Chorasmian":                         lua_Chorasmian_getter,
+		"Co":                                 lua_Co_getter,
+		"Common":                             lua_Common_getter,
+		"Coptic":                             lua_Coptic_getter,
+		"Cs":                                 lua_Cs_getter,
+		"Cuneiform":                          lua_Cuneiform_getter,
+		"Cypriot":                            lua_Cypriot_getter,
+		"Cypro_Minoan":                       lua_Cypro_Minoan_getter,
+		"Cyrillic":                           lua_Cyrillic_getter,
+		"Dash":                               lua_Dash_getter,
+		"Deprecated":                         lua_Deprecated_getter,
+		"Deseret":                            lua_Deseret_getter,
+		"Devanagari":                         lua_Devanagari_getter,
+		"Diacritic":                          lua_Diacritic_getter,
+		"Digit":                              lua_Digit_getter,
+		"Dives_Akuru":                        lua_Dives_Akuru_getter,
+		"Dogra":                              lua_Dogra_getter,
+		"Duployan":                           lua_Duployan_getter,
+		"Egyptian_Hieroglyphs":               lua_Egyptian_Hieroglyphs_getter,
+		"Elbasan":                            lua_Elbasan_getter,
+		"Elymaic":                            lua_Elymaic_getter,
+		"Ethiopic":                           lua_Ethiopic_getter,
+		"Extender":                           lua_Extender_getter,
+		"FoldCategory":                       lua_FoldCategory_getter,
+		"FoldScript":                         lua_FoldScript_getter,
+		"Georgian":                           lua_Georgian_getter,
+		"Glagolitic":                         lua_Glagolitic_getter,
+		"Gothic":                             lua_Gothic_getter,
+		"Grantha":                            lua_Grantha_getter,
+		"GraphicRanges":                      lua_GraphicRanges_getter,
+		"Greek":                              lua_Greek_getter,
+		"Gujarati":                           lua_Gujarati_getter,
+		"Gunjala_Gondi":                      lua_Gunjala_Gondi_getter,
+		"Gurmukhi":                           lua_Gurmukhi_getter,
+		"Han":                                lua_Han_getter,
+		"Hangul":                             lua_Hangul_getter,
+		"Hanifi_Rohingya":                    lua_Hanifi_Rohingya_getter,
+		"Hanunoo":                            lua_Hanunoo_getter,
+		"Hatran":                             lua_Hatran_getter,
+		"Hebrew":                             lua_Hebrew_getter,
+		"Hex_Digit":                          lua_Hex_Digit_getter,
+		"Hiragana":                           lua_Hiragana_getter,
+		"Hyphen":                             lua_Hyphen_getter,
+		"IDS_Binary_Operator":                lua_IDS_Binary_Operator_getter,
+		"IDS_Trinary_Operator":               lua_IDS_Trinary_Operator_getter,
+		"Ideographic":                        lua_Ideographic_getter,
+		"Imperial_Aramaic":                   lua_Imperial_Aramaic_getter,
+		"Inherited":                          lua_Inherited_getter,
+		"Inscriptional_Pahlavi":              lua_Inscriptional_Pahlavi_getter,
+		"Inscriptional_Parthian":             lua_Inscriptional_Parthian_getter,
+		"Javanese":                           lua_Javanese_getter,
+		"Join_Control":                       lua_Join_Control_getter,
+		"Kaithi":                             lua_Kaithi_getter,
+		"Kannada":                            lua_Kannada_getter,
+		"Katakana":                           lua_Katakana_getter,
+		"Kawi":                               lua_Kawi_getter,
+		"Kayah_Li":                           lua_Kayah_Li_getter,
+		"Kharoshthi":                         lua_Kharoshthi_getter,
+		"Khitan_Small_Script":                lua_Khitan_Small_Script_getter,
+		"Khmer":                              lua_Khmer_getter,
+		"Khojki":                             lua_Khojki_getter,
+		"Khudawadi":                          lua_Khudawadi_getter,
+		"L":                                  lua_L_getter,
+		"Lao":                                lua_Lao_getter,
+		"Latin":                              lua_Latin_getter,
+		"Lepcha":                             lua_Lepcha_getter,
+		"Letter":                             lua_Letter_getter,
+		"Limbu":                              lua_Limbu_getter,
+		"Linear_A":                           lua_Linear_A_getter,
+		"Linear_B":                           lua_Linear_B_getter,
+		"Lisu":                               lua_Lisu_getter,
+		"Ll":                                 lua_Ll_getter,
+		"Lm":                                 lua_Lm_getter,
+		"Lo":                                 lua_Lo_getter,
+		"Logical_Order_Exception":            lua_Logical_Order_Exception_getter,
+		"Lower":                              lua_Lower_getter,
+		"Lt":                                 lua_Lt_getter,
+		"Lu":                                 lua_Lu_getter,
+		"Lycian":                             lua_Lycian_getter,
+		"Lydian":                             lua_Lydian_getter,
+		"M":                                  lua_M_getter,
+		"Mahajani":                           lua_Mahajani_getter,
+		"Makasar":                            lua_Makasar_getter,
+		"Malayalam":                          lua_Malayalam_getter,
+		"Mandaic":                            lua_Mandaic_getter,
+		"Manichaean":                         lua_Manichaean_getter,
+		"Marchen":                            lua_Marchen_getter,
+		"Mark":                               lua_Mark_getter,
+		"Masaram_Gondi":                      lua_Masaram_Gondi_getter,
+		"Mc":                                 lua_Mc_getter,
+		"Me":                                 lua_Me_getter,
+		"Medefaidrin":                        lua_Medefaidrin_getter,
+		"Meetei_Mayek":                       lua_Meetei_Mayek_getter,
+		"Mende_Kikakui":                      lua_Mende_Kikakui_getter,
+		"Meroitic_Cursive":                   lua_Meroitic_Cursive_getter,
+		"Meroitic_Hieroglyphs":               lua_Meroitic_Hieroglyphs_getter,
+		"Miao":                               lua_Miao_getter,
+		"Mn":                                 lua_Mn_getter,
+		"Modi":                               lua_Modi_getter,
+		"Mongolian":                          lua_Mongolian_getter,
+		"Mro":                                lua_Mro_getter,
+		"Multani":                            lua_Multani_getter,
+		"Myanmar":                            lua_Myanmar_getter,
+		"N":                                  lua_N_getter,
+		"Nabataean":                          lua_Nabataean_getter,
+		"Nag_Mundari":                        lua_Nag_Mundari_getter,
+		"Nandinagari":                        lua_Nandinagari_getter,
+		"Nd":                                 lua_Nd_getter,
+		"New_Tai_Lue":                        lua_New_Tai_Lue_getter,
+		"Newa":                               lua_Newa_getter,
+		"Nko":                                lua_Nko_getter,
+		"Nl":                                 lua_Nl_getter,
+		"No":                                 lua_No_getter,
+		"Noncharacter_Code_Point":            lua_Noncharacter_Code_Point_getter,
+		"Number":                             lua_Number_getter,
+		"Nushu":                              lua_Nushu_getter,
+		"Nyiakeng_Puachue_Hmong":             lua_Nyiakeng_Puachue_Hmong_getter,
+		"Ogham":                              lua_Ogham_getter,
+		"Ol_Chiki":                           lua_Ol_Chiki_getter,
+		"Old_Hungarian":                      lua_Old_Hungarian_getter,
+		"Old_Italic":                         lua_Old_Italic_getter,
+		"Old_North_Arabian":                  lua_Old_North_Arabian_getter,
+		"Old_Permic":                         lua_Old_Permic_getter,
+		"Old_Persian":                        lua_Old_Persian_getter,
+		"Old_Sogdian":                        lua_Old_Sogdian_getter,
+		"Old_South_Arabian":                  lua_Old_South_Arabian_getter,
+		"Old_Turkic":                         lua_Old_Turkic_getter,
+		"Old_Uyghur":                         lua_Old_Uyghur_getter,
+		"Oriya":                              lua_Oriya_getter,
+		"Osage":                              lua_Osage_getter,
+		"Osmanya":                            lua_Osmanya_getter,
+		"Other":                              lua_Other_getter,
+		"Other_Alphabetic":                   lua_Other_Alphabetic_getter,
+		"Other_Default_Ignorable_Code_Point": lua_Other_Default_Ignorable_Code_Point_getter,
+		"Other_Grapheme_Extend":              lua_Other_Grapheme_Extend_getter,
+		"Other_ID_Continue":                  lua_Other_ID_Continue_getter,
+		"Other_ID_Start":                     lua_Other_ID_Start_getter,
+		"Other_Lowercase":                    lua_Other_Lowercase_getter,
+		"Other_Math":                         lua_Other_Math_getter,
+		"Other_Uppercase":                    lua_Other_Uppercase_getter,
+		"P":                                  lua_P_getter,
+		"Pahawh_Hmong":                       lua_Pahawh_Hmong_getter,
+		"Palmyrene":                          lua_Palmyrene_getter,
+		"Pattern_Syntax":                     lua_Pattern_Syntax_getter,
+		"Pattern_White_Space":                lua_Pattern_White_Space_getter,
+		"Pau_Cin_Hau":                        lua_Pau_Cin_Hau_getter,
+		"Pc":                                 lua_Pc_getter,
+		"Pd":                                 lua_Pd_getter,
+		"Pe":                                 lua_Pe_getter,
+		"Pf":                                 lua_Pf_getter,
+		"Phags_Pa":                           lua_Phags_Pa_getter,
+		"Phoenician":                         lua_Phoenician_getter,
+		"Pi":                                 lua_Pi_getter,
+		"Po":                                 lua_Po_getter,
+		"Prepended_Concatenation_Mark":       lua_Prepended_Concatenation_Mark_getter,
+		"PrintRanges":                        lua_PrintRanges_getter,
+		"Properties":                         lua_Properties_getter,
+		"Ps":                                 lua_Ps_getter,
+		"Psalter_Pahlavi":                    lua_Psalter_Pahlavi_getter,
+		"Punct":                              lua_Punct_getter,
+		"Quotation_Mark":                     lua_Quotation_Mark_getter,
+		"Radical":                            lua_Radical_getter,
+		"Regional_Indicator":                 lua_Regional_Indicator_getter,
+		"Rejang":                             lua_Rejang_getter,
+		"Runic":                              lua_Runic_getter,
+		"S":                                  lua_S_getter,
+		"STerm":                              lua_STerm_getter,
+		"Samaritan":                          lua_Samaritan_getter,
+		"Saurashtra":                         lua_Saurashtra_getter,
+		"Sc":                                 lua_Sc_getter,
+		"Scripts":                            lua_Scripts_getter,
+		"Sentence_Terminal":                  lua_Sentence_Terminal_getter,
+		"Sharada":                            lua_Sharada_getter,
+		"Shavian":                            lua_Shavian_getter,
+		"Siddham":                            lua_Siddham_getter,
+		"SignWriting":                        lua_SignWriting_getter,
+		"Sinhala":                            lua_Sinhala_getter,
+		"Sk":                                 lua_Sk_getter,
+		"Sm":                                 lua_Sm_getter,
+		"So":                                 lua_So_getter,
+		"Soft_Dotted":                        lua_Soft_Dotted_getter,
+		"Sogdian":                            lua_Sogdian_getter,
+		"Sora_Sompeng":                       lua_Sora_Sompeng_getter,
+		"Soyombo":                            lua_Soyombo_getter,
+		"Space":                              lua_Space_getter,
+		"Sundanese":                          lua_Sundanese_getter,
+		"Syloti_Nagri":                       lua_Syloti_Nagri_getter,
+		"Symbol":                             lua_Symbol_getter,
+		"Syriac":                             lua_Syriac_getter,
+		"Tagalog":                            lua_Tagalog_getter,
+		"Tagbanwa":                           lua_Tagbanwa_getter,
+		"Tai_Le":                             lua_Tai_Le_getter,
+		"Tai_Tham":                           lua_Tai_Tham_getter,
+		"Tai_Viet":                           lua_Tai_Viet_getter,
+		"Takri":                              lua_Takri_getter,
+		"Tamil":                              lua_Tamil_getter,
+		"Tangsa":                             lua_Tangsa_getter,
+		"Tangut":                             lua_Tangut_getter,
+		"Telugu":                             lua_Telugu_getter,
+		"Terminal_Punctuation":               lua_Terminal_Punctuation_getter,
+		"Thaana":                             lua_Thaana_getter,
+		"Thai":                               lua_Thai_getter,
+		"Tibetan":                            lua_Tibetan_getter,
+		"Tifinagh":                           lua_Tifinagh_getter,
+		"Tirhuta":                            lua_Tirhuta_getter,
+		"Title":                              lua_Title_getter,
+		"Toto":                               lua_Toto_getter,
+		"TurkishCase":                        lua_TurkishCase_getter,
+		"Ugaritic":                           lua_Ugaritic_getter,
+		"Unified_Ideograph":                  lua_Unified_Ideograph_getter,
+		"Upper":                              lua_Upper_getter,
+		"Vai":                                lua_Vai_getter,
+		"Variation_Selector":                 lua_Variation_Selector_getter,
+		"Vithkuqi":                           lua_Vithkuqi_getter,
+		"Wancho":                             lua_Wancho_getter,
+		"Warang_Citi":                        lua_Warang_Citi_getter,
+		"White_Space":                        lua_White_Space_getter,
+		"Yezidi":                             lua_Yezidi_getter,
+		"Yi":                                 lua_Yi_getter,
+		"Z":                                  lua_Z_getter,
+		"Zanabazar_Square":                   lua_Zanabazar_Square_getter,
+		"Zl":                                 lua_Zl_getter,
+		"Zp":                                 lua_Zp_getter,
+		"Zs":                                 lua_Zs_getter,
+		"LowerCase":                          lua_LowerCase_getter,
+		"MaxASCII":                           lua_MaxASCII_getter,
+		"MaxCase":                            lua_MaxCase_getter,
+		"MaxLatin1":                          lua_MaxLatin1_getter,
+		"MaxRune":                            lua_MaxRune_getter,
+		"ReplacementChar":                    lua_ReplacementChar_getter,
+		"TitleCase":                          lua_TitleCase_getter,
+		"UpperCase":                          lua_UpperCase_getter,
+		"UpperLower":                         lua_UpperLower_getter,
+		"Version":                            lua_Version_getter,
+	}
 	// __index 元方法: 读取变量和常量
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "ASCII_Hex_Digit":
-				return lua_ASCII_Hex_Digit_getter(L)
-			case "Adlam":
-				return lua_Adlam_getter(L)
-			case "Ahom":
-				return lua_Ahom_getter(L)
-			case "Anatolian_Hieroglyphs":
-				return lua_Anatolian_Hieroglyphs_getter(L)
-			case "Arabic":
-				return lua_Arabic_getter(L)
-			case "Armenian":
-				return lua_Armenian_getter(L)
-			case "Avestan":
-				return lua_Avestan_getter(L)
-			case "AzeriCase":
-				return lua_AzeriCase_getter(L)
-			case "Balinese":
-				return lua_Balinese_getter(L)
-			case "Bamum":
-				return lua_Bamum_getter(L)
-			case "Bassa_Vah":
-				return lua_Bassa_Vah_getter(L)
-			case "Batak":
-				return lua_Batak_getter(L)
-			case "Bengali":
-				return lua_Bengali_getter(L)
-			case "Bhaiksuki":
-				return lua_Bhaiksuki_getter(L)
-			case "Bidi_Control":
-				return lua_Bidi_Control_getter(L)
-			case "Bopomofo":
-				return lua_Bopomofo_getter(L)
-			case "Brahmi":
-				return lua_Brahmi_getter(L)
-			case "Braille":
-				return lua_Braille_getter(L)
-			case "Buginese":
-				return lua_Buginese_getter(L)
-			case "Buhid":
-				return lua_Buhid_getter(L)
-			case "C":
-				return lua_C_getter(L)
-			case "Canadian_Aboriginal":
-				return lua_Canadian_Aboriginal_getter(L)
-			case "Carian":
-				return lua_Carian_getter(L)
-			case "CaseRanges":
-				return lua_CaseRanges_getter(L)
-			case "Categories":
-				return lua_Categories_getter(L)
-			case "Caucasian_Albanian":
-				return lua_Caucasian_Albanian_getter(L)
-			case "Cc":
-				return lua_Cc_getter(L)
-			case "Cf":
-				return lua_Cf_getter(L)
-			case "Chakma":
-				return lua_Chakma_getter(L)
-			case "Cham":
-				return lua_Cham_getter(L)
-			case "Cherokee":
-				return lua_Cherokee_getter(L)
-			case "Chorasmian":
-				return lua_Chorasmian_getter(L)
-			case "Co":
-				return lua_Co_getter(L)
-			case "Common":
-				return lua_Common_getter(L)
-			case "Coptic":
-				return lua_Coptic_getter(L)
-			case "Cs":
-				return lua_Cs_getter(L)
-			case "Cuneiform":
-				return lua_Cuneiform_getter(L)
-			case "Cypriot":
-				return lua_Cypriot_getter(L)
-			case "Cypro_Minoan":
-				return lua_Cypro_Minoan_getter(L)
-			case "Cyrillic":
-				return lua_Cyrillic_getter(L)
-			case "Dash":
-				return lua_Dash_getter(L)
-			case "Deprecated":
-				return lua_Deprecated_getter(L)
-			case "Deseret":
-				return lua_Deseret_getter(L)
-			case "Devanagari":
-				return lua_Devanagari_getter(L)
-			case "Diacritic":
-				return lua_Diacritic_getter(L)
-			case "Digit":
-				return lua_Digit_getter(L)
-			case "Dives_Akuru":
-				return lua_Dives_Akuru_getter(L)
-			case "Dogra":
-				return lua_Dogra_getter(L)
-			case "Duployan":
-				return lua_Duployan_getter(L)
-			case "Egyptian_Hieroglyphs":
-				return lua_Egyptian_Hieroglyphs_getter(L)
-			case "Elbasan":
-				return lua_Elbasan_getter(L)
-			case "Elymaic":
-				return lua_Elymaic_getter(L)
-			case "Ethiopic":
-				return lua_Ethiopic_getter(L)
-			case "Extender":
-				return lua_Extender_getter(L)
-			case "FoldCategory":
-				return lua_FoldCategory_getter(L)
-			case "FoldScript":
-				return lua_FoldScript_getter(L)
-			case "Georgian":
-				return lua_Georgian_getter(L)
-			case "Glagolitic":
-				return lua_Glagolitic_getter(L)
-			case "Gothic":
-				return lua_Gothic_getter(L)
-			case "Grantha":
-				return lua_Grantha_getter(L)
-			case "GraphicRanges":
-				return lua_GraphicRanges_getter(L)
-			case "Greek":
-				return lua_Greek_getter(L)
-			case "Gujarati":
-				return lua_Gujarati_getter(L)
-			case "Gunjala_Gondi":
-				return lua_Gunjala_Gondi_getter(L)
-			case "Gurmukhi":
-				return lua_Gurmukhi_getter(L)
-			case "Han":
-				return lua_Han_getter(L)
-			case "Hangul":
-				return lua_Hangul_getter(L)
-			case "Hanifi_Rohingya":
-				return lua_Hanifi_Rohingya_getter(L)
-			case "Hanunoo":
-				return lua_Hanunoo_getter(L)
-			case "Hatran":
-				return lua_Hatran_getter(L)
-			case "Hebrew":
-				return lua_Hebrew_getter(L)
-			case "Hex_Digit":
-				return lua_Hex_Digit_getter(L)
-			case "Hiragana":
-				return lua_Hiragana_getter(L)
-			case "Hyphen":
-				return lua_Hyphen_getter(L)
-			case "IDS_Binary_Operator":
-				return lua_IDS_Binary_Operator_getter(L)
-			case "IDS_Trinary_Operator":
-				return lua_IDS_Trinary_Operator_getter(L)
-			case "Ideographic":
-				return lua_Ideographic_getter(L)
-			case "Imperial_Aramaic":
-				return lua_Imperial_Aramaic_getter(L)
-			case "Inherited":
-				return lua_Inherited_getter(L)
-			case "Inscriptional_Pahlavi":
-				return lua_Inscriptional_Pahlavi_getter(L)
-			case "Inscriptional_Parthian":
-				return lua_Inscriptional_Parthian_getter(L)
-			case "Javanese":
-				return lua_Javanese_getter(L)
-			case "Join_Control":
-				return lua_Join_Control_getter(L)
-			case "Kaithi":
-				return lua_Kaithi_getter(L)
-			case "Kannada":
-				return lua_Kannada_getter(L)
-			case "Katakana":
-				return lua_Katakana_getter(L)
-			case "Kawi":
-				return lua_Kawi_getter(L)
-			case "Kayah_Li":
-				return lua_Kayah_Li_getter(L)
-			case "Kharoshthi":
-				return lua_Kharoshthi_getter(L)
-			case "Khitan_Small_Script":
-				return lua_Khitan_Small_Script_getter(L)
-			case "Khmer":
-				return lua_Khmer_getter(L)
-			case "Khojki":
-				return lua_Khojki_getter(L)
-			case "Khudawadi":
-				return lua_Khudawadi_getter(L)
-			case "L":
-				return lua_L_getter(L)
-			case "Lao":
-				return lua_Lao_getter(L)
-			case "Latin":
-				return lua_Latin_getter(L)
-			case "Lepcha":
-				return lua_Lepcha_getter(L)
-			case "Letter":
-				return lua_Letter_getter(L)
-			case "Limbu":
-				return lua_Limbu_getter(L)
-			case "Linear_A":
-				return lua_Linear_A_getter(L)
-			case "Linear_B":
-				return lua_Linear_B_getter(L)
-			case "Lisu":
-				return lua_Lisu_getter(L)
-			case "Ll":
-				return lua_Ll_getter(L)
-			case "Lm":
-				return lua_Lm_getter(L)
-			case "Lo":
-				return lua_Lo_getter(L)
-			case "Logical_Order_Exception":
-				return lua_Logical_Order_Exception_getter(L)
-			case "Lower":
-				return lua_Lower_getter(L)
-			case "Lt":
-				return lua_Lt_getter(L)
-			case "Lu":
-				return lua_Lu_getter(L)
-			case "Lycian":
-				return lua_Lycian_getter(L)
-			case "Lydian":
-				return lua_Lydian_getter(L)
-			case "M":
-				return lua_M_getter(L)
-			case "Mahajani":
-				return lua_Mahajani_getter(L)
-			case "Makasar":
-				return lua_Makasar_getter(L)
-			case "Malayalam":
-				return lua_Malayalam_getter(L)
-			case "Mandaic":
-				return lua_Mandaic_getter(L)
-			case "Manichaean":
-				return lua_Manichaean_getter(L)
-			case "Marchen":
-				return lua_Marchen_getter(L)
-			case "Mark":
-				return lua_Mark_getter(L)
-			case "Masaram_Gondi":
-				return lua_Masaram_Gondi_getter(L)
-			case "Mc":
-				return lua_Mc_getter(L)
-			case "Me":
-				return lua_Me_getter(L)
-			case "Medefaidrin":
-				return lua_Medefaidrin_getter(L)
-			case "Meetei_Mayek":
-				return lua_Meetei_Mayek_getter(L)
-			case "Mende_Kikakui":
-				return lua_Mende_Kikakui_getter(L)
-			case "Meroitic_Cursive":
-				return lua_Meroitic_Cursive_getter(L)
-			case "Meroitic_Hieroglyphs":
-				return lua_Meroitic_Hieroglyphs_getter(L)
-			case "Miao":
-				return lua_Miao_getter(L)
-			case "Mn":
-				return lua_Mn_getter(L)
-			case "Modi":
-				return lua_Modi_getter(L)
-			case "Mongolian":
-				return lua_Mongolian_getter(L)
-			case "Mro":
-				return lua_Mro_getter(L)
-			case "Multani":
-				return lua_Multani_getter(L)
-			case "Myanmar":
-				return lua_Myanmar_getter(L)
-			case "N":
-				return lua_N_getter(L)
-			case "Nabataean":
-				return lua_Nabataean_getter(L)
-			case "Nag_Mundari":
-				return lua_Nag_Mundari_getter(L)
-			case "Nandinagari":
-				return lua_Nandinagari_getter(L)
-			case "Nd":
-				return lua_Nd_getter(L)
-			case "New_Tai_Lue":
-				return lua_New_Tai_Lue_getter(L)
-			case "Newa":
-				return lua_Newa_getter(L)
-			case "Nko":
-				return lua_Nko_getter(L)
-			case "Nl":
-				return lua_Nl_getter(L)
-			case "No":
-				return lua_No_getter(L)
-			case "Noncharacter_Code_Point":
-				return lua_Noncharacter_Code_Point_getter(L)
-			case "Number":
-				return lua_Number_getter(L)
-			case "Nushu":
-				return lua_Nushu_getter(L)
-			case "Nyiakeng_Puachue_Hmong":
-				return lua_Nyiakeng_Puachue_Hmong_getter(L)
-			case "Ogham":
-				return lua_Ogham_getter(L)
-			case "Ol_Chiki":
-				return lua_Ol_Chiki_getter(L)
-			case "Old_Hungarian":
-				return lua_Old_Hungarian_getter(L)
-			case "Old_Italic":
-				return lua_Old_Italic_getter(L)
-			case "Old_North_Arabian":
-				return lua_Old_North_Arabian_getter(L)
-			case "Old_Permic":
-				return lua_Old_Permic_getter(L)
-			case "Old_Persian":
-				return lua_Old_Persian_getter(L)
-			case "Old_Sogdian":
-				return lua_Old_Sogdian_getter(L)
-			case "Old_South_Arabian":
-				return lua_Old_South_Arabian_getter(L)
-			case "Old_Turkic":
-				return lua_Old_Turkic_getter(L)
-			case "Old_Uyghur":
-				return lua_Old_Uyghur_getter(L)
-			case "Oriya":
-				return lua_Oriya_getter(L)
-			case "Osage":
-				return lua_Osage_getter(L)
-			case "Osmanya":
-				return lua_Osmanya_getter(L)
-			case "Other":
-				return lua_Other_getter(L)
-			case "Other_Alphabetic":
-				return lua_Other_Alphabetic_getter(L)
-			case "Other_Default_Ignorable_Code_Point":
-				return lua_Other_Default_Ignorable_Code_Point_getter(L)
-			case "Other_Grapheme_Extend":
-				return lua_Other_Grapheme_Extend_getter(L)
-			case "Other_ID_Continue":
-				return lua_Other_ID_Continue_getter(L)
-			case "Other_ID_Start":
-				return lua_Other_ID_Start_getter(L)
-			case "Other_Lowercase":
-				return lua_Other_Lowercase_getter(L)
-			case "Other_Math":
-				return lua_Other_Math_getter(L)
-			case "Other_Uppercase":
-				return lua_Other_Uppercase_getter(L)
-			case "P":
-				return lua_P_getter(L)
-			case "Pahawh_Hmong":
-				return lua_Pahawh_Hmong_getter(L)
-			case "Palmyrene":
-				return lua_Palmyrene_getter(L)
-			case "Pattern_Syntax":
-				return lua_Pattern_Syntax_getter(L)
-			case "Pattern_White_Space":
-				return lua_Pattern_White_Space_getter(L)
-			case "Pau_Cin_Hau":
-				return lua_Pau_Cin_Hau_getter(L)
-			case "Pc":
-				return lua_Pc_getter(L)
-			case "Pd":
-				return lua_Pd_getter(L)
-			case "Pe":
-				return lua_Pe_getter(L)
-			case "Pf":
-				return lua_Pf_getter(L)
-			case "Phags_Pa":
-				return lua_Phags_Pa_getter(L)
-			case "Phoenician":
-				return lua_Phoenician_getter(L)
-			case "Pi":
-				return lua_Pi_getter(L)
-			case "Po":
-				return lua_Po_getter(L)
-			case "Prepended_Concatenation_Mark":
-				return lua_Prepended_Concatenation_Mark_getter(L)
-			case "PrintRanges":
-				return lua_PrintRanges_getter(L)
-			case "Properties":
-				return lua_Properties_getter(L)
-			case "Ps":
-				return lua_Ps_getter(L)
-			case "Psalter_Pahlavi":
-				return lua_Psalter_Pahlavi_getter(L)
-			case "Punct":
-				return lua_Punct_getter(L)
-			case "Quotation_Mark":
-				return lua_Quotation_Mark_getter(L)
-			case "Radical":
-				return lua_Radical_getter(L)
-			case "Regional_Indicator":
-				return lua_Regional_Indicator_getter(L)
-			case "Rejang":
-				return lua_Rejang_getter(L)
-			case "Runic":
-				return lua_Runic_getter(L)
-			case "S":
-				return lua_S_getter(L)
-			case "STerm":
-				return lua_STerm_getter(L)
-			case "Samaritan":
-				return lua_Samaritan_getter(L)
-			case "Saurashtra":
-				return lua_Saurashtra_getter(L)
-			case "Sc":
-				return lua_Sc_getter(L)
-			case "Scripts":
-				return lua_Scripts_getter(L)
-			case "Sentence_Terminal":
-				return lua_Sentence_Terminal_getter(L)
-			case "Sharada":
-				return lua_Sharada_getter(L)
-			case "Shavian":
-				return lua_Shavian_getter(L)
-			case "Siddham":
-				return lua_Siddham_getter(L)
-			case "SignWriting":
-				return lua_SignWriting_getter(L)
-			case "Sinhala":
-				return lua_Sinhala_getter(L)
-			case "Sk":
-				return lua_Sk_getter(L)
-			case "Sm":
-				return lua_Sm_getter(L)
-			case "So":
-				return lua_So_getter(L)
-			case "Soft_Dotted":
-				return lua_Soft_Dotted_getter(L)
-			case "Sogdian":
-				return lua_Sogdian_getter(L)
-			case "Sora_Sompeng":
-				return lua_Sora_Sompeng_getter(L)
-			case "Soyombo":
-				return lua_Soyombo_getter(L)
-			case "Space":
-				return lua_Space_getter(L)
-			case "Sundanese":
-				return lua_Sundanese_getter(L)
-			case "Syloti_Nagri":
-				return lua_Syloti_Nagri_getter(L)
-			case "Symbol":
-				return lua_Symbol_getter(L)
-			case "Syriac":
-				return lua_Syriac_getter(L)
-			case "Tagalog":
-				return lua_Tagalog_getter(L)
-			case "Tagbanwa":
-				return lua_Tagbanwa_getter(L)
-			case "Tai_Le":
-				return lua_Tai_Le_getter(L)
-			case "Tai_Tham":
-				return lua_Tai_Tham_getter(L)
-			case "Tai_Viet":
-				return lua_Tai_Viet_getter(L)
-			case "Takri":
-				return lua_Takri_getter(L)
-			case "Tamil":
-				return lua_Tamil_getter(L)
-			case "Tangsa":
-				return lua_Tangsa_getter(L)
-			case "Tangut":
-				return lua_Tangut_getter(L)
-			case "Telugu":
-				return lua_Telugu_getter(L)
-			case "Terminal_Punctuation":
-				return lua_Terminal_Punctuation_getter(L)
-			case "Thaana":
-				return lua_Thaana_getter(L)
-			case "Thai":
-				return lua_Thai_getter(L)
-			case "Tibetan":
-				return lua_Tibetan_getter(L)
-			case "Tifinagh":
-				return lua_Tifinagh_getter(L)
-			case "Tirhuta":
-				return lua_Tirhuta_getter(L)
-			case "Title":
-				return lua_Title_getter(L)
-			case "Toto":
-				return lua_Toto_getter(L)
-			case "TurkishCase":
-				return lua_TurkishCase_getter(L)
-			case "Ugaritic":
-				return lua_Ugaritic_getter(L)
-			case "Unified_Ideograph":
-				return lua_Unified_Ideograph_getter(L)
-			case "Upper":
-				return lua_Upper_getter(L)
-			case "Vai":
-				return lua_Vai_getter(L)
-			case "Variation_Selector":
-				return lua_Variation_Selector_getter(L)
-			case "Vithkuqi":
-				return lua_Vithkuqi_getter(L)
-			case "Wancho":
-				return lua_Wancho_getter(L)
-			case "Warang_Citi":
-				return lua_Warang_Citi_getter(L)
-			case "White_Space":
-				return lua_White_Space_getter(L)
-			case "Yezidi":
-				return lua_Yezidi_getter(L)
-			case "Yi":
-				return lua_Yi_getter(L)
-			case "Z":
-				return lua_Z_getter(L)
-			case "Zanabazar_Square":
-				return lua_Zanabazar_Square_getter(L)
-			case "Zl":
-				return lua_Zl_getter(L)
-			case "Zp":
-				return lua_Zp_getter(L)
-			case "Zs":
-				return lua_Zs_getter(L)
-			case "LowerCase":
-				return lua_LowerCase_getter(L)
-			case "MaxASCII":
-				return lua_MaxASCII_getter(L)
-			case "MaxCase":
-				return lua_MaxCase_getter(L)
-			case "MaxLatin1":
-				return lua_MaxLatin1_getter(L)
-			case "MaxRune":
-				return lua_MaxRune_getter(L)
-			case "ReplacementChar":
-				return lua_ReplacementChar_getter(L)
-			case "TitleCase":
-				return lua_TitleCase_getter(L)
-			case "UpperCase":
-				return lua_UpperCase_getter(L)
-			case "UpperLower":
-				return lua_UpperLower_getter(L)
-			case "Version":
-				return lua_Version_getter(L)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+	setter := map[string]func(L *lua.LState, idx int) int{
+		"ASCII_Hex_Digit":                    lua_ASCII_Hex_Digit_setter,
+		"Adlam":                              lua_Adlam_setter,
+		"Ahom":                               lua_Ahom_setter,
+		"Anatolian_Hieroglyphs":              lua_Anatolian_Hieroglyphs_setter,
+		"Arabic":                             lua_Arabic_setter,
+		"Armenian":                           lua_Armenian_setter,
+		"Avestan":                            lua_Avestan_setter,
+		"AzeriCase":                          lua_AzeriCase_setter,
+		"Balinese":                           lua_Balinese_setter,
+		"Bamum":                              lua_Bamum_setter,
+		"Bassa_Vah":                          lua_Bassa_Vah_setter,
+		"Batak":                              lua_Batak_setter,
+		"Bengali":                            lua_Bengali_setter,
+		"Bhaiksuki":                          lua_Bhaiksuki_setter,
+		"Bidi_Control":                       lua_Bidi_Control_setter,
+		"Bopomofo":                           lua_Bopomofo_setter,
+		"Brahmi":                             lua_Brahmi_setter,
+		"Braille":                            lua_Braille_setter,
+		"Buginese":                           lua_Buginese_setter,
+		"Buhid":                              lua_Buhid_setter,
+		"C":                                  lua_C_setter,
+		"Canadian_Aboriginal":                lua_Canadian_Aboriginal_setter,
+		"Carian":                             lua_Carian_setter,
+		"CaseRanges":                         lua_CaseRanges_setter,
+		"Categories":                         lua_Categories_setter,
+		"Caucasian_Albanian":                 lua_Caucasian_Albanian_setter,
+		"Cc":                                 lua_Cc_setter,
+		"Cf":                                 lua_Cf_setter,
+		"Chakma":                             lua_Chakma_setter,
+		"Cham":                               lua_Cham_setter,
+		"Cherokee":                           lua_Cherokee_setter,
+		"Chorasmian":                         lua_Chorasmian_setter,
+		"Co":                                 lua_Co_setter,
+		"Common":                             lua_Common_setter,
+		"Coptic":                             lua_Coptic_setter,
+		"Cs":                                 lua_Cs_setter,
+		"Cuneiform":                          lua_Cuneiform_setter,
+		"Cypriot":                            lua_Cypriot_setter,
+		"Cypro_Minoan":                       lua_Cypro_Minoan_setter,
+		"Cyrillic":                           lua_Cyrillic_setter,
+		"Dash":                               lua_Dash_setter,
+		"Deprecated":                         lua_Deprecated_setter,
+		"Deseret":                            lua_Deseret_setter,
+		"Devanagari":                         lua_Devanagari_setter,
+		"Diacritic":                          lua_Diacritic_setter,
+		"Digit":                              lua_Digit_setter,
+		"Dives_Akuru":                        lua_Dives_Akuru_setter,
+		"Dogra":                              lua_Dogra_setter,
+		"Duployan":                           lua_Duployan_setter,
+		"Egyptian_Hieroglyphs":               lua_Egyptian_Hieroglyphs_setter,
+		"Elbasan":                            lua_Elbasan_setter,
+		"Elymaic":                            lua_Elymaic_setter,
+		"Ethiopic":                           lua_Ethiopic_setter,
+		"Extender":                           lua_Extender_setter,
+		"FoldCategory":                       lua_FoldCategory_setter,
+		"FoldScript":                         lua_FoldScript_setter,
+		"Georgian":                           lua_Georgian_setter,
+		"Glagolitic":                         lua_Glagolitic_setter,
+		"Gothic":                             lua_Gothic_setter,
+		"Grantha":                            lua_Grantha_setter,
+		"GraphicRanges":                      lua_GraphicRanges_setter,
+		"Greek":                              lua_Greek_setter,
+		"Gujarati":                           lua_Gujarati_setter,
+		"Gunjala_Gondi":                      lua_Gunjala_Gondi_setter,
+		"Gurmukhi":                           lua_Gurmukhi_setter,
+		"Han":                                lua_Han_setter,
+		"Hangul":                             lua_Hangul_setter,
+		"Hanifi_Rohingya":                    lua_Hanifi_Rohingya_setter,
+		"Hanunoo":                            lua_Hanunoo_setter,
+		"Hatran":                             lua_Hatran_setter,
+		"Hebrew":                             lua_Hebrew_setter,
+		"Hex_Digit":                          lua_Hex_Digit_setter,
+		"Hiragana":                           lua_Hiragana_setter,
+		"Hyphen":                             lua_Hyphen_setter,
+		"IDS_Binary_Operator":                lua_IDS_Binary_Operator_setter,
+		"IDS_Trinary_Operator":               lua_IDS_Trinary_Operator_setter,
+		"Ideographic":                        lua_Ideographic_setter,
+		"Imperial_Aramaic":                   lua_Imperial_Aramaic_setter,
+		"Inherited":                          lua_Inherited_setter,
+		"Inscriptional_Pahlavi":              lua_Inscriptional_Pahlavi_setter,
+		"Inscriptional_Parthian":             lua_Inscriptional_Parthian_setter,
+		"Javanese":                           lua_Javanese_setter,
+		"Join_Control":                       lua_Join_Control_setter,
+		"Kaithi":                             lua_Kaithi_setter,
+		"Kannada":                            lua_Kannada_setter,
+		"Katakana":                           lua_Katakana_setter,
+		"Kawi":                               lua_Kawi_setter,
+		"Kayah_Li":                           lua_Kayah_Li_setter,
+		"Kharoshthi":                         lua_Kharoshthi_setter,
+		"Khitan_Small_Script":                lua_Khitan_Small_Script_setter,
+		"Khmer":                              lua_Khmer_setter,
+		"Khojki":                             lua_Khojki_setter,
+		"Khudawadi":                          lua_Khudawadi_setter,
+		"L":                                  lua_L_setter,
+		"Lao":                                lua_Lao_setter,
+		"Latin":                              lua_Latin_setter,
+		"Lepcha":                             lua_Lepcha_setter,
+		"Letter":                             lua_Letter_setter,
+		"Limbu":                              lua_Limbu_setter,
+		"Linear_A":                           lua_Linear_A_setter,
+		"Linear_B":                           lua_Linear_B_setter,
+		"Lisu":                               lua_Lisu_setter,
+		"Ll":                                 lua_Ll_setter,
+		"Lm":                                 lua_Lm_setter,
+		"Lo":                                 lua_Lo_setter,
+		"Logical_Order_Exception":            lua_Logical_Order_Exception_setter,
+		"Lower":                              lua_Lower_setter,
+		"Lt":                                 lua_Lt_setter,
+		"Lu":                                 lua_Lu_setter,
+		"Lycian":                             lua_Lycian_setter,
+		"Lydian":                             lua_Lydian_setter,
+		"M":                                  lua_M_setter,
+		"Mahajani":                           lua_Mahajani_setter,
+		"Makasar":                            lua_Makasar_setter,
+		"Malayalam":                          lua_Malayalam_setter,
+		"Mandaic":                            lua_Mandaic_setter,
+		"Manichaean":                         lua_Manichaean_setter,
+		"Marchen":                            lua_Marchen_setter,
+		"Mark":                               lua_Mark_setter,
+		"Masaram_Gondi":                      lua_Masaram_Gondi_setter,
+		"Mc":                                 lua_Mc_setter,
+		"Me":                                 lua_Me_setter,
+		"Medefaidrin":                        lua_Medefaidrin_setter,
+		"Meetei_Mayek":                       lua_Meetei_Mayek_setter,
+		"Mende_Kikakui":                      lua_Mende_Kikakui_setter,
+		"Meroitic_Cursive":                   lua_Meroitic_Cursive_setter,
+		"Meroitic_Hieroglyphs":               lua_Meroitic_Hieroglyphs_setter,
+		"Miao":                               lua_Miao_setter,
+		"Mn":                                 lua_Mn_setter,
+		"Modi":                               lua_Modi_setter,
+		"Mongolian":                          lua_Mongolian_setter,
+		"Mro":                                lua_Mro_setter,
+		"Multani":                            lua_Multani_setter,
+		"Myanmar":                            lua_Myanmar_setter,
+		"N":                                  lua_N_setter,
+		"Nabataean":                          lua_Nabataean_setter,
+		"Nag_Mundari":                        lua_Nag_Mundari_setter,
+		"Nandinagari":                        lua_Nandinagari_setter,
+		"Nd":                                 lua_Nd_setter,
+		"New_Tai_Lue":                        lua_New_Tai_Lue_setter,
+		"Newa":                               lua_Newa_setter,
+		"Nko":                                lua_Nko_setter,
+		"Nl":                                 lua_Nl_setter,
+		"No":                                 lua_No_setter,
+		"Noncharacter_Code_Point":            lua_Noncharacter_Code_Point_setter,
+		"Number":                             lua_Number_setter,
+		"Nushu":                              lua_Nushu_setter,
+		"Nyiakeng_Puachue_Hmong":             lua_Nyiakeng_Puachue_Hmong_setter,
+		"Ogham":                              lua_Ogham_setter,
+		"Ol_Chiki":                           lua_Ol_Chiki_setter,
+		"Old_Hungarian":                      lua_Old_Hungarian_setter,
+		"Old_Italic":                         lua_Old_Italic_setter,
+		"Old_North_Arabian":                  lua_Old_North_Arabian_setter,
+		"Old_Permic":                         lua_Old_Permic_setter,
+		"Old_Persian":                        lua_Old_Persian_setter,
+		"Old_Sogdian":                        lua_Old_Sogdian_setter,
+		"Old_South_Arabian":                  lua_Old_South_Arabian_setter,
+		"Old_Turkic":                         lua_Old_Turkic_setter,
+		"Old_Uyghur":                         lua_Old_Uyghur_setter,
+		"Oriya":                              lua_Oriya_setter,
+		"Osage":                              lua_Osage_setter,
+		"Osmanya":                            lua_Osmanya_setter,
+		"Other":                              lua_Other_setter,
+		"Other_Alphabetic":                   lua_Other_Alphabetic_setter,
+		"Other_Default_Ignorable_Code_Point": lua_Other_Default_Ignorable_Code_Point_setter,
+		"Other_Grapheme_Extend":              lua_Other_Grapheme_Extend_setter,
+		"Other_ID_Continue":                  lua_Other_ID_Continue_setter,
+		"Other_ID_Start":                     lua_Other_ID_Start_setter,
+		"Other_Lowercase":                    lua_Other_Lowercase_setter,
+		"Other_Math":                         lua_Other_Math_setter,
+		"Other_Uppercase":                    lua_Other_Uppercase_setter,
+		"P":                                  lua_P_setter,
+		"Pahawh_Hmong":                       lua_Pahawh_Hmong_setter,
+		"Palmyrene":                          lua_Palmyrene_setter,
+		"Pattern_Syntax":                     lua_Pattern_Syntax_setter,
+		"Pattern_White_Space":                lua_Pattern_White_Space_setter,
+		"Pau_Cin_Hau":                        lua_Pau_Cin_Hau_setter,
+		"Pc":                                 lua_Pc_setter,
+		"Pd":                                 lua_Pd_setter,
+		"Pe":                                 lua_Pe_setter,
+		"Pf":                                 lua_Pf_setter,
+		"Phags_Pa":                           lua_Phags_Pa_setter,
+		"Phoenician":                         lua_Phoenician_setter,
+		"Pi":                                 lua_Pi_setter,
+		"Po":                                 lua_Po_setter,
+		"Prepended_Concatenation_Mark":       lua_Prepended_Concatenation_Mark_setter,
+		"PrintRanges":                        lua_PrintRanges_setter,
+		"Properties":                         lua_Properties_setter,
+		"Ps":                                 lua_Ps_setter,
+		"Psalter_Pahlavi":                    lua_Psalter_Pahlavi_setter,
+		"Punct":                              lua_Punct_setter,
+		"Quotation_Mark":                     lua_Quotation_Mark_setter,
+		"Radical":                            lua_Radical_setter,
+		"Regional_Indicator":                 lua_Regional_Indicator_setter,
+		"Rejang":                             lua_Rejang_setter,
+		"Runic":                              lua_Runic_setter,
+		"S":                                  lua_S_setter,
+		"STerm":                              lua_STerm_setter,
+		"Samaritan":                          lua_Samaritan_setter,
+		"Saurashtra":                         lua_Saurashtra_setter,
+		"Sc":                                 lua_Sc_setter,
+		"Scripts":                            lua_Scripts_setter,
+		"Sentence_Terminal":                  lua_Sentence_Terminal_setter,
+		"Sharada":                            lua_Sharada_setter,
+		"Shavian":                            lua_Shavian_setter,
+		"Siddham":                            lua_Siddham_setter,
+		"SignWriting":                        lua_SignWriting_setter,
+		"Sinhala":                            lua_Sinhala_setter,
+		"Sk":                                 lua_Sk_setter,
+		"Sm":                                 lua_Sm_setter,
+		"So":                                 lua_So_setter,
+		"Soft_Dotted":                        lua_Soft_Dotted_setter,
+		"Sogdian":                            lua_Sogdian_setter,
+		"Sora_Sompeng":                       lua_Sora_Sompeng_setter,
+		"Soyombo":                            lua_Soyombo_setter,
+		"Space":                              lua_Space_setter,
+		"Sundanese":                          lua_Sundanese_setter,
+		"Syloti_Nagri":                       lua_Syloti_Nagri_setter,
+		"Symbol":                             lua_Symbol_setter,
+		"Syriac":                             lua_Syriac_setter,
+		"Tagalog":                            lua_Tagalog_setter,
+		"Tagbanwa":                           lua_Tagbanwa_setter,
+		"Tai_Le":                             lua_Tai_Le_setter,
+		"Tai_Tham":                           lua_Tai_Tham_setter,
+		"Tai_Viet":                           lua_Tai_Viet_setter,
+		"Takri":                              lua_Takri_setter,
+		"Tamil":                              lua_Tamil_setter,
+		"Tangsa":                             lua_Tangsa_setter,
+		"Tangut":                             lua_Tangut_setter,
+		"Telugu":                             lua_Telugu_setter,
+		"Terminal_Punctuation":               lua_Terminal_Punctuation_setter,
+		"Thaana":                             lua_Thaana_setter,
+		"Thai":                               lua_Thai_setter,
+		"Tibetan":                            lua_Tibetan_setter,
+		"Tifinagh":                           lua_Tifinagh_setter,
+		"Tirhuta":                            lua_Tirhuta_setter,
+		"Title":                              lua_Title_setter,
+		"Toto":                               lua_Toto_setter,
+		"TurkishCase":                        lua_TurkishCase_setter,
+		"Ugaritic":                           lua_Ugaritic_setter,
+		"Unified_Ideograph":                  lua_Unified_Ideograph_setter,
+		"Upper":                              lua_Upper_setter,
+		"Vai":                                lua_Vai_setter,
+		"Variation_Selector":                 lua_Variation_Selector_setter,
+		"Vithkuqi":                           lua_Vithkuqi_setter,
+		"Wancho":                             lua_Wancho_setter,
+		"Warang_Citi":                        lua_Warang_Citi_setter,
+		"White_Space":                        lua_White_Space_setter,
+		"Yezidi":                             lua_Yezidi_setter,
+		"Yi":                                 lua_Yi_setter,
+		"Z":                                  lua_Z_setter,
+		"Zanabazar_Square":                   lua_Zanabazar_Square_setter,
+		"Zl":                                 lua_Zl_setter,
+		"Zp":                                 lua_Zp_setter,
+		"Zs":                                 lua_Zs_setter,
+	}
 	// __newindex 元方法: 写入变量
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "ASCII_Hex_Digit":
-				return lua_ASCII_Hex_Digit_setter(L, 3)
-			case "Adlam":
-				return lua_Adlam_setter(L, 3)
-			case "Ahom":
-				return lua_Ahom_setter(L, 3)
-			case "Anatolian_Hieroglyphs":
-				return lua_Anatolian_Hieroglyphs_setter(L, 3)
-			case "Arabic":
-				return lua_Arabic_setter(L, 3)
-			case "Armenian":
-				return lua_Armenian_setter(L, 3)
-			case "Avestan":
-				return lua_Avestan_setter(L, 3)
-			case "AzeriCase":
-				return lua_AzeriCase_setter(L, 3)
-			case "Balinese":
-				return lua_Balinese_setter(L, 3)
-			case "Bamum":
-				return lua_Bamum_setter(L, 3)
-			case "Bassa_Vah":
-				return lua_Bassa_Vah_setter(L, 3)
-			case "Batak":
-				return lua_Batak_setter(L, 3)
-			case "Bengali":
-				return lua_Bengali_setter(L, 3)
-			case "Bhaiksuki":
-				return lua_Bhaiksuki_setter(L, 3)
-			case "Bidi_Control":
-				return lua_Bidi_Control_setter(L, 3)
-			case "Bopomofo":
-				return lua_Bopomofo_setter(L, 3)
-			case "Brahmi":
-				return lua_Brahmi_setter(L, 3)
-			case "Braille":
-				return lua_Braille_setter(L, 3)
-			case "Buginese":
-				return lua_Buginese_setter(L, 3)
-			case "Buhid":
-				return lua_Buhid_setter(L, 3)
-			case "C":
-				return lua_C_setter(L, 3)
-			case "Canadian_Aboriginal":
-				return lua_Canadian_Aboriginal_setter(L, 3)
-			case "Carian":
-				return lua_Carian_setter(L, 3)
-			case "CaseRanges":
-				return lua_CaseRanges_setter(L, 3)
-			case "Categories":
-				return lua_Categories_setter(L, 3)
-			case "Caucasian_Albanian":
-				return lua_Caucasian_Albanian_setter(L, 3)
-			case "Cc":
-				return lua_Cc_setter(L, 3)
-			case "Cf":
-				return lua_Cf_setter(L, 3)
-			case "Chakma":
-				return lua_Chakma_setter(L, 3)
-			case "Cham":
-				return lua_Cham_setter(L, 3)
-			case "Cherokee":
-				return lua_Cherokee_setter(L, 3)
-			case "Chorasmian":
-				return lua_Chorasmian_setter(L, 3)
-			case "Co":
-				return lua_Co_setter(L, 3)
-			case "Common":
-				return lua_Common_setter(L, 3)
-			case "Coptic":
-				return lua_Coptic_setter(L, 3)
-			case "Cs":
-				return lua_Cs_setter(L, 3)
-			case "Cuneiform":
-				return lua_Cuneiform_setter(L, 3)
-			case "Cypriot":
-				return lua_Cypriot_setter(L, 3)
-			case "Cypro_Minoan":
-				return lua_Cypro_Minoan_setter(L, 3)
-			case "Cyrillic":
-				return lua_Cyrillic_setter(L, 3)
-			case "Dash":
-				return lua_Dash_setter(L, 3)
-			case "Deprecated":
-				return lua_Deprecated_setter(L, 3)
-			case "Deseret":
-				return lua_Deseret_setter(L, 3)
-			case "Devanagari":
-				return lua_Devanagari_setter(L, 3)
-			case "Diacritic":
-				return lua_Diacritic_setter(L, 3)
-			case "Digit":
-				return lua_Digit_setter(L, 3)
-			case "Dives_Akuru":
-				return lua_Dives_Akuru_setter(L, 3)
-			case "Dogra":
-				return lua_Dogra_setter(L, 3)
-			case "Duployan":
-				return lua_Duployan_setter(L, 3)
-			case "Egyptian_Hieroglyphs":
-				return lua_Egyptian_Hieroglyphs_setter(L, 3)
-			case "Elbasan":
-				return lua_Elbasan_setter(L, 3)
-			case "Elymaic":
-				return lua_Elymaic_setter(L, 3)
-			case "Ethiopic":
-				return lua_Ethiopic_setter(L, 3)
-			case "Extender":
-				return lua_Extender_setter(L, 3)
-			case "FoldCategory":
-				return lua_FoldCategory_setter(L, 3)
-			case "FoldScript":
-				return lua_FoldScript_setter(L, 3)
-			case "Georgian":
-				return lua_Georgian_setter(L, 3)
-			case "Glagolitic":
-				return lua_Glagolitic_setter(L, 3)
-			case "Gothic":
-				return lua_Gothic_setter(L, 3)
-			case "Grantha":
-				return lua_Grantha_setter(L, 3)
-			case "GraphicRanges":
-				return lua_GraphicRanges_setter(L, 3)
-			case "Greek":
-				return lua_Greek_setter(L, 3)
-			case "Gujarati":
-				return lua_Gujarati_setter(L, 3)
-			case "Gunjala_Gondi":
-				return lua_Gunjala_Gondi_setter(L, 3)
-			case "Gurmukhi":
-				return lua_Gurmukhi_setter(L, 3)
-			case "Han":
-				return lua_Han_setter(L, 3)
-			case "Hangul":
-				return lua_Hangul_setter(L, 3)
-			case "Hanifi_Rohingya":
-				return lua_Hanifi_Rohingya_setter(L, 3)
-			case "Hanunoo":
-				return lua_Hanunoo_setter(L, 3)
-			case "Hatran":
-				return lua_Hatran_setter(L, 3)
-			case "Hebrew":
-				return lua_Hebrew_setter(L, 3)
-			case "Hex_Digit":
-				return lua_Hex_Digit_setter(L, 3)
-			case "Hiragana":
-				return lua_Hiragana_setter(L, 3)
-			case "Hyphen":
-				return lua_Hyphen_setter(L, 3)
-			case "IDS_Binary_Operator":
-				return lua_IDS_Binary_Operator_setter(L, 3)
-			case "IDS_Trinary_Operator":
-				return lua_IDS_Trinary_Operator_setter(L, 3)
-			case "Ideographic":
-				return lua_Ideographic_setter(L, 3)
-			case "Imperial_Aramaic":
-				return lua_Imperial_Aramaic_setter(L, 3)
-			case "Inherited":
-				return lua_Inherited_setter(L, 3)
-			case "Inscriptional_Pahlavi":
-				return lua_Inscriptional_Pahlavi_setter(L, 3)
-			case "Inscriptional_Parthian":
-				return lua_Inscriptional_Parthian_setter(L, 3)
-			case "Javanese":
-				return lua_Javanese_setter(L, 3)
-			case "Join_Control":
-				return lua_Join_Control_setter(L, 3)
-			case "Kaithi":
-				return lua_Kaithi_setter(L, 3)
-			case "Kannada":
-				return lua_Kannada_setter(L, 3)
-			case "Katakana":
-				return lua_Katakana_setter(L, 3)
-			case "Kawi":
-				return lua_Kawi_setter(L, 3)
-			case "Kayah_Li":
-				return lua_Kayah_Li_setter(L, 3)
-			case "Kharoshthi":
-				return lua_Kharoshthi_setter(L, 3)
-			case "Khitan_Small_Script":
-				return lua_Khitan_Small_Script_setter(L, 3)
-			case "Khmer":
-				return lua_Khmer_setter(L, 3)
-			case "Khojki":
-				return lua_Khojki_setter(L, 3)
-			case "Khudawadi":
-				return lua_Khudawadi_setter(L, 3)
-			case "L":
-				return lua_L_setter(L, 3)
-			case "Lao":
-				return lua_Lao_setter(L, 3)
-			case "Latin":
-				return lua_Latin_setter(L, 3)
-			case "Lepcha":
-				return lua_Lepcha_setter(L, 3)
-			case "Letter":
-				return lua_Letter_setter(L, 3)
-			case "Limbu":
-				return lua_Limbu_setter(L, 3)
-			case "Linear_A":
-				return lua_Linear_A_setter(L, 3)
-			case "Linear_B":
-				return lua_Linear_B_setter(L, 3)
-			case "Lisu":
-				return lua_Lisu_setter(L, 3)
-			case "Ll":
-				return lua_Ll_setter(L, 3)
-			case "Lm":
-				return lua_Lm_setter(L, 3)
-			case "Lo":
-				return lua_Lo_setter(L, 3)
-			case "Logical_Order_Exception":
-				return lua_Logical_Order_Exception_setter(L, 3)
-			case "Lower":
-				return lua_Lower_setter(L, 3)
-			case "Lt":
-				return lua_Lt_setter(L, 3)
-			case "Lu":
-				return lua_Lu_setter(L, 3)
-			case "Lycian":
-				return lua_Lycian_setter(L, 3)
-			case "Lydian":
-				return lua_Lydian_setter(L, 3)
-			case "M":
-				return lua_M_setter(L, 3)
-			case "Mahajani":
-				return lua_Mahajani_setter(L, 3)
-			case "Makasar":
-				return lua_Makasar_setter(L, 3)
-			case "Malayalam":
-				return lua_Malayalam_setter(L, 3)
-			case "Mandaic":
-				return lua_Mandaic_setter(L, 3)
-			case "Manichaean":
-				return lua_Manichaean_setter(L, 3)
-			case "Marchen":
-				return lua_Marchen_setter(L, 3)
-			case "Mark":
-				return lua_Mark_setter(L, 3)
-			case "Masaram_Gondi":
-				return lua_Masaram_Gondi_setter(L, 3)
-			case "Mc":
-				return lua_Mc_setter(L, 3)
-			case "Me":
-				return lua_Me_setter(L, 3)
-			case "Medefaidrin":
-				return lua_Medefaidrin_setter(L, 3)
-			case "Meetei_Mayek":
-				return lua_Meetei_Mayek_setter(L, 3)
-			case "Mende_Kikakui":
-				return lua_Mende_Kikakui_setter(L, 3)
-			case "Meroitic_Cursive":
-				return lua_Meroitic_Cursive_setter(L, 3)
-			case "Meroitic_Hieroglyphs":
-				return lua_Meroitic_Hieroglyphs_setter(L, 3)
-			case "Miao":
-				return lua_Miao_setter(L, 3)
-			case "Mn":
-				return lua_Mn_setter(L, 3)
-			case "Modi":
-				return lua_Modi_setter(L, 3)
-			case "Mongolian":
-				return lua_Mongolian_setter(L, 3)
-			case "Mro":
-				return lua_Mro_setter(L, 3)
-			case "Multani":
-				return lua_Multani_setter(L, 3)
-			case "Myanmar":
-				return lua_Myanmar_setter(L, 3)
-			case "N":
-				return lua_N_setter(L, 3)
-			case "Nabataean":
-				return lua_Nabataean_setter(L, 3)
-			case "Nag_Mundari":
-				return lua_Nag_Mundari_setter(L, 3)
-			case "Nandinagari":
-				return lua_Nandinagari_setter(L, 3)
-			case "Nd":
-				return lua_Nd_setter(L, 3)
-			case "New_Tai_Lue":
-				return lua_New_Tai_Lue_setter(L, 3)
-			case "Newa":
-				return lua_Newa_setter(L, 3)
-			case "Nko":
-				return lua_Nko_setter(L, 3)
-			case "Nl":
-				return lua_Nl_setter(L, 3)
-			case "No":
-				return lua_No_setter(L, 3)
-			case "Noncharacter_Code_Point":
-				return lua_Noncharacter_Code_Point_setter(L, 3)
-			case "Number":
-				return lua_Number_setter(L, 3)
-			case "Nushu":
-				return lua_Nushu_setter(L, 3)
-			case "Nyiakeng_Puachue_Hmong":
-				return lua_Nyiakeng_Puachue_Hmong_setter(L, 3)
-			case "Ogham":
-				return lua_Ogham_setter(L, 3)
-			case "Ol_Chiki":
-				return lua_Ol_Chiki_setter(L, 3)
-			case "Old_Hungarian":
-				return lua_Old_Hungarian_setter(L, 3)
-			case "Old_Italic":
-				return lua_Old_Italic_setter(L, 3)
-			case "Old_North_Arabian":
-				return lua_Old_North_Arabian_setter(L, 3)
-			case "Old_Permic":
-				return lua_Old_Permic_setter(L, 3)
-			case "Old_Persian":
-				return lua_Old_Persian_setter(L, 3)
-			case "Old_Sogdian":
-				return lua_Old_Sogdian_setter(L, 3)
-			case "Old_South_Arabian":
-				return lua_Old_South_Arabian_setter(L, 3)
-			case "Old_Turkic":
-				return lua_Old_Turkic_setter(L, 3)
-			case "Old_Uyghur":
-				return lua_Old_Uyghur_setter(L, 3)
-			case "Oriya":
-				return lua_Oriya_setter(L, 3)
-			case "Osage":
-				return lua_Osage_setter(L, 3)
-			case "Osmanya":
-				return lua_Osmanya_setter(L, 3)
-			case "Other":
-				return lua_Other_setter(L, 3)
-			case "Other_Alphabetic":
-				return lua_Other_Alphabetic_setter(L, 3)
-			case "Other_Default_Ignorable_Code_Point":
-				return lua_Other_Default_Ignorable_Code_Point_setter(L, 3)
-			case "Other_Grapheme_Extend":
-				return lua_Other_Grapheme_Extend_setter(L, 3)
-			case "Other_ID_Continue":
-				return lua_Other_ID_Continue_setter(L, 3)
-			case "Other_ID_Start":
-				return lua_Other_ID_Start_setter(L, 3)
-			case "Other_Lowercase":
-				return lua_Other_Lowercase_setter(L, 3)
-			case "Other_Math":
-				return lua_Other_Math_setter(L, 3)
-			case "Other_Uppercase":
-				return lua_Other_Uppercase_setter(L, 3)
-			case "P":
-				return lua_P_setter(L, 3)
-			case "Pahawh_Hmong":
-				return lua_Pahawh_Hmong_setter(L, 3)
-			case "Palmyrene":
-				return lua_Palmyrene_setter(L, 3)
-			case "Pattern_Syntax":
-				return lua_Pattern_Syntax_setter(L, 3)
-			case "Pattern_White_Space":
-				return lua_Pattern_White_Space_setter(L, 3)
-			case "Pau_Cin_Hau":
-				return lua_Pau_Cin_Hau_setter(L, 3)
-			case "Pc":
-				return lua_Pc_setter(L, 3)
-			case "Pd":
-				return lua_Pd_setter(L, 3)
-			case "Pe":
-				return lua_Pe_setter(L, 3)
-			case "Pf":
-				return lua_Pf_setter(L, 3)
-			case "Phags_Pa":
-				return lua_Phags_Pa_setter(L, 3)
-			case "Phoenician":
-				return lua_Phoenician_setter(L, 3)
-			case "Pi":
-				return lua_Pi_setter(L, 3)
-			case "Po":
-				return lua_Po_setter(L, 3)
-			case "Prepended_Concatenation_Mark":
-				return lua_Prepended_Concatenation_Mark_setter(L, 3)
-			case "PrintRanges":
-				return lua_PrintRanges_setter(L, 3)
-			case "Properties":
-				return lua_Properties_setter(L, 3)
-			case "Ps":
-				return lua_Ps_setter(L, 3)
-			case "Psalter_Pahlavi":
-				return lua_Psalter_Pahlavi_setter(L, 3)
-			case "Punct":
-				return lua_Punct_setter(L, 3)
-			case "Quotation_Mark":
-				return lua_Quotation_Mark_setter(L, 3)
-			case "Radical":
-				return lua_Radical_setter(L, 3)
-			case "Regional_Indicator":
-				return lua_Regional_Indicator_setter(L, 3)
-			case "Rejang":
-				return lua_Rejang_setter(L, 3)
-			case "Runic":
-				return lua_Runic_setter(L, 3)
-			case "S":
-				return lua_S_setter(L, 3)
-			case "STerm":
-				return lua_STerm_setter(L, 3)
-			case "Samaritan":
-				return lua_Samaritan_setter(L, 3)
-			case "Saurashtra":
-				return lua_Saurashtra_setter(L, 3)
-			case "Sc":
-				return lua_Sc_setter(L, 3)
-			case "Scripts":
-				return lua_Scripts_setter(L, 3)
-			case "Sentence_Terminal":
-				return lua_Sentence_Terminal_setter(L, 3)
-			case "Sharada":
-				return lua_Sharada_setter(L, 3)
-			case "Shavian":
-				return lua_Shavian_setter(L, 3)
-			case "Siddham":
-				return lua_Siddham_setter(L, 3)
-			case "SignWriting":
-				return lua_SignWriting_setter(L, 3)
-			case "Sinhala":
-				return lua_Sinhala_setter(L, 3)
-			case "Sk":
-				return lua_Sk_setter(L, 3)
-			case "Sm":
-				return lua_Sm_setter(L, 3)
-			case "So":
-				return lua_So_setter(L, 3)
-			case "Soft_Dotted":
-				return lua_Soft_Dotted_setter(L, 3)
-			case "Sogdian":
-				return lua_Sogdian_setter(L, 3)
-			case "Sora_Sompeng":
-				return lua_Sora_Sompeng_setter(L, 3)
-			case "Soyombo":
-				return lua_Soyombo_setter(L, 3)
-			case "Space":
-				return lua_Space_setter(L, 3)
-			case "Sundanese":
-				return lua_Sundanese_setter(L, 3)
-			case "Syloti_Nagri":
-				return lua_Syloti_Nagri_setter(L, 3)
-			case "Symbol":
-				return lua_Symbol_setter(L, 3)
-			case "Syriac":
-				return lua_Syriac_setter(L, 3)
-			case "Tagalog":
-				return lua_Tagalog_setter(L, 3)
-			case "Tagbanwa":
-				return lua_Tagbanwa_setter(L, 3)
-			case "Tai_Le":
-				return lua_Tai_Le_setter(L, 3)
-			case "Tai_Tham":
-				return lua_Tai_Tham_setter(L, 3)
-			case "Tai_Viet":
-				return lua_Tai_Viet_setter(L, 3)
-			case "Takri":
-				return lua_Takri_setter(L, 3)
-			case "Tamil":
-				return lua_Tamil_setter(L, 3)
-			case "Tangsa":
-				return lua_Tangsa_setter(L, 3)
-			case "Tangut":
-				return lua_Tangut_setter(L, 3)
-			case "Telugu":
-				return lua_Telugu_setter(L, 3)
-			case "Terminal_Punctuation":
-				return lua_Terminal_Punctuation_setter(L, 3)
-			case "Thaana":
-				return lua_Thaana_setter(L, 3)
-			case "Thai":
-				return lua_Thai_setter(L, 3)
-			case "Tibetan":
-				return lua_Tibetan_setter(L, 3)
-			case "Tifinagh":
-				return lua_Tifinagh_setter(L, 3)
-			case "Tirhuta":
-				return lua_Tirhuta_setter(L, 3)
-			case "Title":
-				return lua_Title_setter(L, 3)
-			case "Toto":
-				return lua_Toto_setter(L, 3)
-			case "TurkishCase":
-				return lua_TurkishCase_setter(L, 3)
-			case "Ugaritic":
-				return lua_Ugaritic_setter(L, 3)
-			case "Unified_Ideograph":
-				return lua_Unified_Ideograph_setter(L, 3)
-			case "Upper":
-				return lua_Upper_setter(L, 3)
-			case "Vai":
-				return lua_Vai_setter(L, 3)
-			case "Variation_Selector":
-				return lua_Variation_Selector_setter(L, 3)
-			case "Vithkuqi":
-				return lua_Vithkuqi_setter(L, 3)
-			case "Wancho":
-				return lua_Wancho_setter(L, 3)
-			case "Warang_Citi":
-				return lua_Warang_Citi_setter(L, 3)
-			case "White_Space":
-				return lua_White_Space_setter(L, 3)
-			case "Yezidi":
-				return lua_Yezidi_setter(L, 3)
-			case "Yi":
-				return lua_Yi_setter(L, 3)
-			case "Z":
-				return lua_Z_setter(L, 3)
-			case "Zanabazar_Square":
-				return lua_Zanabazar_Square_setter(L, 3)
-			case "Zl":
-				return lua_Zl_setter(L, 3)
-			case "Zp":
-				return lua_Zp_setter(L, 3)
-			case "Zs":
-				return lua_Zs_setter(L, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
 	L.SetMetatable(tb, mt)
 
 	// 注册包级函数
@@ -7039,6 +6093,7 @@ func loader(L *lua.LState) int {
 	registerRangeTable(L, tb)
 	registerSpecialCase(L, tb)
 
+	L.Push(tb)
 	return 1
 }
 

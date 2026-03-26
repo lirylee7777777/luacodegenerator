@@ -6,7 +6,6 @@ error("DO NOT REQUIRE THIS FILE")
 ---@class context
 context = {}
 
-
 -- A CancelCauseFunc behaves like a [CancelFunc] but additionally sets the cancellation cause.
 -- This cause can be retrieved by calling [Cause] on the canceled Context or on
 -- any of its derived Contexts.
@@ -21,26 +20,30 @@ context = {}
 local CancelCauseFunc = {}
 context.CancelCauseFunc = CancelCauseFunc
 
----create Go context.CancelCauseFunc
+---check Type "context.CancelCauseFunc"
 ---@param value? any
----@return context.CancelCauseFunc "CancelCauseFunc" 
+---@return boolean
+function CancelCauseFunc.Check(value) end
+
+---create Go "context.CancelCauseFunc"
+---@param value? any
+---@return context.CancelCauseFunc|any "context.CancelCauseFunc"
 function CancelCauseFunc.New(value) end
 
----create Go context.CancelCauseFunc
----@param value? table
----@return context.CancelCauseFunc "CancelCauseFunc" 
+---create Go "context.CancelCauseFunc"
+---@param value? table|any
+---@return context.CancelCauseFunc|any "context.CancelCauseFunc"
 function CancelCauseFunc.NewFromTable(value) end
 
----create Go context.CancelCauseFunc
----@param value? string
----@return context.CancelCauseFunc "CancelCauseFunc" 
+---create Go "context.CancelCauseFunc"
+---@param value? string|any
+---@return context.CancelCauseFunc|any "context.CancelCauseFunc"
 function CancelCauseFunc.NewFromJson(value) end
 
----create Go context.CancelCauseFunc
----@param value? userdata
----@return context.CancelCauseFunc "CancelCauseFunc" 
+---create Go "context.CancelCauseFunc"
+---@param value? userdata|any
+---@return context.CancelCauseFunc|any "context.CancelCauseFunc"
 function CancelCauseFunc.NewFromUserData(value) end
-
 
 -- A CancelFunc tells an operation to abandon its work.
 -- A CancelFunc does not wait for the work to stop.
@@ -50,26 +53,30 @@ function CancelCauseFunc.NewFromUserData(value) end
 local CancelFunc = {}
 context.CancelFunc = CancelFunc
 
----create Go context.CancelFunc
+---check Type "context.CancelFunc"
 ---@param value? any
----@return context.CancelFunc "CancelFunc" 
+---@return boolean
+function CancelFunc.Check(value) end
+
+---create Go "context.CancelFunc"
+---@param value? any
+---@return context.CancelFunc|any "context.CancelFunc"
 function CancelFunc.New(value) end
 
----create Go context.CancelFunc
----@param value? table
----@return context.CancelFunc "CancelFunc" 
+---create Go "context.CancelFunc"
+---@param value? table|any
+---@return context.CancelFunc|any "context.CancelFunc"
 function CancelFunc.NewFromTable(value) end
 
----create Go context.CancelFunc
----@param value? string
----@return context.CancelFunc "CancelFunc" 
+---create Go "context.CancelFunc"
+---@param value? string|any
+---@return context.CancelFunc|any "context.CancelFunc"
 function CancelFunc.NewFromJson(value) end
 
----create Go context.CancelFunc
----@param value? userdata
----@return context.CancelFunc "CancelFunc" 
+---create Go "context.CancelFunc"
+---@param value? userdata|any
+---@return context.CancelFunc|any "context.CancelFunc"
 function CancelFunc.NewFromUserData(value) end
-
 
 -- A Context carries a deadline, a cancellation signal, and other values across
 -- API boundaries.
@@ -79,24 +86,29 @@ function CancelFunc.NewFromUserData(value) end
 local Context = {}
 context.Context = Context
 
----create Go context.Context
+---check Type "context.Context"
 ---@param value? any
----@return context.Context "Context" 
+---@return boolean
+function Context.Check(value) end
+
+---create Go "context.Context"
+---@param value? any
+---@return context.Context|any "context.Context"
 function Context.New(value) end
 
----create Go context.Context
----@param value? table
----@return context.Context "Context" 
+---create Go "context.Context"
+---@param value? table|any
+---@return context.Context|any "context.Context"
 function Context.NewFromTable(value) end
 
----create Go context.Context
----@param value? string
----@return context.Context "Context" 
+---create Go "context.Context"
+---@param value? string|any
+---@return context.Context|any "context.Context"
 function Context.NewFromJson(value) end
 
----create Go context.Context
----@param value? userdata
----@return context.Context "Context" 
+---create Go "context.Context"
+---@param value? userdata|any
+---@return context.Context|any "context.Context"
 function Context.NewFromUserData(value) end
 
 
@@ -105,8 +117,8 @@ function Context.NewFromUserData(value) end
 -- Deadline returns the time when work done on behalf of this context
 -- should be canceled. Deadline returns ok==false when no deadline is
 -- set. Successive calls to Deadline return the same results.
----@return time.Time deadline "time.Time"
----@return boolean ok "bool"
+---@return time.Time|any deadline "time.Time"
+---@return boolean|any ok "bool"
 function Context:Deadline() end
 
 
@@ -143,7 +155,7 @@ function Context:Deadline() end
 -- 
 -- See https:--blog.golang.org/pipelines for more examples of how to use
 -- a Done channel for cancellation.
----@return chan r1 "<-chan struct"
+---@return chan|any r1 "<-chan struct"
 function Context:Done() end
 
 
@@ -154,7 +166,7 @@ function Context:Done() end
 -- DeadlineExceeded if the context's deadline passed,
 -- or Canceled if the context was canceled for some other reason.
 -- After Err returns a non-nil error, successive calls to Err return the same error.
----@return string|nil r1 "error"
+---@return string|nil|any r1 "error"
 function Context:Err() end
 
 
@@ -205,8 +217,8 @@ function Context:Err() end
 -- 		u, ok := ctx.Value(userKey).(*User)
 -- 		return u, ok
 -- 	}
----@param key any "any"
----@return any r1 "any"
+---@param key any|any "any"
+---@return any|any r1 "any"
 function Context:Value(key) end
 
 
@@ -247,9 +259,9 @@ function Context:Value(key) end
 -- 
 -- If ctx has a "AfterFunc(func()) func() bool" method,
 -- AfterFunc will use it to schedule the call.
----@param ctx context.Context "context.Context"
----@param f function "func()"
----@return function stop "func() bool"
+---@param ctx context.Context|any "context.Context"
+---@param f function|any "func()"
+---@return function|any stop "func() bool"
 function context.AfterFunc(ctx, f) end
 
 
@@ -264,7 +276,7 @@ function context.AfterFunc(ctx, f) end
 -- values, and has no deadline. It is typically used by the main function,
 -- initialization, and tests, and as the top-level Context for incoming
 -- requests.
----@return context.Context r1 "context.Context"
+---@return context.Context|any r1 "context.Context"
 function context.Background() end
 
 
@@ -283,8 +295,8 @@ function context.Background() end
 -- then [Cause] returns err.
 -- Otherwise Cause(c) returns the same value as c.Err().
 -- Cause returns nil if c has not been canceled yet.
----@param c context.Context "context.Context"
----@return string|nil r1 "error"
+---@param c context.Context|any "context.Context"
+---@return string|nil|any r1 "error"
 function context.Cause(c) end
 
 
@@ -299,7 +311,7 @@ function context.Cause(c) end
 -- it's unclear which Context to use or it is not yet available (because the
 -- surrounding function has not yet been extended to accept a Context
 -- parameter).
----@return context.Context r1 "context.Context"
+---@return context.Context|any r1 "context.Context"
 function context.TODO() end
 
 
@@ -320,9 +332,9 @@ function context.TODO() end
 -- 
 -- Canceling this context releases resources associated with it, so code should
 -- call cancel as soon as the operations running in this [Context] complete.
----@param parent context.Context "context.Context"
----@return context.Context ctx "context.Context"
----@return context.CancelFunc cancel "context.CancelFunc"
+---@param parent context.Context|any "context.Context"
+---@return context.Context|any ctx "context.Context"
+---@return context.CancelFunc|any cancel "context.CancelFunc"
 function context.WithCancel(parent) end
 
 
@@ -351,9 +363,9 @@ function context.WithCancel(parent) end
 -- 	cancel(myError)
 -- 	ctx.Err() -- returns context.Canceled
 -- 	context.Cause(ctx) -- returns myError
----@param parent context.Context "context.Context"
----@return context.Context ctx "context.Context"
----@return context.CancelCauseFunc cancel "context.CancelCauseFunc"
+---@param parent context.Context|any "context.Context"
+---@return context.Context|any ctx "context.Context"
+---@return context.CancelCauseFunc|any cancel "context.CancelCauseFunc"
 function context.WithCancelCause(parent) end
 
 
@@ -378,10 +390,10 @@ function context.WithCancelCause(parent) end
 -- 
 -- Canceling this context releases resources associated with it, so code should
 -- call cancel as soon as the operations running in this [Context] complete.
----@param parent context.Context "context.Context"
----@param d time.Time "time.Time"
----@return context.Context r1 "context.Context"
----@return context.CancelFunc r2 "context.CancelFunc"
+---@param parent context.Context|any "context.Context"
+---@param d time.Time|any "time.Time"
+---@return context.Context|any r1 "context.Context"
+---@return context.CancelFunc|any r2 "context.CancelFunc"
 function context.WithDeadline(parent, d) end
 
 
@@ -394,11 +406,11 @@ function context.WithDeadline(parent, d) end
 -- WithDeadlineCause behaves like [WithDeadline] but also sets the cause of the
 -- returned Context when the deadline is exceeded. The returned [CancelFunc] does
 -- not set the cause.
----@param parent context.Context "context.Context"
----@param d time.Time "time.Time"
----@param cause string|nil "error"
----@return context.Context r1 "context.Context"
----@return context.CancelFunc r2 "context.CancelFunc"
+---@param parent context.Context|any "context.Context"
+---@param d time.Time|any "time.Time"
+---@param cause string|nil|any "error"
+---@return context.Context|any r1 "context.Context"
+---@return context.CancelFunc|any r2 "context.CancelFunc"
 function context.WithDeadlineCause(parent, d, cause) end
 
 
@@ -425,10 +437,10 @@ function context.WithDeadlineCause(parent, d, cause) end
 -- 		defer cancel()  -- releases resources if slowOperation completes before timeout elapses
 -- 		return slowOperation(ctx)
 -- 	}
----@param parent context.Context "context.Context"
----@param timeout number "time.Duration"
----@return context.Context r1 "context.Context"
----@return context.CancelFunc r2 "context.CancelFunc"
+---@param parent context.Context|any "context.Context"
+---@param timeout number|any "time.Duration"
+---@return context.Context|any r1 "context.Context"
+---@return context.CancelFunc|any r2 "context.CancelFunc"
 function context.WithTimeout(parent, timeout) end
 
 
@@ -441,11 +453,11 @@ function context.WithTimeout(parent, timeout) end
 -- WithTimeoutCause behaves like [WithTimeout] but also sets the cause of the
 -- returned Context when the timeout expires. The returned [CancelFunc] does
 -- not set the cause.
----@param parent context.Context "context.Context"
----@param timeout number "time.Duration"
----@param cause string|nil "error"
----@return context.Context r1 "context.Context"
----@return context.CancelFunc r2 "context.CancelFunc"
+---@param parent context.Context|any "context.Context"
+---@param timeout number|any "time.Duration"
+---@param cause string|nil|any "error"
+---@return context.Context|any r1 "context.Context"
+---@return context.CancelFunc|any r2 "context.CancelFunc"
 function context.WithTimeoutCause(parent, timeout, cause) end
 
 
@@ -478,10 +490,10 @@ function context.WithTimeoutCause(parent, timeout, cause) end
 -- interface{}, context keys often have concrete type
 -- struct{}. Alternatively, exported context key variables' static
 -- type should be a pointer or interface.
----@param parent context.Context "context.Context"
----@param key any "any"
----@param val any "any"
----@return context.Context r1 "context.Context"
+---@param parent context.Context|any "context.Context"
+---@param key any|any "any"
+---@param val any|any "any"
+---@return context.Context|any r1 "context.Context"
 function context.WithValue(parent, key, val) end
 
 
@@ -496,8 +508,8 @@ function context.WithValue(parent, key, val) end
 -- and is not canceled when parent is canceled.
 -- The returned context returns no Deadline or Err, and its Done channel is nil.
 -- Calling [Cause] on the returned context returns nil.
----@param parent context.Context "context.Context"
----@return context.Context r1 "context.Context"
+---@param parent context.Context|any "context.Context"
+---@return context.Context|any r1 "context.Context"
 function context.WithoutCancel(parent) end
 
 
@@ -505,20 +517,15 @@ function context.WithoutCancel(parent) end
 ---error
 -- Canceled is the error returned by [Context.Err] when the context is canceled
 -- for some reason other than its deadline passing.
----@type string|nil
+---@type string|nil|any
 context.Canceled = nil
 
 ---DeadlineExceeded
 ---error
 -- DeadlineExceeded is the error returned by [Context.Err] when the context is canceled
 -- due to its deadline passing.
----@type string|nil
+---@type string|nil|any
 context.DeadlineExceeded = nil
-
-
-
-
-
 
 
 return context

@@ -8,6 +8,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+// require的包名
 var LuaPackageName = "context"
 
 // ============================================================
@@ -27,17 +28,7 @@ var LuaPackageName = "context"
 // 返回:
 //   - context.Context: 转换后的 Go 对象指针或接口，类型不匹配时返回 nil
 func LuaValueToContext(L *lua.LState, lv lua.LValue) context.Context {
-	ud, ok := lv.(*lua.LUserData)
-	if !ok {
-		L.ArgError(1, "not 'userdata'")
-		return nil
-	}
-	obj, ok := ud.Value.(context.Context)
-	if !ok {
-		L.ArgError(1, "is not 'context.Context'")
-		return nil
-	}
-	return obj
+	return converter.LuaValueToGoGeneric[context.Context](L, lv)
 }
 
 // ContextToLuaValue 将 Go context.Context 对象转换为 Lua 值
@@ -48,7 +39,7 @@ func LuaValueToContext(L *lua.LState, lv lua.LValue) context.Context {
 // 返回:
 //   - lua.LValue: 包含 Go 对象的 LUserData
 func ContextToLuaValue(L *lua.LState, obj context.Context) lua.LValue {
-	return converter.GoAnyToLuaValueWithMetatable(L, obj, "context.Context")
+	return converter.GoGenericToLuaValue(L, obj)
 }
 
 func lua_Context_Deadline(L *lua.LState) int {
@@ -56,7 +47,7 @@ func lua_Context_Deadline(L *lua.LState) int {
 
 		result1, result2 := obj.Deadline()
 
-		var lresult1 = converter.GoAnyToLuaValue(L, &result1)
+		var lresult1 = converter.GoGenericToLuaValue(L, &result1)
 		L.Push(lresult1)
 		var lresult2 = lua.LBool(result2)
 		L.Push(lresult2)
@@ -71,7 +62,7 @@ func lua_Context_Done(L *lua.LState) int {
 
 		result1 := obj.Done()
 
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
 		L.Push(lresult1)
 		return 1
 	}
@@ -98,7 +89,7 @@ func lua_Context_Value(L *lua.LState) int {
 
 		result1 := obj.Value(arg1)
 
-		var lresult1 = converter.GoAnyToLuaValue(L, result1)
+		var lresult1 = converter.GoGenericToLuaValue(L, result1)
 		L.Push(lresult1)
 		return 1
 	}
@@ -109,49 +100,28 @@ func lua_Context_Value(L *lua.LState) int {
 // registerContext 注册 Context 类型到 Lua
 // 创建 metatable 并设置 __index 和 __newindex 元方法
 func registerContext(L *lua.LState, module *lua.LTable) {
-	mt := L.NewTypeMetatable("context.Context")
+
+	mt := converter.RegisterTypeMetatable[context.Context](L)
+	L.SetField(mt, "__metatable", lua.LString("context.Context"))
+	getter := map[string]func(L *lua.LState, obj context.Context) lua.LValue{
+		"Deadline": func(L *lua.LState, obj context.Context) lua.LValue { return L.NewFunction(lua_Context_Deadline) },
+		"Done":     func(L *lua.LState, obj context.Context) lua.LValue { return L.NewFunction(lua_Context_Done) },
+		"Err":      func(L *lua.LState, obj context.Context) lua.LValue { return L.NewFunction(lua_Context_Err) },
+		"Value":    func(L *lua.LState, obj context.Context) lua.LValue { return L.NewFunction(lua_Context_Value) },
+	}
 	// __index 元方法: 用于读取字段
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToContext(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			case "Deadline":
-				L.Push(L.NewFunction(lua_Context_Deadline))
-				return 1
-			case "Done":
-				L.Push(L.NewFunction(lua_Context_Done))
-				return 1
-			case "Err":
-				L.Push(L.NewFunction(lua_Context_Err))
-				return 1
-			case "Value":
-				L.Push(L.NewFunction(lua_Context_Value))
-				return 1
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreateTypeMetatableIndex(getter, LuaValueToContext)))
+
+	setter := map[string]func(L *lua.LState, obj context.Context, idx int) int{}
 	// __newindex 元方法: 用于写入字段
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		obj := LuaValueToContext(L, L.Get(1))
-		key := L.CheckString(2)
-		if obj != nil && len(key) > 0 {
-			switch key {
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreateTypeMetatableNewIndex(setter, LuaValueToContext)))
 
 	// 注册构造方法
 	creatorFunc := func() context.Context { return nil }
 	convertFunc := ContextToLuaValue
 	tb := L.NewTable()
 	tb.RawSetString("name", lua.LString("Context"))
+	tb.RawSetString("Check", L.NewFunction(func(L *lua.LState) int { return converter.Check[context.Context](L) }))
 	tb.RawSetString("New", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromAny(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromTable", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromTable(L, creatorFunc, convertFunc) }))
 	tb.RawSetString("NewFromJson", L.NewFunction(func(L *lua.LState) int { return converter.CreateGoTypeFromJson(L, creatorFunc, convertFunc) }))
@@ -166,7 +136,15 @@ func lua_AfterFunc(L *lua.LState) int {
 	}
 	var arg2 func()
 	if value, ok := (L.Get(2)).(*lua.LFunction); ok {
+		isAsync := converter.IsAsyncFunction(value)
 		arg2 = func() {
+			L, value := L, value
+			if isAsync {
+				main, thread := L, converter.GetLState(L)
+				threadFn := converter.NewFunction(L, value)
+				defer converter.PutLState(main, thread)
+				L, value = thread, threadFn
+			}
 			luaArgs := []lua.LValue{}
 			var err = L.CallByParam(lua.P{Fn: value, NRet: 0, Protect: true}, luaArgs...)
 			if err != nil {
@@ -269,7 +247,7 @@ func lua_WithDeadline(L *lua.LState) int {
 		arg1 = value
 	}
 	var arg2 time.Time
-	if value := converter.LuaValueToGoAny(L, L.Get(2)).(*time.Time); value != nil {
+	if value := converter.LuaValueToGoGeneric[*time.Time](L, L.Get(2)); value != nil {
 		arg2 = *value
 	}
 
@@ -293,7 +271,7 @@ func lua_WithDeadlineCause(L *lua.LState) int {
 		arg1 = value
 	}
 	var arg2 time.Time
-	if value := converter.LuaValueToGoAny(L, L.Get(2)).(*time.Time); value != nil {
+	if value := converter.LuaValueToGoGeneric[*time.Time](L, L.Get(2)); value != nil {
 		arg2 = *value
 	}
 	var arg3 = converter.LuaValueToGoError(L, L.Get(3))
@@ -385,10 +363,9 @@ func lua_WithoutCancel(L *lua.LState) int {
 
 // lua_Canceled_getter 获取 Canceled 字段值
 // Lua 用法: local value = obj.Canceled
-func lua_Canceled_getter(L *lua.LState) int {
+func lua_Canceled_getter(L *lua.LState) lua.LValue {
 	var Canceled = converter.GoErrorToLuaValue(context.Canceled)
-	L.Push(Canceled)
-	return 1
+	return Canceled
 }
 
 // lua_Canceled_setter 设置 Canceled 字段值
@@ -401,10 +378,9 @@ func lua_Canceled_setter(L *lua.LState, index int) int {
 
 // lua_DeadlineExceeded_getter 获取 DeadlineExceeded 字段值
 // Lua 用法: local value = obj.DeadlineExceeded
-func lua_DeadlineExceeded_getter(L *lua.LState) int {
+func lua_DeadlineExceeded_getter(L *lua.LState) lua.LValue {
 	var DeadlineExceeded = converter.GoErrorToLuaValue(context.DeadlineExceeded)
-	L.Push(DeadlineExceeded)
-	return 1
+	return DeadlineExceeded
 }
 
 // lua_DeadlineExceeded_setter 设置 DeadlineExceeded 字段值
@@ -427,36 +403,20 @@ func loader(L *lua.LState) int {
 
 	// 创建 metatable 用于访问变量和常量
 	mt := L.NewTypeMetatable(LuaPackageName)
+	L.SetField(mt, "__name", lua.LString(LuaPackageName))
+	getter := map[string]func(L *lua.LState) lua.LValue{
+		"Canceled":         lua_Canceled_getter,
+		"DeadlineExceeded": lua_DeadlineExceeded_getter,
+	}
 	// __index 元方法: 读取变量和常量
-	L.SetField(mt, "__index", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "Canceled":
-				return lua_Canceled_getter(L)
-			case "DeadlineExceeded":
-				return lua_DeadlineExceeded_getter(L)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__index", L.NewFunction(converter.CreatePackageMetatableIndex(getter)))
+
+	setter := map[string]func(L *lua.LState, idx int) int{
+		"Canceled":         lua_Canceled_setter,
+		"DeadlineExceeded": lua_DeadlineExceeded_setter,
+	}
 	// __newindex 元方法: 写入变量
-	L.SetField(mt, "__newindex", L.NewFunction(func(L *lua.LState) int {
-		key := L.CheckString(2)
-		if len(key) > 0 {
-			switch key {
-			case "Canceled":
-				return lua_Canceled_setter(L, 3)
-			case "DeadlineExceeded":
-				return lua_DeadlineExceeded_setter(L, 3)
-			default:
-				L.ArgError(2, "'"+key+"' does not exist.")
-			}
-		}
-		return 0
-	}))
+	L.SetField(mt, "__newindex", L.NewFunction(converter.CreatePackageMetatableNewIndex(setter)))
 	L.SetMetatable(tb, mt)
 
 	// 注册包级函数
@@ -476,6 +436,7 @@ func loader(L *lua.LState) int {
 	// 注册所有类型
 	registerContext(L, tb)
 
+	L.Push(tb)
 	return 1
 }
 

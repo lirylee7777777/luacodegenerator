@@ -7,8 +7,8 @@ import (
 	"go/parser"
 	"go/token"
 	"go/types"
+	"sort"
 	"strings"
-	"time"
 )
 
 func GoQualifier(p *types.Package) string {
@@ -47,13 +47,11 @@ func (p *Parser) ParsePackage(pkgPath string) (*ParseResult, error) {
 	p.processingStack = make([]types.Type, 0)
 
 	// 解析包的 AST
-	time_now := time.Now()
 
 	pkgs, err := parser.ParseDir(p.fset, pkgPath, nil, parser.ParseComments)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse directory: %w", err)
 	}
-	fmt.Printf("[parser.ParseDir耗时]: %d ms \n", time.Since(time_now).Milliseconds())
 
 	// 获取测试包以外的包
 	var astPkg *ast.Package
@@ -113,24 +111,28 @@ func (p *Parser) ParsePackage(pkgPath string) (*ParseResult, error) {
 		}
 	}()
 
-	time_now = time.Now()
 	tpkg, err = p.config.Check(pkgPath, p.fset, files, p.info)
 	if err != nil {
 		// 类型检查失败不一定是致命错误，可能是部分类型问题
 		p.errors = append(p.errors, fmt.Errorf("type check error: %w", err))
 	}
-	fmt.Printf("[config.Check耗时]: %d ms \n", time.Since(time_now).Milliseconds())
 
-	time_now = time.Now()
 	// 构建包信息
 	pkgInfo := p.buildPackageInfo(astPkg, tpkg, filePaths)
-	fmt.Printf("[buildPackageInfo耗时]: %d ms \n", time.Since(time_now).Milliseconds())
 
 	// 名称格式化
 	for _, v := range pkgInfo.Types {
 		v.CommonInfo.Name = formatName(v.CommonInfo.Name)
 		if v.StructInfo != nil {
 			for _, v := range v.StructInfo.Fields {
+				v.CommonInfo.Name = formatName(v.CommonInfo.Name)
+			}
+			for _, v := range v.StructInfo.Methods {
+				v.CommonInfo.Name = formatName(v.CommonInfo.Name)
+			}
+		}
+		if v.InterfaceInfo != nil {
+			for _, v := range v.InterfaceInfo.Methods {
 				v.CommonInfo.Name = formatName(v.CommonInfo.Name)
 			}
 		}
@@ -173,31 +175,40 @@ func (p *Parser) buildPackageInfo(astPkg *ast.Package, tpkg *types.Package, file
 		Files:     filePaths,
 	}
 
-	for _, file := range astPkg.Files {
-		p.processFile(file, tpkg, pkgInfo)
+	names := []string{}
+	for n, _ := range astPkg.Files {
+		names = append(names, n)
+	}
+	sort.Slice(names, func(i, j int) bool {
+		return names[i] < names[j]
+	})
+
+	// 1. 处理注释与采集类型
+	for _, name := range names {
+		file := astPkg.Files[name]
+		if file.Doc != nil {
+			pkgInfo.Doc += fmt.Sprintf("file: %s\n%s\n", name, p.extractDoc(file.Doc))
+		}
+		for _, decl := range file.Decls {
+			switch d := decl.(type) {
+			case *ast.GenDecl:
+				p.processGenDecl(d, tpkg, pkgInfo)
+			}
+		}
+	}
+
+	// 2. 再收集函数
+	for _, name := range names {
+		file := astPkg.Files[name]
+		for _, decl := range file.Decls {
+			switch d := decl.(type) {
+			case *ast.FuncDecl:
+				p.processFuncDecl(d, tpkg, pkgInfo)
+			}
+		}
 	}
 
 	return pkgInfo
-}
-
-// processFile 处理单个文件
-func (p *Parser) processFile(file *ast.File, tpkg *types.Package, pkgInfo *PackageInfo) {
-	if file.Doc != nil {
-		pkgInfo.Doc = p.extractDoc(file.Doc)
-	}
-
-	if p.info == nil {
-		return
-	}
-
-	for _, decl := range file.Decls {
-		switch d := decl.(type) {
-		case *ast.GenDecl:
-			p.processGenDecl(d, tpkg, pkgInfo)
-		case *ast.FuncDecl:
-			p.processFuncDecl(d, tpkg, pkgInfo)
-		}
-	}
 }
 
 // extractDoc 提取文档注释
@@ -300,10 +311,17 @@ func (p *Parser) processFuncDecl(decl *ast.FuncDecl, tpkg *types.Package, pkgInf
 			recvField := decl.Recv.List[0]
 			if len(recvField.Names) > 0 {
 				recvType := p.getTypeNameFromExpr(recvField.Type, tpkg)
+				formatRecvType := formatName(recvType)
 				for i, typeInfo := range pkgInfo.Types {
-					if typeInfo.CommonInfo.Name == recvType && typeInfo.StructInfo != nil {
-						pkgInfo.Types[i].StructInfo.Methods = append(pkgInfo.Types[i].StructInfo.Methods, funcInfo)
-						break
+					if typeInfo.CommonInfo.Name == recvType || typeInfo.CommonInfo.Name == formatRecvType {
+						if typeInfo.StructInfo != nil {
+							pkgInfo.Types[i].StructInfo.Methods = append(pkgInfo.Types[i].StructInfo.Methods, funcInfo)
+							break
+						}
+						if typeInfo.InterfaceInfo != nil {
+							pkgInfo.Types[i].InterfaceInfo.Methods = append(pkgInfo.Types[i].InterfaceInfo.Methods, funcInfo)
+							break
+						}
 					}
 				}
 			}
@@ -414,6 +432,13 @@ func (p *Parser) extractStructFields(spec *ast.TypeSpec, typeInfo *VarInfo) {
 				}
 				p.identificationValueInfo(embeddedField, embeddedField.CommonInfo.Name, fieldType, typeInfo.CommonInfo.PackageName)
 				typeInfo.StructInfo.Fields = append(typeInfo.StructInfo.Fields, embeddedField)
+
+				if namedType, ok := fieldType.(*types.Named); ok {
+					// 获取内嵌类型的方法
+					methods := p.extractMethodsFromNamedType(namedType, typeInfo.CommonInfo.PackageName)
+					// 将方法添加到结构体的方法列表中
+					typeInfo.StructInfo.Methods = append(typeInfo.StructInfo.Methods, methods...)
+				}
 			}
 			continue
 		}
@@ -445,16 +470,82 @@ func (p *Parser) extractStructFields(spec *ast.TypeSpec, typeInfo *VarInfo) {
 	}
 }
 
+func (p *Parser) extractMethodsFromNamedType(namedType *types.Named, pkgName string) []*VarInfo {
+	methods := make([]*VarInfo, 0)
+
+	// 获取该类型的所有方法
+	for i := 0; i < namedType.NumMethods(); i++ {
+		method := namedType.Method(i)
+		if !method.Exported() {
+			continue
+		}
+
+		methodInfo := &VarInfo{
+			VarType: VarTypeFunc,
+			CommonInfo: &CommonInfo{
+				Name:          method.Name(),
+				PackageName:   pkgName,
+				IsExported:    method.Exported(),
+				Type:          method.Type(),
+				TypeName:      p.getTypeName(method.Type()),
+				BasicTypeName: p.getBasicTypeName(method.Type()),
+				GoTypeName:    p.toGoType(method.Type(), method.Name()),
+				LuaTypeName:   p.toLuaType(method.Type(), method.Name()),
+			},
+		}
+
+		if sig, ok := method.Type().(*types.Signature); ok {
+			methodInfo.FuncInfo = p.buildFuncInfoFromSignature(sig, pkgName)
+		}
+
+		methods = append(methods, methodInfo)
+	}
+
+	return methods
+}
+
 func (p *Parser) extractInterfaceMethods(spec *ast.TypeSpec, typeInfo *VarInfo) {
+	// 用于检测循环引用，避免无限递归
+	processedInterfaces := make(map[types.Type]bool)
+
+	// 首先检查是否是直接的接口类型
 	interfaceType, ok := spec.Type.(*ast.InterfaceType)
-	if !ok {
+	if ok {
+		if interfaceType.Methods == nil {
+			return
+		}
+		p.extractInterfaceMethodsRecursive(interfaceType, typeInfo, processedInterfaces)
 		return
 	}
 
-	if interfaceType.Methods == nil {
-		return
-	}
+	// 处理类型别名（如 type FileInfo = fs.FileInfo）
+	if p.info != nil {
+		if tv, ok := p.info.Types[spec.Type]; ok {
+			// 检查底层类型是否是接口
+			var underlyingInterface *types.Interface
+			switch t := tv.Type.(type) {
+			case *types.Interface:
+				underlyingInterface = t
+			case *types.Named:
+				if underlying, ok := t.Underlying().(*types.Interface); ok {
+					underlyingInterface = underlying
+				}
+			case *types.Alias:
+				if underlying, ok := types.Unalias(t).(*types.Interface); ok {
+					underlyingInterface = underlying
+				}
+			}
 
+			if underlyingInterface != nil {
+				p.extractInterfaceMethodsFromTypesInterface(underlyingInterface, typeInfo, "", processedInterfaces)
+			}
+		}
+	}
+}
+
+// extractInterfaceMethodsRecursive 递归提取接口方法（包括嵌入接口的方法）
+func (p *Parser) extractInterfaceMethodsRecursive(interfaceType *ast.InterfaceType, typeInfo *VarInfo, processedInterfaces map[types.Type]bool) {
+	// 遍历接口的方法列表
 	for _, method := range interfaceType.Methods.List {
 		methodDoc := ""
 		if method.Doc != nil {
@@ -463,30 +554,21 @@ func (p *Parser) extractInterfaceMethods(spec *ast.TypeSpec, typeInfo *VarInfo) 
 			methodDoc = p.extractDoc(method.Comment)
 		}
 
+		// 处理嵌入接口（没有方法名）
 		if len(method.Names) == 0 {
 			if p.info != nil && method.Type != nil {
 				if tv, ok := p.info.Types[method.Type]; ok {
-					embeddedInfo := &VarInfo{
-						VarType: VarTypeVar,
-						CommonInfo: &CommonInfo{
-							Name:          p.getTypeName(tv.Type),
-							PackageName:   typeInfo.CommonInfo.PackageName,
-							Doc:           methodDoc,
-							IsExported:    true,
-							Type:          tv.Type,
-							TypeName:      p.getTypeName(tv.Type),
-							BasicTypeName: p.getBasicTypeName(tv.Type),
-							GoTypeName:    p.toGoType(tv.Type, p.getTypeName(tv.Type)),
-							LuaTypeName:   p.toLuaType(tv.Type, p.getTypeName(tv.Type)),
-						},
+					// 检查是否已经处理过此接口类型，避免循环引用
+					if !processedInterfaces[tv.Type] {
+						processedInterfaces[tv.Type] = true
+						p.extractEmbeddedInterfaceMethods(tv.Type, typeInfo, methodDoc, processedInterfaces)
 					}
-					p.identificationValueInfo(embeddedInfo, embeddedInfo.CommonInfo.Name, tv.Type, typeInfo.CommonInfo.PackageName)
-					typeInfo.InterfaceInfo.Methods = append(typeInfo.InterfaceInfo.Methods, embeddedInfo)
 				}
 			}
 			continue
 		}
 
+		// 处理普通方法
 		for _, name := range method.Names {
 			if !name.IsExported() {
 				continue
@@ -519,6 +601,110 @@ func (p *Parser) extractInterfaceMethods(spec *ast.TypeSpec, typeInfo *VarInfo) 
 			}
 
 			typeInfo.InterfaceInfo.Methods = append(typeInfo.InterfaceInfo.Methods, methodInfo)
+		}
+	}
+}
+
+// extractInterfaceMethodsFromTypesInterface 从 types.Interface 提取方法
+func (p *Parser) extractInterfaceMethodsFromTypesInterface(interfaceType *types.Interface, typeInfo *VarInfo, doc string, processedInterfaces map[types.Type]bool) {
+	if interfaceType == nil {
+		return
+	}
+
+	// 提取接口的所有方法
+	for i := 0; i < interfaceType.NumMethods(); i++ {
+		method := interfaceType.Method(i)
+		if !method.Exported() {
+			continue
+		}
+
+		methodInfo := &VarInfo{
+			VarType: VarTypeFunc,
+			CommonInfo: &CommonInfo{
+				Name:          method.Name(),
+				PackageName:   typeInfo.CommonInfo.PackageName,
+				Doc:           doc,
+				IsExported:    method.Exported(),
+				Type:          method.Type(),
+				TypeName:      p.getTypeName(method.Type()),
+				BasicTypeName: p.getBasicTypeName(method.Type()),
+				GoTypeName:    p.toGoType(method.Type(), method.Name()),
+				LuaTypeName:   p.toLuaType(method.Type(), method.Name()),
+			},
+		}
+
+		if sig, ok := method.Type().(*types.Signature); ok {
+			methodInfo.FuncInfo = p.buildFuncInfoFromSignature(sig, typeInfo.CommonInfo.PackageName)
+		}
+
+		typeInfo.InterfaceInfo.Methods = append(typeInfo.InterfaceInfo.Methods, methodInfo)
+	}
+
+	// 递归处理嵌入接口
+	for embedded := range interfaceType.EmbeddedTypes() {
+		if !processedInterfaces[embedded] {
+			processedInterfaces[embedded] = true
+			p.extractEmbeddedInterfaceMethods(embedded, typeInfo, doc, processedInterfaces)
+		}
+	}
+}
+
+// extractEmbeddedInterfaceMethods 提取嵌入接口的方法
+func (p *Parser) extractEmbeddedInterfaceMethods(embeddedType types.Type, typeInfo *VarInfo, doc string, processedInterfaces map[types.Type]bool) {
+	// 获取底层的接口类型
+	var underlyingInterface *types.Interface
+
+	switch t := embeddedType.(type) {
+	case *types.Interface:
+		underlyingInterface = t
+	case *types.Named:
+		if underlying, ok := t.Underlying().(*types.Interface); ok {
+			underlyingInterface = underlying
+		}
+	case *types.Alias:
+		if underlying, ok := types.Unalias(t).(*types.Interface); ok {
+			underlyingInterface = underlying
+		}
+	}
+
+	if underlyingInterface == nil {
+		return
+	}
+
+	// 递归提取嵌入接口的方法
+	for i := 0; i < underlyingInterface.NumMethods(); i++ {
+		method := underlyingInterface.Method(i)
+		if !method.Exported() {
+			continue
+		}
+
+		methodInfo := &VarInfo{
+			VarType: VarTypeFunc,
+			CommonInfo: &CommonInfo{
+				Name:          method.Name(),
+				PackageName:   typeInfo.CommonInfo.PackageName,
+				Doc:           doc,
+				IsExported:    method.Exported(),
+				Type:          method.Type(),
+				TypeName:      p.getTypeName(method.Type()),
+				BasicTypeName: p.getBasicTypeName(method.Type()),
+				GoTypeName:    p.toGoType(method.Type(), method.Name()),
+				LuaTypeName:   p.toLuaType(method.Type(), method.Name()),
+			},
+		}
+
+		if sig, ok := method.Type().(*types.Signature); ok {
+			methodInfo.FuncInfo = p.buildFuncInfoFromSignature(sig, typeInfo.CommonInfo.PackageName)
+		}
+
+		typeInfo.InterfaceInfo.Methods = append(typeInfo.InterfaceInfo.Methods, methodInfo)
+	}
+
+	// 处理嵌入接口的嵌入接口（递归）
+	for embedded := range underlyingInterface.EmbeddedTypes() {
+		if !processedInterfaces[embedded] {
+			processedInterfaces[embedded] = true
+			p.extractEmbeddedInterfaceMethods(embedded, typeInfo, doc, processedInterfaces)
 		}
 	}
 }
@@ -654,6 +840,14 @@ func (p *Parser) buildStructInfo(name string, typ types.Type, pkgName string) *S
 
 		p.identificationValueInfo(fieldInfo, field.Name(), field.Type(), pkgName)
 		structInfo.Fields = append(structInfo.Fields, fieldInfo)
+
+		if field.Embedded() {
+			// 如果是内嵌字段，提取其方法
+			if namedType, ok := field.Type().(*types.Named); ok {
+				methods := p.extractMethodsFromNamedType(namedType, pkgName)
+				structInfo.Methods = append(structInfo.Methods, methods...)
+			}
+		}
 	}
 
 	return structInfo
@@ -880,11 +1074,11 @@ func (p *Parser) getUnderlyingType(t types.Type) string {
 		case *types.Basic:
 			return "struct"
 		case *types.Slice:
-			return "struct"
+			return "interface"
 		case *types.Array:
-			return "struct"
+			return "interface"
 		case *types.Map:
-			return "struct"
+			return "interface"
 		}
 		return p.getUnderlyingType(t.Underlying())
 		// underlying := t.Underlying()

@@ -44,9 +44,9 @@ errors = {}
 -- 
 -- As panics if target is not a non-nil pointer to either a type that implements
 -- error, or to any interface type.
----@param err string|nil "error"
----@param target any "any"
----@return boolean r1 "bool"
+---@param err string|nil|any "error"
+---@param target any|any "any"
+---@return boolean|any r1 "bool"
 function errors.As(err, target) end
 
 
@@ -87,9 +87,9 @@ function errors.As(err, target) end
 -- then Is(MyError{}, fs.ErrExist) returns true. See [syscall.Errno.Is] for
 -- an example in the standard library. An Is method should only shallowly
 -- compare err and the target and not call [Unwrap] on either.
----@param err string|nil "error"
----@param target string|nil "error"
----@return boolean r1 "bool"
+---@param err string|nil|any "error"
+---@param target string|nil|any "error"
+---@return boolean|any r1 "bool"
 function errors.Is(err, target) end
 
 
@@ -112,8 +112,8 @@ function errors.Is(err, target) end
 -- between each string.
 -- 
 -- A non-nil error returned by Join implements the Unwrap() []error method.
----@param ... error "[]error"
----@return string|nil r1 "error"
+---@param ... error|any "[]error"
+---@return string|nil|any r1 "error"
 function errors.Join(...) end
 
 
@@ -124,8 +124,8 @@ function errors.Join(...) end
 ---func(string) error
 -- New returns an error that formats as the given text.
 -- Each call to New returns a distinct error value even if the text is identical.
----@param text string "string"
----@return string|nil r1 "error"
+---@param text string|any "string"
+---@return string|nil|any r1 "error"
 function errors.New(text) end
 
 
@@ -144,8 +144,8 @@ function errors.New(text) end
 -- 
 -- Unwrap only calls a method of the form "Unwrap() error".
 -- In particular Unwrap does not unwrap errors returned by [Join].
----@param err string|nil "error"
----@return string|nil r1 "error"
+---@param err string|nil|any "error"
+---@return string|nil|any r1 "error"
 function errors.Unwrap(err) end
 
 
@@ -164,10 +164,8 @@ function errors.Unwrap(err) end
 -- 
 -- Functions and methods should document the cases in which an error
 -- wrapping this will be returned.
----@type string|nil
+---@type string|nil|any
 errors.ErrUnsupported = nil
-
-
 
 
 return errors

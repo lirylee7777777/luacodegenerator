@@ -91,10 +91,10 @@ end
 ---getMethods
 ---@param varInfo parser.VarInfo
 function TemplateFuncMap.getMethods(varInfo)
-    if varInfo.StructInfo ~= nil then
+    if varInfo.VarType == "struct" then
         return varInfo.StructInfo.Methods
     end
-    if varInfo.InterfaceInfo ~= nil then
+    if varInfo.VarType == "interface" then
         return varInfo.InterfaceInfo.Methods
     end
     return nil

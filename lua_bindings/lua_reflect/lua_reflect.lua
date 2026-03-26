@@ -6,38 +6,41 @@ error("DO NOT REQUIRE THIS FILE")
 ---@class reflect
 reflect = {}
 
-
 -- ChanDir represents a channel type's direction.
 ---@class reflect.ChanDir
 local ChanDir = {}
 reflect.ChanDir = ChanDir
 
----create Go reflect.ChanDir
+---check Type "*reflect.ChanDir"
 ---@param value? any
----@return reflect.ChanDir "ChanDir" 
+---@return boolean
+function ChanDir.Check(value) end
+
+---create Go "reflect.ChanDir"
+---@param value? any
+---@return reflect.ChanDir|any "*reflect.ChanDir"
 function ChanDir.New(value) end
 
----create Go reflect.ChanDir
----@param value? table
----@return reflect.ChanDir "ChanDir" 
+---create Go "reflect.ChanDir"
+---@param value? table|any
+---@return reflect.ChanDir|any "*reflect.ChanDir"
 function ChanDir.NewFromTable(value) end
 
----create Go reflect.ChanDir
----@param value? string
----@return reflect.ChanDir "ChanDir" 
+---create Go "reflect.ChanDir"
+---@param value? string|any
+---@return reflect.ChanDir|any "*reflect.ChanDir"
 function ChanDir.NewFromJson(value) end
 
----create Go reflect.ChanDir
----@param value? userdata
----@return reflect.ChanDir "ChanDir" 
+---create Go "reflect.ChanDir"
+---@param value? userdata|any
+---@return reflect.ChanDir|any "*reflect.ChanDir"
 function ChanDir.NewFromUserData(value) end
 
 
 ---String
 ---func() string
----@return string r1 "string"
+---@return string|any r1 "string"
 function ChanDir:String() end
-
 
 -- A Kind represents the specific kind of type that a [Type] represents.
 -- The zero Kind is not a valid kind.
@@ -45,33 +48,37 @@ function ChanDir:String() end
 local Kind = {}
 reflect.Kind = Kind
 
----create Go reflect.Kind
+---check Type "*reflect.Kind"
 ---@param value? any
----@return reflect.Kind "Kind" 
+---@return boolean
+function Kind.Check(value) end
+
+---create Go "reflect.Kind"
+---@param value? any
+---@return reflect.Kind|any "*reflect.Kind"
 function Kind.New(value) end
 
----create Go reflect.Kind
----@param value? table
----@return reflect.Kind "Kind" 
+---create Go "reflect.Kind"
+---@param value? table|any
+---@return reflect.Kind|any "*reflect.Kind"
 function Kind.NewFromTable(value) end
 
----create Go reflect.Kind
----@param value? string
----@return reflect.Kind "Kind" 
+---create Go "reflect.Kind"
+---@param value? string|any
+---@return reflect.Kind|any "*reflect.Kind"
 function Kind.NewFromJson(value) end
 
----create Go reflect.Kind
----@param value? userdata
----@return reflect.Kind "Kind" 
+---create Go "reflect.Kind"
+---@param value? userdata|any
+---@return reflect.Kind|any "*reflect.Kind"
 function Kind.NewFromUserData(value) end
 
 
 ---String
 ---func() string
 -- String returns the name of k.
----@return string r1 "string"
+---@return string|any r1 "string"
 function Kind:String() end
-
 
 -- A MapIter is an iterator for ranging over a map.
 -- See [Value.MapRange].
@@ -79,39 +86,37 @@ function Kind:String() end
 local MapIter = {}
 reflect.MapIter = MapIter
 
----create Go reflect.MapIter
+---check Type "*reflect.MapIter"
 ---@param value? any
----@return reflect.MapIter "MapIter" 
+---@return boolean
+function MapIter.Check(value) end
+
+---create Go "reflect.MapIter"
+---@param value? any
+---@return reflect.MapIter|any "*reflect.MapIter"
 function MapIter.New(value) end
 
----create Go reflect.MapIter
----@param value? table
----@return reflect.MapIter "MapIter" 
+---create Go "reflect.MapIter"
+---@param value? table|any
+---@return reflect.MapIter|any "*reflect.MapIter"
 function MapIter.NewFromTable(value) end
 
----create Go reflect.MapIter
----@param value? string
----@return reflect.MapIter "MapIter" 
+---create Go "reflect.MapIter"
+---@param value? string|any
+---@return reflect.MapIter|any "*reflect.MapIter"
 function MapIter.NewFromJson(value) end
 
----create Go reflect.MapIter
----@param value? userdata
----@return reflect.MapIter "MapIter" 
+---create Go "reflect.MapIter"
+---@param value? userdata|any
+---@return reflect.MapIter|any "*reflect.MapIter"
 function MapIter.NewFromUserData(value) end
 
 
 ---Key
 ---func() reflect.Value
 -- Key returns the key of iter's current map entry.
----@return reflect.Value r1 "reflect.Value"
+---@return reflect.Value|any r1 "reflect.Value"
 function MapIter:Key() end
-
-
----Value
----func() reflect.Value
--- Value returns the value of iter's current map entry.
----@return reflect.Value r1 "reflect.Value"
-function MapIter:Value() end
 
 
 ---Next
@@ -119,7 +124,7 @@ function MapIter:Value() end
 -- Next advances the map iterator and reports whether there is another
 -- entry. It returns false when iter is exhausted; subsequent
 -- calls to [MapIter.Key], [MapIter.Value], or [MapIter.Next] will panic.
----@return boolean r1 "bool"
+---@return boolean|any r1 "bool"
 function MapIter:Next() end
 
 
@@ -129,39 +134,62 @@ function MapIter:Next() end
 -- It panics if v's Kind is not [Map] and v is not the zero Value.
 -- Reset(Value{}) causes iter to not to refer to any map,
 -- which may allow the previously iterated-over map to be garbage collected.
----@param v reflect.Value "reflect.Value"
+---@param v reflect.Value|any "reflect.Value"
 function MapIter:Reset(v) end
 
+
+---Value
+---func() reflect.Value
+-- Value returns the value of iter's current map entry.
+---@return reflect.Value|any r1 "reflect.Value"
+function MapIter:Value() end
 
 -- Method represents a single method.
 ---@class reflect.Method
 local Method = {}
 reflect.Method = Method
 
----create Go reflect.Method
+---check Type "*reflect.Method"
 ---@param value? any
----@return reflect.Method "Method" 
+---@return boolean
+function Method.Check(value) end
+
+---create Go "reflect.Method"
+---@param value? any
+---@return reflect.Method|any "*reflect.Method"
 function Method.New(value) end
 
----create Go reflect.Method
----@param value? table
----@return reflect.Method "Method" 
+---create Go "reflect.Method"
+---@param value? table|any
+---@return reflect.Method|any "*reflect.Method"
 function Method.NewFromTable(value) end
 
----create Go reflect.Method
----@param value? string
----@return reflect.Method "Method" 
+---create Go "reflect.Method"
+---@param value? string|any
+---@return reflect.Method|any "*reflect.Method"
 function Method.NewFromJson(value) end
 
----create Go reflect.Method
----@param value? userdata
----@return reflect.Method "Method" 
+---create Go "reflect.Method"
+---@param value? userdata|any
+---@return reflect.Method|any "*reflect.Method"
 function Method.NewFromUserData(value) end
+
+---Func
+---reflect.Value
+-- func with receiver as first argument
+---@type reflect.Value|any
+Method.Func = nil
+
+---Index
+---int
+-- index for Type.Method
+---@type number|any
+Method.Index = nil
 
 ---Name
 ---string
 -- Name is the method name.
----@type string
+---@type string|any
 Method.Name = nil
 
 ---PkgPath
@@ -171,34 +199,21 @@ Method.Name = nil
 -- The combination of PkgPath and Name uniquely identifies a method
 -- in a method set.
 -- See https:--golang.org/ref/spec#Uniqueness_of_identifiers
----@type string
+---@type string|any
 Method.PkgPath = nil
 
 ---Type
 ---reflect.Type
 -- method type
----@type reflect.Type
+---@type reflect.Type|any
 Method.Type = nil
-
----Func
----reflect.Value
--- func with receiver as first argument
----@type reflect.Value
-Method.Func = nil
-
----Index
----int
--- index for Type.Method
----@type number
-Method.Index = nil
 
 
 ---IsExported
 ---func() bool
 -- IsExported reports whether the method is exported.
----@return boolean r1 "bool"
+---@return boolean|any r1 "bool"
 function Method:IsExported() end
-
 
 -- A SelectCase describes a single case in a select operation.
 -- The kind of case depends on Dir, the communication direction.
@@ -220,70 +235,78 @@ function Method:IsExported() end
 local SelectCase = {}
 reflect.SelectCase = SelectCase
 
----create Go reflect.SelectCase
+---check Type "*reflect.SelectCase"
 ---@param value? any
----@return reflect.SelectCase "SelectCase" 
+---@return boolean
+function SelectCase.Check(value) end
+
+---create Go "reflect.SelectCase"
+---@param value? any
+---@return reflect.SelectCase|any "*reflect.SelectCase"
 function SelectCase.New(value) end
 
----create Go reflect.SelectCase
----@param value? table
----@return reflect.SelectCase "SelectCase" 
+---create Go "reflect.SelectCase"
+---@param value? table|any
+---@return reflect.SelectCase|any "*reflect.SelectCase"
 function SelectCase.NewFromTable(value) end
 
----create Go reflect.SelectCase
----@param value? string
----@return reflect.SelectCase "SelectCase" 
+---create Go "reflect.SelectCase"
+---@param value? string|any
+---@return reflect.SelectCase|any "*reflect.SelectCase"
 function SelectCase.NewFromJson(value) end
 
----create Go reflect.SelectCase
----@param value? userdata
----@return reflect.SelectCase "SelectCase" 
+---create Go "reflect.SelectCase"
+---@param value? userdata|any
+---@return reflect.SelectCase|any "*reflect.SelectCase"
 function SelectCase.NewFromUserData(value) end
-
----Dir
----reflect.SelectDir
--- direction of case
----@type number
-SelectCase.Dir = nil
 
 ---Chan
 ---reflect.Value
 -- channel to use (for send or receive)
----@type reflect.Value
+---@type reflect.Value|any
 SelectCase.Chan = nil
+
+---Dir
+---reflect.SelectDir
+-- direction of case
+---@type number|any
+SelectCase.Dir = nil
 
 ---Send
 ---reflect.Value
 -- value to send (for send)
----@type reflect.Value
+---@type reflect.Value|any
 SelectCase.Send = nil
-
 
 -- A SelectDir describes the communication direction of a select case.
 ---@class reflect.SelectDir
 local SelectDir = {}
 reflect.SelectDir = SelectDir
 
----create Go reflect.SelectDir
+---check Type "*reflect.SelectDir"
 ---@param value? any
----@return reflect.SelectDir "SelectDir" 
+---@return boolean
+function SelectDir.Check(value) end
+
+---create Go "reflect.SelectDir"
+---@param value? any
+---@return reflect.SelectDir|any "*reflect.SelectDir"
 function SelectDir.New(value) end
 
----create Go reflect.SelectDir
----@param value? table
----@return reflect.SelectDir "SelectDir" 
+---create Go "reflect.SelectDir"
+---@param value? table|any
+---@return reflect.SelectDir|any "*reflect.SelectDir"
 function SelectDir.NewFromTable(value) end
 
----create Go reflect.SelectDir
----@param value? string
----@return reflect.SelectDir "SelectDir" 
+---create Go "reflect.SelectDir"
+---@param value? string|any
+---@return reflect.SelectDir|any "*reflect.SelectDir"
 function SelectDir.NewFromJson(value) end
 
----create Go reflect.SelectDir
----@param value? userdata
----@return reflect.SelectDir "SelectDir" 
+---create Go "reflect.SelectDir"
+---@param value? userdata|any
+---@return reflect.SelectDir|any "*reflect.SelectDir"
 function SelectDir.NewFromUserData(value) end
-
 
 -- SliceHeader is the runtime representation of a slice.
 -- It cannot be used safely or portably and its representation may
@@ -297,41 +320,45 @@ function SelectDir.NewFromUserData(value) end
 local SliceHeader = {}
 reflect.SliceHeader = SliceHeader
 
----create Go reflect.SliceHeader
+---check Type "*reflect.SliceHeader"
 ---@param value? any
----@return reflect.SliceHeader "SliceHeader" 
+---@return boolean
+function SliceHeader.Check(value) end
+
+---create Go "reflect.SliceHeader"
+---@param value? any
+---@return reflect.SliceHeader|any "*reflect.SliceHeader"
 function SliceHeader.New(value) end
 
----create Go reflect.SliceHeader
----@param value? table
----@return reflect.SliceHeader "SliceHeader" 
+---create Go "reflect.SliceHeader"
+---@param value? table|any
+---@return reflect.SliceHeader|any "*reflect.SliceHeader"
 function SliceHeader.NewFromTable(value) end
 
----create Go reflect.SliceHeader
----@param value? string
----@return reflect.SliceHeader "SliceHeader" 
+---create Go "reflect.SliceHeader"
+---@param value? string|any
+---@return reflect.SliceHeader|any "*reflect.SliceHeader"
 function SliceHeader.NewFromJson(value) end
 
----create Go reflect.SliceHeader
----@param value? userdata
----@return reflect.SliceHeader "SliceHeader" 
+---create Go "reflect.SliceHeader"
+---@param value? userdata|any
+---@return reflect.SliceHeader|any "*reflect.SliceHeader"
 function SliceHeader.NewFromUserData(value) end
+
+---Cap
+---int
+---@type number|any
+SliceHeader.Cap = nil
 
 ---Data
 ---uintptr
----@type number
+---@type number|any
 SliceHeader.Data = nil
 
 ---Len
 ---int
----@type number
+---@type number|any
 SliceHeader.Len = nil
-
----Cap
----int
----@type number
-SliceHeader.Cap = nil
-
 
 -- StringHeader is the runtime representation of a string.
 -- It cannot be used safely or portably and its representation may
@@ -345,113 +372,121 @@ SliceHeader.Cap = nil
 local StringHeader = {}
 reflect.StringHeader = StringHeader
 
----create Go reflect.StringHeader
+---check Type "*reflect.StringHeader"
 ---@param value? any
----@return reflect.StringHeader "StringHeader" 
+---@return boolean
+function StringHeader.Check(value) end
+
+---create Go "reflect.StringHeader"
+---@param value? any
+---@return reflect.StringHeader|any "*reflect.StringHeader"
 function StringHeader.New(value) end
 
----create Go reflect.StringHeader
----@param value? table
----@return reflect.StringHeader "StringHeader" 
+---create Go "reflect.StringHeader"
+---@param value? table|any
+---@return reflect.StringHeader|any "*reflect.StringHeader"
 function StringHeader.NewFromTable(value) end
 
----create Go reflect.StringHeader
----@param value? string
----@return reflect.StringHeader "StringHeader" 
+---create Go "reflect.StringHeader"
+---@param value? string|any
+---@return reflect.StringHeader|any "*reflect.StringHeader"
 function StringHeader.NewFromJson(value) end
 
----create Go reflect.StringHeader
----@param value? userdata
----@return reflect.StringHeader "StringHeader" 
+---create Go "reflect.StringHeader"
+---@param value? userdata|any
+---@return reflect.StringHeader|any "*reflect.StringHeader"
 function StringHeader.NewFromUserData(value) end
 
 ---Data
 ---uintptr
----@type number
+---@type number|any
 StringHeader.Data = nil
 
 ---Len
 ---int
----@type number
+---@type number|any
 StringHeader.Len = nil
-
 
 -- A StructField describes a single field in a struct.
 ---@class reflect.StructField
 local StructField = {}
 reflect.StructField = StructField
 
----create Go reflect.StructField
+---check Type "*reflect.StructField"
 ---@param value? any
----@return reflect.StructField "StructField" 
+---@return boolean
+function StructField.Check(value) end
+
+---create Go "reflect.StructField"
+---@param value? any
+---@return reflect.StructField|any "*reflect.StructField"
 function StructField.New(value) end
 
----create Go reflect.StructField
----@param value? table
----@return reflect.StructField "StructField" 
+---create Go "reflect.StructField"
+---@param value? table|any
+---@return reflect.StructField|any "*reflect.StructField"
 function StructField.NewFromTable(value) end
 
----create Go reflect.StructField
----@param value? string
----@return reflect.StructField "StructField" 
+---create Go "reflect.StructField"
+---@param value? string|any
+---@return reflect.StructField|any "*reflect.StructField"
 function StructField.NewFromJson(value) end
 
----create Go reflect.StructField
----@param value? userdata
----@return reflect.StructField "StructField" 
+---create Go "reflect.StructField"
+---@param value? userdata|any
+---@return reflect.StructField|any "*reflect.StructField"
 function StructField.NewFromUserData(value) end
+
+---Anonymous
+---bool
+-- is an embedded field
+---@type boolean|any
+StructField.Anonymous = nil
+
+---Index
+---[]int
+-- index sequence for Type.FieldByIndex
+---@type int[]|any
+StructField.Index = nil
 
 ---Name
 ---string
 -- Name is the field name.
----@type string
+---@type string|any
 StructField.Name = nil
+
+---Offset
+---uintptr
+-- offset within struct, in bytes
+---@type number|any
+StructField.Offset = nil
 
 ---PkgPath
 ---string
 -- PkgPath is the package path that qualifies a lower case (unexported)
 -- field name. It is empty for upper case (exported) field names.
 -- See https:--golang.org/ref/spec#Uniqueness_of_identifiers
----@type string
+---@type string|any
 StructField.PkgPath = nil
-
----Type
----reflect.Type
--- field type
----@type reflect.Type
-StructField.Type = nil
 
 ---Tag
 ---reflect.StructTag
 -- field tag string
----@type string
+---@type string|any
 StructField.Tag = nil
 
----Offset
----uintptr
--- offset within struct, in bytes
----@type number
-StructField.Offset = nil
-
----Index
----[]int
--- index sequence for Type.FieldByIndex
----@type int[]
-StructField.Index = nil
-
----Anonymous
----bool
--- is an embedded field
----@type boolean
-StructField.Anonymous = nil
+---Type
+---reflect.Type
+-- field type
+---@type reflect.Type|any
+StructField.Type = nil
 
 
 ---IsExported
 ---func() bool
 -- IsExported reports whether the field is exported.
----@return boolean r1 "bool"
+---@return boolean|any r1 "bool"
 function StructField:IsExported() end
-
 
 -- A StructTag is the tag string in a struct field.
 -- 
@@ -465,24 +500,29 @@ function StructField:IsExported() end
 local StructTag = {}
 reflect.StructTag = StructTag
 
----create Go reflect.StructTag
+---check Type "*reflect.StructTag"
 ---@param value? any
----@return reflect.StructTag "StructTag" 
+---@return boolean
+function StructTag.Check(value) end
+
+---create Go "reflect.StructTag"
+---@param value? any
+---@return reflect.StructTag|any "*reflect.StructTag"
 function StructTag.New(value) end
 
----create Go reflect.StructTag
----@param value? table
----@return reflect.StructTag "StructTag" 
+---create Go "reflect.StructTag"
+---@param value? table|any
+---@return reflect.StructTag|any "*reflect.StructTag"
 function StructTag.NewFromTable(value) end
 
----create Go reflect.StructTag
----@param value? string
----@return reflect.StructTag "StructTag" 
+---create Go "reflect.StructTag"
+---@param value? string|any
+---@return reflect.StructTag|any "*reflect.StructTag"
 function StructTag.NewFromJson(value) end
 
----create Go reflect.StructTag
----@param value? userdata
----@return reflect.StructTag "StructTag" 
+---create Go "reflect.StructTag"
+---@param value? userdata|any
+---@return reflect.StructTag|any "*reflect.StructTag"
 function StructTag.NewFromUserData(value) end
 
 
@@ -493,8 +533,8 @@ function StructTag.NewFromUserData(value) end
 -- If the tag does not have the conventional format, the value
 -- returned by Get is unspecified. To determine whether a tag is
 -- explicitly set to the empty string, use [StructTag.Lookup].
----@param key string "string"
----@return string r1 "string"
+---@param key string|any "string"
+---@return string|any r1 "string"
 function StructTag:Get(key) end
 
 
@@ -506,11 +546,10 @@ function StructTag:Get(key) end
 -- The ok return value reports whether the value was explicitly set in
 -- the tag string. If the tag does not have the conventional format,
 -- the value returned by Lookup is unspecified.
----@param key string "string"
----@return string value "string"
----@return boolean ok "bool"
+---@param key string|any "string"
+---@return string|any value "string"
+---@return boolean|any ok "bool"
 function StructTag:Lookup(key) end
-
 
 -- Type is the representation of a Go type.
 -- 
@@ -527,24 +566,29 @@ function StructTag:Lookup(key) end
 local Type = {}
 reflect.Type = Type
 
----create Go reflect.Type
+---check Type "reflect.Type"
 ---@param value? any
----@return reflect.Type "Type" 
+---@return boolean
+function Type.Check(value) end
+
+---create Go "reflect.Type"
+---@param value? any
+---@return reflect.Type|any "reflect.Type"
 function Type.New(value) end
 
----create Go reflect.Type
----@param value? table
----@return reflect.Type "Type" 
+---create Go "reflect.Type"
+---@param value? table|any
+---@return reflect.Type|any "reflect.Type"
 function Type.NewFromTable(value) end
 
----create Go reflect.Type
----@param value? string
----@return reflect.Type "Type" 
+---create Go "reflect.Type"
+---@param value? string|any
+---@return reflect.Type|any "reflect.Type"
 function Type.NewFromJson(value) end
 
----create Go reflect.Type
----@param value? userdata
----@return reflect.Type "Type" 
+---create Go "reflect.Type"
+---@param value? userdata|any
+---@return reflect.Type|any "reflect.Type"
 function Type.NewFromUserData(value) end
 
 
@@ -552,133 +596,47 @@ function Type.NewFromUserData(value) end
 ---func() int
 -- Align returns the alignment in bytes of a value of
 -- this type when allocated in memory.
----@return number r1 "int"
+---@return number|any r1 "int"
 function Type:Align() end
-
-
----FieldAlign
----func() int
--- FieldAlign returns the alignment in bytes of a value of
--- this type when used as a field in a struct.
----@return number r1 "int"
-function Type:FieldAlign() end
-
-
----Method
----func(int) reflect.Method
--- Method returns the i'th method in the type's method set.
--- It panics if i is not in the range [0, NumMethod()).
--- 
--- For a non-interface type T or *T, the returned Method's Type and Func
--- fields describe a function whose first argument is the receiver,
--- and only exported methods are accessible.
--- 
--- For an interface type, the returned Method's Type field gives the
--- method signature, without a receiver, and the Func field is nil.
--- 
--- Methods are sorted in lexicographic order.
----@param a1 number "int"
----@return reflect.Method r1 "reflect.Method"
-function Type:Method(a1) end
-
-
----MethodByName
----func(string) (reflect.Method, bool)
--- MethodByName returns the method with that name in the type's
--- method set and a boolean indicating if the method was found.
--- 
--- For a non-interface type T or *T, the returned Method's Type and Func
--- fields describe a function whose first argument is the receiver.
--- 
--- For an interface type, the returned Method's Type field gives the
--- method signature, without a receiver, and the Func field is nil.
----@param a1 string "string"
----@return reflect.Method r1 "reflect.Method"
----@return boolean r2 "bool"
-function Type:MethodByName(a1) end
-
-
----NumMethod
----func() int
--- NumMethod returns the number of methods accessible using Method.
--- 
--- For a non-interface type, it returns the number of exported methods.
--- 
--- For an interface type, it returns the number of exported and unexported methods.
----@return number r1 "int"
-function Type:NumMethod() end
-
-
----Name
----func() string
--- Name returns the type's name within its package for a defined type.
--- For other (non-defined) types it returns the empty string.
----@return string r1 "string"
-function Type:Name() end
-
-
----PkgPath
----func() string
--- PkgPath returns a defined type's package path, that is, the import path
--- that uniquely identifies the package, such as "encoding/base64".
--- If the type was predeclared (string, error) or not defined (*T, struct{},
--- []int, or A where A is an alias for a non-defined type), the package path
--- will be the empty string.
----@return string r1 "string"
-function Type:PkgPath() end
-
-
----Size
----func() uintptr
--- Size returns the number of bytes needed to store
--- a value of the given type; it is analogous to unsafe.Sizeof.
----@return number r1 "uintptr"
-function Type:Size() end
-
-
----String
----func() string
--- String returns a string representation of the type.
--- The string representation may use shortened package names
--- (e.g., base64 instead of "encoding/base64") and is not
--- guaranteed to be unique among types. To test for type identity,
--- compare the Types directly.
----@return string r1 "string"
-function Type:String() end
-
-
----Kind
----func() reflect.Kind
--- Kind returns the specific kind of this type.
----@return number r1 "reflect.Kind"
-function Type:Kind() end
-
-
----Implements
----func(reflect.Type) bool
--- Implements reports whether the type implements the interface type u.
----@param u reflect.Type "reflect.Type"
----@return boolean r1 "bool"
-function Type:Implements(u) end
 
 
 ---AssignableTo
 ---func(reflect.Type) bool
 -- AssignableTo reports whether a value of the type is assignable to type u.
----@param u reflect.Type "reflect.Type"
----@return boolean r1 "bool"
+---@param u reflect.Type|any "reflect.Type"
+---@return boolean|any r1 "bool"
 function Type:AssignableTo(u) end
 
 
----ConvertibleTo
----func(reflect.Type) bool
--- ConvertibleTo reports whether a value of the type is convertible to type u.
--- Even if ConvertibleTo returns true, the conversion may still panic.
--- For example, a slice of type []T is convertible to *[N]T,
--- but the conversion will panic if its length is less than N.
----@param u reflect.Type "reflect.Type"
----@return boolean r1 "bool"
-function Type:ConvertibleTo(u) end
+---Bits
+---func() int
+-- Bits returns the size of the type in bits.
+-- It panics if the type's Kind is not one of the
+-- sized or unsized Int, Uint, Float, or Complex kinds.
+---@return number|any r1 "int"
+function Type:Bits() end
+
+
+---CanSeq
+---func() bool
+-- CanSeq reports whether a [Value] with this type can be iterated over using [Value.Seq].
+---@return boolean|any r1 "bool"
+function Type:CanSeq() end
+
+
+---CanSeq2
+---func() bool
+-- CanSeq2 reports whether a [Value] with this type can be iterated over using [Value.Seq2].
+---@return boolean|any r1 "bool"
+function Type:CanSeq2() end
+
+
+---ChanDir
+---func() reflect.ChanDir
+-- ChanDir returns a channel type's direction.
+-- It panics if the type's Kind is not Chan.
+---@return number|any r1 "reflect.ChanDir"
+function Type:ChanDir() end
 
 
 ---Comparable
@@ -687,50 +645,26 @@ function Type:ConvertibleTo(u) end
 -- Even if Comparable returns true, the comparison may still panic.
 -- For example, values of interface type are comparable,
 -- but the comparison will panic if their dynamic type is not comparable.
----@return boolean r1 "bool"
+---@return boolean|any r1 "bool"
 function Type:Comparable() end
 
 
----Bits
----func() int
--- Bits returns the size of the type in bits.
--- It panics if the type's Kind is not one of the
--- sized or unsized Int, Uint, Float, or Complex kinds.
----@return number r1 "int"
-function Type:Bits() end
-
-
----ChanDir
----func() reflect.ChanDir
--- ChanDir returns a channel type's direction.
--- It panics if the type's Kind is not Chan.
----@return number r1 "reflect.ChanDir"
-function Type:ChanDir() end
-
-
----IsVariadic
----func() bool
--- IsVariadic reports whether a function type's final input parameter
--- is a "..." parameter. If so, t.In(t.NumIn() - 1) returns the parameter's
--- implicit actual type []T.
--- 
--- For concreteness, if t represents func(x int, y ... float64), then
--- 
--- 	t.NumIn() == 2
--- 	t.In(0) is the reflect.Type for "int"
--- 	t.In(1) is the reflect.Type for "[]float64"
--- 	t.IsVariadic() == true
--- 
--- IsVariadic panics if the type's Kind is not Func.
----@return boolean r1 "bool"
-function Type:IsVariadic() end
+---ConvertibleTo
+---func(reflect.Type) bool
+-- ConvertibleTo reports whether a value of the type is convertible to type u.
+-- Even if ConvertibleTo returns true, the conversion may still panic.
+-- For example, a slice of type []T is convertible to *[N]T,
+-- but the conversion will panic if its length is less than N.
+---@param u reflect.Type|any "reflect.Type"
+---@return boolean|any r1 "bool"
+function Type:ConvertibleTo(u) end
 
 
 ---Elem
 ---func() reflect.Type
 -- Elem returns a type's element type.
 -- It panics if the type's Kind is not Array, Chan, Map, Pointer, or Slice.
----@return reflect.Type r1 "reflect.Type"
+---@return reflect.Type|any r1 "reflect.Type"
 function Type:Elem() end
 
 
@@ -739,9 +673,17 @@ function Type:Elem() end
 -- Field returns a struct type's i'th field.
 -- It panics if the type's Kind is not Struct.
 -- It panics if i is not in the range [0, NumField()).
----@param i number "int"
----@return reflect.StructField r1 "reflect.StructField"
+---@param i number|any "int"
+---@return reflect.StructField|any r1 "reflect.StructField"
 function Type:Field(i) end
+
+
+---FieldAlign
+---func() int
+-- FieldAlign returns the alignment in bytes of a value of
+-- this type when used as a field in a struct.
+---@return number|any r1 "int"
+function Type:FieldAlign() end
 
 
 ---FieldByIndex
@@ -750,8 +692,8 @@ function Type:Field(i) end
 -- to the index sequence. It is equivalent to calling Field
 -- successively for each index i.
 -- It panics if the type's Kind is not Struct.
----@param index int[] "[]int"
----@return reflect.StructField r1 "reflect.StructField"
+---@param index int[]|any "[]int"
+---@return reflect.StructField|any r1 "reflect.StructField"
 function Type:FieldByIndex(index) end
 
 
@@ -762,9 +704,9 @@ function Type:FieldByIndex(index) end
 -- If the returned field is promoted from an embedded struct,
 -- then Offset in the returned StructField is the offset in
 -- the embedded struct.
----@param name string "string"
----@return reflect.StructField r1 "reflect.StructField"
----@return boolean r2 "bool"
+---@param name string|any "string"
+---@return reflect.StructField|any r1 "reflect.StructField"
+---@return boolean|any r2 "bool"
 function Type:FieldByName(name) end
 
 
@@ -786,10 +728,18 @@ function Type:FieldByName(name) end
 -- If the returned field is promoted from an embedded struct,
 -- then Offset in the returned StructField is the offset in
 -- the embedded struct.
----@param match function "func(string) bool"
----@return reflect.StructField r1 "reflect.StructField"
----@return boolean r2 "bool"
+---@param match function|any "func(string) bool"
+---@return reflect.StructField|any r1 "reflect.StructField"
+---@return boolean|any r2 "bool"
 function Type:FieldByNameFunc(match) end
+
+
+---Implements
+---func(reflect.Type) bool
+-- Implements reports whether the type implements the interface type u.
+---@param u reflect.Type|any "reflect.Type"
+---@return boolean|any r1 "bool"
+function Type:Implements(u) end
 
 
 ---In
@@ -797,32 +747,99 @@ function Type:FieldByNameFunc(match) end
 -- In returns the type of a function type's i'th input parameter.
 -- It panics if the type's Kind is not Func.
 -- It panics if i is not in the range [0, NumIn()).
----@param i number "int"
----@return reflect.Type r1 "reflect.Type"
+---@param i number|any "int"
+---@return reflect.Type|any r1 "reflect.Type"
 function Type:In(i) end
+
+
+---IsVariadic
+---func() bool
+-- IsVariadic reports whether a function type's final input parameter
+-- is a "..." parameter. If so, t.In(t.NumIn() - 1) returns the parameter's
+-- implicit actual type []T.
+-- 
+-- For concreteness, if t represents func(x int, y ... float64), then
+-- 
+-- 	t.NumIn() == 2
+-- 	t.In(0) is the reflect.Type for "int"
+-- 	t.In(1) is the reflect.Type for "[]float64"
+-- 	t.IsVariadic() == true
+-- 
+-- IsVariadic panics if the type's Kind is not Func.
+---@return boolean|any r1 "bool"
+function Type:IsVariadic() end
 
 
 ---Key
 ---func() reflect.Type
 -- Key returns a map type's key type.
 -- It panics if the type's Kind is not Map.
----@return reflect.Type r1 "reflect.Type"
+---@return reflect.Type|any r1 "reflect.Type"
 function Type:Key() end
+
+
+---Kind
+---func() reflect.Kind
+-- Kind returns the specific kind of this type.
+---@return number|any r1 "reflect.Kind"
+function Type:Kind() end
 
 
 ---Len
 ---func() int
 -- Len returns an array type's length.
 -- It panics if the type's Kind is not Array.
----@return number r1 "int"
+---@return number|any r1 "int"
 function Type:Len() end
+
+
+---Method
+---func(int) reflect.Method
+-- Method returns the i'th method in the type's method set.
+-- It panics if i is not in the range [0, NumMethod()).
+-- 
+-- For a non-interface type T or *T, the returned Method's Type and Func
+-- fields describe a function whose first argument is the receiver,
+-- and only exported methods are accessible.
+-- 
+-- For an interface type, the returned Method's Type field gives the
+-- method signature, without a receiver, and the Func field is nil.
+-- 
+-- Methods are sorted in lexicographic order.
+---@param a1 number|any "int"
+---@return reflect.Method|any r1 "reflect.Method"
+function Type:Method(a1) end
+
+
+---MethodByName
+---func(string) (reflect.Method, bool)
+-- MethodByName returns the method with that name in the type's
+-- method set and a boolean indicating if the method was found.
+-- 
+-- For a non-interface type T or *T, the returned Method's Type and Func
+-- fields describe a function whose first argument is the receiver.
+-- 
+-- For an interface type, the returned Method's Type field gives the
+-- method signature, without a receiver, and the Func field is nil.
+---@param a1 string|any "string"
+---@return reflect.Method|any r1 "reflect.Method"
+---@return boolean|any r2 "bool"
+function Type:MethodByName(a1) end
+
+
+---Name
+---func() string
+-- Name returns the type's name within its package for a defined type.
+-- For other (non-defined) types it returns the empty string.
+---@return string|any r1 "string"
+function Type:Name() end
 
 
 ---NumField
 ---func() int
 -- NumField returns a struct type's field count.
 -- It panics if the type's Kind is not Struct.
----@return number r1 "int"
+---@return number|any r1 "int"
 function Type:NumField() end
 
 
@@ -830,15 +847,26 @@ function Type:NumField() end
 ---func() int
 -- NumIn returns a function type's input parameter count.
 -- It panics if the type's Kind is not Func.
----@return number r1 "int"
+---@return number|any r1 "int"
 function Type:NumIn() end
+
+
+---NumMethod
+---func() int
+-- NumMethod returns the number of methods accessible using Method.
+-- 
+-- For a non-interface type, it returns the number of exported methods.
+-- 
+-- For an interface type, it returns the number of exported and unexported methods.
+---@return number|any r1 "int"
+function Type:NumMethod() end
 
 
 ---NumOut
 ---func() int
 -- NumOut returns a function type's output parameter count.
 -- It panics if the type's Kind is not Func.
----@return number r1 "int"
+---@return number|any r1 "int"
 function Type:NumOut() end
 
 
@@ -847,8 +875,8 @@ function Type:NumOut() end
 -- Out returns the type of a function type's i'th output parameter.
 -- It panics if the type's Kind is not Func.
 -- It panics if i is not in the range [0, NumOut()).
----@param i number "int"
----@return reflect.Type r1 "reflect.Type"
+---@param i number|any "int"
+---@return reflect.Type|any r1 "reflect.Type"
 function Type:Out(i) end
 
 
@@ -856,8 +884,8 @@ function Type:Out(i) end
 ---func(complex128) bool
 -- OverflowComplex reports whether the complex128 x cannot be represented by type t.
 -- It panics if t's Kind is not Complex64 or Complex128.
----@param x any "complex128"
----@return boolean r1 "bool"
+---@param x any|any "complex128"
+---@return boolean|any r1 "bool"
 function Type:OverflowComplex(x) end
 
 
@@ -865,8 +893,8 @@ function Type:OverflowComplex(x) end
 ---func(float64) bool
 -- OverflowFloat reports whether the float64 x cannot be represented by type t.
 -- It panics if t's Kind is not Float32 or Float64.
----@param x number "float64"
----@return boolean r1 "bool"
+---@param x number|any "float64"
+---@return boolean|any r1 "bool"
 function Type:OverflowFloat(x) end
 
 
@@ -874,8 +902,8 @@ function Type:OverflowFloat(x) end
 ---func(int64) bool
 -- OverflowInt reports whether the int64 x cannot be represented by type t.
 -- It panics if t's Kind is not Int, Int8, Int16, Int32, or Int64.
----@param x number "int64"
----@return boolean r1 "bool"
+---@param x number|any "int64"
+---@return boolean|any r1 "bool"
 function Type:OverflowInt(x) end
 
 
@@ -883,24 +911,39 @@ function Type:OverflowInt(x) end
 ---func(uint64) bool
 -- OverflowUint reports whether the uint64 x cannot be represented by type t.
 -- It panics if t's Kind is not Uint, Uintptr, Uint8, Uint16, Uint32, or Uint64.
----@param x number "uint64"
----@return boolean r1 "bool"
+---@param x number|any "uint64"
+---@return boolean|any r1 "bool"
 function Type:OverflowUint(x) end
 
 
----CanSeq
----func() bool
--- CanSeq reports whether a [Value] with this type can be iterated over using [Value.Seq].
----@return boolean r1 "bool"
-function Type:CanSeq() end
+---PkgPath
+---func() string
+-- PkgPath returns a defined type's package path, that is, the import path
+-- that uniquely identifies the package, such as "encoding/base64".
+-- If the type was predeclared (string, error) or not defined (*T, struct{},
+-- []int, or A where A is an alias for a non-defined type), the package path
+-- will be the empty string.
+---@return string|any r1 "string"
+function Type:PkgPath() end
 
 
----CanSeq2
----func() bool
--- CanSeq2 reports whether a [Value] with this type can be iterated over using [Value.Seq2].
----@return boolean r1 "bool"
-function Type:CanSeq2() end
+---Size
+---func() uintptr
+-- Size returns the number of bytes needed to store
+-- a value of the given type; it is analogous to unsafe.Sizeof.
+---@return number|any r1 "uintptr"
+function Type:Size() end
 
+
+---String
+---func() string
+-- String returns a string representation of the type.
+-- The string representation may use shortened package names
+-- (e.g., base64 instead of "encoding/base64") and is not
+-- guaranteed to be unique among types. To test for type identity,
+-- compare the Types directly.
+---@return string|any r1 "string"
+function Type:String() end
 
 -- Value is the reflection interface to a Go value.
 -- 
@@ -927,24 +970,29 @@ function Type:CanSeq2() end
 local Value = {}
 reflect.Value = Value
 
----create Go reflect.Value
+---check Type "*reflect.Value"
 ---@param value? any
----@return reflect.Value "Value" 
+---@return boolean
+function Value.Check(value) end
+
+---create Go "reflect.Value"
+---@param value? any
+---@return reflect.Value|any "*reflect.Value"
 function Value.New(value) end
 
----create Go reflect.Value
----@param value? table
----@return reflect.Value "Value" 
+---create Go "reflect.Value"
+---@param value? table|any
+---@return reflect.Value|any "*reflect.Value"
 function Value.NewFromTable(value) end
 
----create Go reflect.Value
----@param value? string
----@return reflect.Value "Value" 
+---create Go "reflect.Value"
+---@param value? string|any
+---@return reflect.Value|any "*reflect.Value"
 function Value.NewFromJson(value) end
 
----create Go reflect.Value
----@param value? userdata
----@return reflect.Value "Value" 
+---create Go "reflect.Value"
+---@param value? userdata|any
+---@return reflect.Value|any "*reflect.Value"
 function Value.NewFromUserData(value) end
 
 ---flag
@@ -963,7 +1011,7 @@ function Value.NewFromUserData(value) end
 -- 
 -- The remaining 22+ bits give a method number for method values.
 -- If flag.kind() != Func, code can assume that flagMethod is unset.
----@type number
+---@type number|any
 Value.flag = nil
 
 
@@ -974,7 +1022,7 @@ Value.flag = nil
 -- Addr is typically used to obtain a pointer to a struct field
 -- or slice element in order to call a method that requires a
 -- pointer receiver.
----@return reflect.Value r1 "reflect.Value"
+---@return reflect.Value|any r1 "reflect.Value"
 function Value:Addr() end
 
 
@@ -982,7 +1030,7 @@ function Value:Addr() end
 ---func() bool
 -- Bool returns v's underlying value.
 -- It panics if v's kind is not [Bool].
----@return boolean r1 "bool"
+---@return boolean|any r1 "bool"
 function Value:Bool() end
 
 
@@ -991,30 +1039,8 @@ function Value:Bool() end
 -- Bytes returns v's underlying value.
 -- It panics if v's underlying value is not a slice of bytes or
 -- an addressable array of bytes.
----@return string r1 "[]byte"
+---@return string|any r1 "[]byte"
 function Value:Bytes() end
-
-
----CanAddr
----func() bool
--- CanAddr reports whether the value's address can be obtained with [Value.Addr].
--- Such values are called addressable. A value is addressable if it is
--- an element of a slice, an element of an addressable array,
--- a field of an addressable struct, or the result of dereferencing a pointer.
--- If CanAddr returns false, calling [Value.Addr] will panic.
----@return boolean r1 "bool"
-function Value:CanAddr() end
-
-
----CanSet
----func() bool
--- CanSet reports whether the value of v can be changed.
--- A [Value] can be changed only if it is addressable and was not
--- obtained by the use of unexported struct fields.
--- If CanSet returns false, calling [Value.Set] or any type-specific
--- setter (e.g., [Value.SetBool], [Value.SetInt]) will panic.
----@return boolean r1 "bool"
-function Value:CanSet() end
 
 
 ---Call
@@ -1027,8 +1053,8 @@ function Value:CanSet() end
 -- type of the function's corresponding input parameter.
 -- If v is a variadic function, Call creates the variadic slice parameter
 -- itself, copying in the corresponding values.
----@param _in reflect.Value[] "[]reflect.Value"
----@return reflect.Value[] r1 "[]reflect.Value"
+---@param _in reflect.Value[]|any "[]reflect.Value"
+---@return reflect.Value[]|any r1 "[]reflect.Value"
 function Value:Call(_in) end
 
 
@@ -1041,17 +1067,91 @@ function Value:Call(_in) end
 -- It returns the output results as Values.
 -- As in Go, each input argument must be assignable to the
 -- type of the function's corresponding input parameter.
----@param _in reflect.Value[] "[]reflect.Value"
----@return reflect.Value[] r1 "[]reflect.Value"
+---@param _in reflect.Value[]|any "[]reflect.Value"
+---@return reflect.Value[]|any r1 "[]reflect.Value"
 function Value:CallSlice(_in) end
+
+
+---CanAddr
+---func() bool
+-- CanAddr reports whether the value's address can be obtained with [Value.Addr].
+-- Such values are called addressable. A value is addressable if it is
+-- an element of a slice, an element of an addressable array,
+-- a field of an addressable struct, or the result of dereferencing a pointer.
+-- If CanAddr returns false, calling [Value.Addr] will panic.
+---@return boolean|any r1 "bool"
+function Value:CanAddr() end
+
+
+---CanComplex
+---func() bool
+-- CanComplex reports whether [Value.Complex] can be used without panicking.
+---@return boolean|any r1 "bool"
+function Value:CanComplex() end
+
+
+---CanConvert
+---func(reflect.Type) bool
+-- CanConvert reports whether the value v can be converted to type t.
+-- If v.CanConvert(t) returns true then v.Convert(t) will not panic.
+---@param t reflect.Type|any "reflect.Type"
+---@return boolean|any r1 "bool"
+function Value:CanConvert(t) end
+
+
+---CanFloat
+---func() bool
+-- CanFloat reports whether [Value.Float] can be used without panicking.
+---@return boolean|any r1 "bool"
+function Value:CanFloat() end
+
+
+---CanInt
+---func() bool
+-- CanInt reports whether Int can be used without panicking.
+---@return boolean|any r1 "bool"
+function Value:CanInt() end
+
+
+---CanInterface
+---func() bool
+-- CanInterface reports whether [Value.Interface] can be used without panicking.
+---@return boolean|any r1 "bool"
+function Value:CanInterface() end
+
+
+---CanSet
+---func() bool
+-- CanSet reports whether the value of v can be changed.
+-- A [Value] can be changed only if it is addressable and was not
+-- obtained by the use of unexported struct fields.
+-- If CanSet returns false, calling [Value.Set] or any type-specific
+-- setter (e.g., [Value.SetBool], [Value.SetInt]) will panic.
+---@return boolean|any r1 "bool"
+function Value:CanSet() end
+
+
+---CanUint
+---func() bool
+-- CanUint reports whether [Value.Uint] can be used without panicking.
+---@return boolean|any r1 "bool"
+function Value:CanUint() end
 
 
 ---Cap
 ---func() int
 -- Cap returns v's capacity.
 -- It panics if v's Kind is not [Array], [Chan], [Slice] or pointer to [Array].
----@return number r1 "int"
+---@return number|any r1 "int"
 function Value:Cap() end
+
+
+---Clear
+---func()
+-- Clear clears the contents of a map or zeros the contents of a slice.
+-- 
+-- It panics if v's Kind is not [Map] or [Slice].
+function Value:Clear() end
 
 
 ---Close
@@ -1062,19 +1162,32 @@ function Value:Cap() end
 function Value:Close() end
 
 
----CanComplex
+---Comparable
 ---func() bool
--- CanComplex reports whether [Value.Complex] can be used without panicking.
----@return boolean r1 "bool"
-function Value:CanComplex() end
+-- Comparable reports whether the value v is comparable.
+-- If the type of v is an interface, this checks the dynamic type.
+-- If this reports true then v.Interface() == x will not panic for any x,
+-- nor will v.Equal(u) for any Value u.
+---@return boolean|any r1 "bool"
+function Value:Comparable() end
 
 
 ---Complex
 ---func() complex128
 -- Complex returns v's underlying value, as a complex128.
 -- It panics if v's Kind is not [Complex64] or [Complex128]
----@return any r1 "complex128"
+---@return any|any r1 "complex128"
 function Value:Complex() end
+
+
+---Convert
+---func(reflect.Type) reflect.Value
+-- Convert returns the value v converted to type t.
+-- If the usual Go conversion rules do not allow conversion
+-- of the value v to type t, or if converting v to type t panics, Convert panics.
+---@param t reflect.Type|any "reflect.Type"
+---@return reflect.Value|any r1 "reflect.Value"
+function Value:Convert(t) end
 
 
 ---Elem
@@ -1083,16 +1196,31 @@ function Value:Complex() end
 -- or that the pointer v points to.
 -- It panics if v's Kind is not [Interface] or [Pointer].
 -- It returns the zero Value if v is nil.
----@return reflect.Value r1 "reflect.Value"
+---@return reflect.Value|any r1 "reflect.Value"
 function Value:Elem() end
+
+
+---Equal
+---func(reflect.Value) bool
+-- Equal reports true if v is equal to u.
+-- For two invalid values, Equal will report true.
+-- For an interface value, Equal will compare the value within the interface.
+-- Otherwise, If the values have different types, Equal will report false.
+-- Otherwise, for arrays and structs Equal will compare each element in order,
+-- and report false if it finds non-equal elements.
+-- During all comparisons, if values of the same type are compared,
+-- and the type is not comparable, Equal will panic.
+---@param u reflect.Value|any "reflect.Value"
+---@return boolean|any r1 "bool"
+function Value:Equal(u) end
 
 
 ---Field
 ---func(int) reflect.Value
 -- Field returns the i'th field of the struct v.
 -- It panics if v's Kind is not [Struct] or i is out of range.
----@param i number "int"
----@return reflect.Value r1 "reflect.Value"
+---@param i number|any "int"
+---@return reflect.Value|any r1 "reflect.Value"
 function Value:Field(i) end
 
 
@@ -1101,8 +1229,8 @@ function Value:Field(i) end
 -- FieldByIndex returns the nested field corresponding to index.
 -- It panics if evaluation requires stepping through a nil
 -- pointer or a field that is not a struct.
----@param index int[] "[]int"
----@return reflect.Value r1 "reflect.Value"
+---@param index int[]|any "[]int"
+---@return reflect.Value|any r1 "reflect.Value"
 function Value:FieldByIndex(index) end
 
 
@@ -1112,9 +1240,9 @@ function Value:FieldByIndex(index) end
 -- It returns an error if evaluation requires stepping through a nil
 -- pointer, but panics if it must step through a field that
 -- is not a struct.
----@param index int[] "[]int"
----@return reflect.Value r1 "reflect.Value"
----@return string|nil r2 "error"
+---@param index int[]|any "[]int"
+---@return reflect.Value|any r1 "reflect.Value"
+---@return string|nil|any r2 "error"
 function Value:FieldByIndexErr(index) end
 
 
@@ -1123,8 +1251,8 @@ function Value:FieldByIndexErr(index) end
 -- FieldByName returns the struct field with the given name.
 -- It returns the zero Value if no field was found.
 -- It panics if v's Kind is not [Struct].
----@param name string "string"
----@return reflect.Value r1 "reflect.Value"
+---@param name string|any "string"
+---@return reflect.Value|any r1 "reflect.Value"
 function Value:FieldByName(name) end
 
 
@@ -1134,55 +1262,46 @@ function Value:FieldByName(name) end
 -- that satisfies the match function.
 -- It panics if v's Kind is not [Struct].
 -- It returns the zero Value if no field was found.
----@param match function "func(string) bool"
----@return reflect.Value r1 "reflect.Value"
+---@param match function|any "func(string) bool"
+---@return reflect.Value|any r1 "reflect.Value"
 function Value:FieldByNameFunc(match) end
-
-
----CanFloat
----func() bool
--- CanFloat reports whether [Value.Float] can be used without panicking.
----@return boolean r1 "bool"
-function Value:CanFloat() end
 
 
 ---Float
 ---func() float64
 -- Float returns v's underlying value, as a float64.
 -- It panics if v's Kind is not [Float32] or [Float64]
----@return number r1 "float64"
+---@return number|any r1 "float64"
 function Value:Float() end
+
+
+---Grow
+---func(int)
+-- Grow increases the slice's capacity, if necessary, to guarantee space for
+-- another n elements. After Grow(n), at least n elements can be appended
+-- to the slice without another allocation.
+-- 
+-- It panics if v's Kind is not a [Slice], or if n is negative or too large to
+-- allocate the memory, or if [Value.CanSet] returns false.
+---@param n number|any "int"
+function Value:Grow(n) end
 
 
 ---Index
 ---func(int) reflect.Value
 -- Index returns v's i'th element.
 -- It panics if v's Kind is not [Array], [Slice], or [String] or i is out of range.
----@param i number "int"
----@return reflect.Value r1 "reflect.Value"
+---@param i number|any "int"
+---@return reflect.Value|any r1 "reflect.Value"
 function Value:Index(i) end
-
-
----CanInt
----func() bool
--- CanInt reports whether Int can be used without panicking.
----@return boolean r1 "bool"
-function Value:CanInt() end
 
 
 ---Int
 ---func() int64
 -- Int returns v's underlying value, as an int64.
 -- It panics if v's Kind is not [Int], [Int8], [Int16], [Int32], or [Int64].
----@return number r1 "int64"
+---@return number|any r1 "int64"
 function Value:Int() end
-
-
----CanInterface
----func() bool
--- CanInterface reports whether [Value.Interface] can be used without panicking.
----@return boolean r1 "bool"
-function Value:CanInterface() end
 
 
 ---Interface
@@ -1194,7 +1313,7 @@ function Value:CanInterface() end
 -- 
 -- It panics if the Value was obtained by accessing
 -- unexported struct fields.
----@return any i "any"
+---@return any|any i "any"
 function Value:Interface() end
 
 
@@ -1209,7 +1328,7 @@ function Value:Interface() end
 -- 
 -- Deprecated: The memory representation of interface values is not
 -- compatible with InterfaceData.
----@return uintptr[] r1 "[2]uintptr"
+---@return uintptr[]|any r1 "[2]uintptr"
 function Value:InterfaceData() end
 
 
@@ -1222,7 +1341,7 @@ function Value:InterfaceData() end
 -- by calling [ValueOf] with an uninitialized interface variable i,
 -- i==nil will be true but v.IsNil will panic as v will be the zero
 -- Value.
----@return boolean r1 "bool"
+---@return boolean|any r1 "bool"
 function Value:IsNil() end
 
 
@@ -1233,7 +1352,7 @@ function Value:IsNil() end
 -- If [Value.IsValid] returns false, all other methods except String panic.
 -- Most functions and methods never return an invalid Value.
 -- If one does, its documentation states the conditions explicitly.
----@return boolean r1 "bool"
+---@return boolean|any r1 "bool"
 function Value:IsValid() end
 
 
@@ -1241,22 +1360,15 @@ function Value:IsValid() end
 ---func() bool
 -- IsZero reports whether v is the zero value for its type.
 -- It panics if the argument is invalid.
----@return boolean r1 "bool"
+---@return boolean|any r1 "bool"
 function Value:IsZero() end
-
-
----SetZero
----func()
--- SetZero sets v to be the zero value of v's type.
--- It panics if [Value.CanSet] returns false.
-function Value:SetZero() end
 
 
 ---Kind
 ---func() reflect.Kind
 -- Kind returns v's Kind.
 -- If v is the zero Value ([Value.IsValid] returns false), Kind returns Invalid.
----@return number r1 "reflect.Kind"
+---@return number|any r1 "reflect.Kind"
 function Value:Kind() end
 
 
@@ -1264,8 +1376,50 @@ function Value:Kind() end
 ---func() int
 -- Len returns v's length.
 -- It panics if v's Kind is not [Array], [Chan], [Map], [Slice], [String], or pointer to [Array].
----@return number r1 "int"
+---@return number|any r1 "int"
 function Value:Len() end
+
+
+---MapIndex
+---func(reflect.Value) reflect.Value
+-- MapIndex returns the value associated with key in the map v.
+-- It panics if v's Kind is not [Map].
+-- It returns the zero Value if key is not found in the map or if v represents a nil map.
+-- As in Go, the key's value must be assignable to the map's key type.
+---@param key reflect.Value|any "reflect.Value"
+---@return reflect.Value|any r1 "reflect.Value"
+function Value:MapIndex(key) end
+
+
+---MapKeys
+---func() []reflect.Value
+-- MapKeys returns a slice containing all the keys present in the map,
+-- in unspecified order.
+-- It panics if v's Kind is not [Map].
+-- It returns an empty slice if v represents a nil map.
+---@return reflect.Value[]|any r1 "[]reflect.Value"
+function Value:MapKeys() end
+
+
+---MapRange
+---func() *reflect.MapIter
+-- MapRange returns a range iterator for a map.
+-- It panics if v's Kind is not [Map].
+-- 
+-- Call [MapIter.Next] to advance the iterator, and [MapIter.Key]/[MapIter.Value] to access each entry.
+-- [MapIter.Next] returns false when the iterator is exhausted.
+-- MapRange follows the same iteration semantics as a range statement.
+-- 
+-- Example:
+-- 
+-- 	iter := reflect.ValueOf(m).MapRange()
+-- 	for iter.Next() {
+-- 		k := iter.Key()
+-- 		v := iter.Value()
+-- 		...
+-- 	}
+---@return reflect.MapIter|any r1 "*reflect.MapIter"
+function Value:MapRange() end
 
 
 ---Method
@@ -1274,20 +1428,9 @@ function Value:Len() end
 -- The arguments to a Call on the returned function should not include
 -- a receiver; the returned function will always use v as the receiver.
 -- Method panics if i is out of range or if v is a nil interface value.
----@param i number "int"
----@return reflect.Value r1 "reflect.Value"
+---@param i number|any "int"
+---@return reflect.Value|any r1 "reflect.Value"
 function Value:Method(i) end
-
-
----NumMethod
----func() int
--- NumMethod returns the number of methods in the value's method set.
--- 
--- For a non-interface type, it returns the number of exported methods.
--- 
--- For an interface type, it returns the number of exported and unexported methods.
----@return number r1 "int"
-function Value:NumMethod() end
 
 
 ---MethodByName
@@ -1297,8 +1440,8 @@ function Value:NumMethod() end
 -- The arguments to a Call on the returned function should not include
 -- a receiver; the returned function will always use v as the receiver.
 -- It returns the zero Value if no method was found.
----@param name string "string"
----@return reflect.Value r1 "reflect.Value"
+---@param name string|any "string"
+---@return reflect.Value|any r1 "reflect.Value"
 function Value:MethodByName(name) end
 
 
@@ -1306,16 +1449,27 @@ function Value:MethodByName(name) end
 ---func() int
 -- NumField returns the number of fields in the struct v.
 -- It panics if v's Kind is not [Struct].
----@return number r1 "int"
+---@return number|any r1 "int"
 function Value:NumField() end
+
+
+---NumMethod
+---func() int
+-- NumMethod returns the number of methods in the value's method set.
+-- 
+-- For a non-interface type, it returns the number of exported methods.
+-- 
+-- For an interface type, it returns the number of exported and unexported methods.
+---@return number|any r1 "int"
+function Value:NumMethod() end
 
 
 ---OverflowComplex
 ---func(complex128) bool
 -- OverflowComplex reports whether the complex128 x cannot be represented by v's type.
 -- It panics if v's Kind is not [Complex64] or [Complex128].
----@param x any "complex128"
----@return boolean r1 "bool"
+---@param x any|any "complex128"
+---@return boolean|any r1 "bool"
 function Value:OverflowComplex(x) end
 
 
@@ -1323,8 +1477,8 @@ function Value:OverflowComplex(x) end
 ---func(float64) bool
 -- OverflowFloat reports whether the float64 x cannot be represented by v's type.
 -- It panics if v's Kind is not [Float32] or [Float64].
----@param x number "float64"
----@return boolean r1 "bool"
+---@param x number|any "float64"
+---@return boolean|any r1 "bool"
 function Value:OverflowFloat(x) end
 
 
@@ -1332,8 +1486,8 @@ function Value:OverflowFloat(x) end
 ---func(int64) bool
 -- OverflowInt reports whether the int64 x cannot be represented by v's type.
 -- It panics if v's Kind is not [Int], [Int8], [Int16], [Int32], or [Int64].
----@param x number "int64"
----@return boolean r1 "bool"
+---@param x number|any "int64"
+---@return boolean|any r1 "bool"
 function Value:OverflowInt(x) end
 
 
@@ -1341,8 +1495,8 @@ function Value:OverflowInt(x) end
 ---func(uint64) bool
 -- OverflowUint reports whether the uint64 x cannot be represented by v's type.
 -- It panics if v's Kind is not [Uint], [Uintptr], [Uint8], [Uint16], [Uint32], or [Uint64].
----@param x number "uint64"
----@return boolean r1 "bool"
+---@param x number|any "uint64"
+---@return boolean|any r1 "bool"
 function Value:OverflowUint(x) end
 
 
@@ -1364,7 +1518,7 @@ function Value:OverflowUint(x) end
 -- element of the underlying bytes of string.
 -- 
 -- It's preferred to use uintptr(Value.UnsafePointer()) to get the equivalent result.
----@return number r1 "uintptr"
+---@return number|any r1 "uintptr"
 function Value:Pointer() end
 
 
@@ -1375,8 +1529,8 @@ function Value:Pointer() end
 -- The receive blocks until a value is ready.
 -- The boolean value ok is true if the value x corresponds to a send
 -- on the channel, false if it is a zero value received because the channel is closed.
----@return reflect.Value x "reflect.Value"
----@return boolean ok "bool"
+---@return reflect.Value|any x "reflect.Value"
+---@return boolean|any ok "bool"
 function Value:Recv() end
 
 
@@ -1385,8 +1539,32 @@ function Value:Recv() end
 -- Send sends x on the channel v.
 -- It panics if v's kind is not [Chan] or if x's type is not the same type as v's element type.
 -- As in Go, x's value must be assignable to the channel's element type.
----@param x reflect.Value "reflect.Value"
+---@param x reflect.Value|any "reflect.Value"
 function Value:Send(x) end
+
+
+---Seq
+---func() iter.Seq
+-- Seq returns an iter.Seq[Value] that loops over the elements of v.
+-- If v's kind is Func, it must be a function that has no results and
+-- that takes a single argument of type func(T) bool for some type T.
+-- If v's kind is Pointer, the pointer element type must have kind Array.
+-- Otherwise v's kind must be Int, Int8, Int16, Int32, Int64,
+-- Uint, Uint8, Uint16, Uint32, Uint64, Uintptr,
+-- Array, Chan, Map, Slice, or String.
+---@return iter.Seq[reflect.Value]|any r1 "iter.Seq"
+function Value:Seq() end
+
+
+---Seq2
+---func() iter.Seq2
+-- Seq2 returns an iter.Seq2[Value, Value] that loops over the elements of v.
+-- If v's kind is Func, it must be a function that has no results and
+-- that takes a single argument of type func(K, V) bool for some type K, V.
+-- If v's kind is Pointer, the pointer element type must have kind Array.
+-- Otherwise v's kind must be Array, Map, Slice, or String.
+---@return iter.Seq2[reflect.Value, reflect.Value]|any r1 "iter.Seq2"
+function Value:Seq2() end
 
 
 ---Set
@@ -1395,7 +1573,7 @@ function Value:Send(x) end
 -- It panics if [Value.CanSet] returns false.
 -- As in Go, x's value must be assignable to v's type and
 -- must not be derived from an unexported field.
----@param x reflect.Value "reflect.Value"
+---@param x reflect.Value|any "reflect.Value"
 function Value:Set(x) end
 
 
@@ -1403,7 +1581,7 @@ function Value:Set(x) end
 ---func(bool)
 -- SetBool sets v's underlying value.
 -- It panics if v's Kind is not [Bool] or if [Value.CanSet] returns false.
----@param x boolean "bool"
+---@param x boolean|any "bool"
 function Value:SetBool(x) end
 
 
@@ -1412,45 +1590,8 @@ function Value:SetBool(x) end
 -- SetBytes sets v's underlying value.
 -- It panics if v's underlying value is not a slice of bytes
 -- or if [Value.CanSet] returns false.
----@param x string "[]byte"
+---@param x string|any "[]byte"
 function Value:SetBytes(x) end
-
-
----SetComplex
----func(complex128)
--- SetComplex sets v's underlying value to x.
--- It panics if v's Kind is not [Complex64] or [Complex128],
--- or if [Value.CanSet] returns false.
----@param x any "complex128"
-function Value:SetComplex(x) end
-
-
----SetFloat
----func(float64)
--- SetFloat sets v's underlying value to x.
--- It panics if v's Kind is not [Float32] or [Float64],
--- or if [Value.CanSet] returns false.
----@param x number "float64"
-function Value:SetFloat(x) end
-
-
----SetInt
----func(int64)
--- SetInt sets v's underlying value to x.
--- It panics if v's Kind is not [Int], [Int8], [Int16], [Int32], or [Int64],
--- or if [Value.CanSet] returns false.
----@param x number "int64"
-function Value:SetInt(x) end
-
-
----SetLen
----func(int)
--- SetLen sets v's length to n.
--- It panics if v's Kind is not [Slice], or if n is negative or
--- greater than the capacity of the slice,
--- or if [Value.CanSet] returns false.
----@param n number "int"
-function Value:SetLen(n) end
 
 
 ---SetCap
@@ -1459,17 +1600,80 @@ function Value:SetLen(n) end
 -- It panics if v's Kind is not [Slice], or if n is smaller than the length or
 -- greater than the capacity of the slice,
 -- or if [Value.CanSet] returns false.
----@param n number "int"
+---@param n number|any "int"
 function Value:SetCap(n) end
 
 
----SetUint
----func(uint64)
--- SetUint sets v's underlying value to x.
--- It panics if v's Kind is not [Uint], [Uintptr], [Uint8], [Uint16], [Uint32], or [Uint64],
+---SetComplex
+---func(complex128)
+-- SetComplex sets v's underlying value to x.
+-- It panics if v's Kind is not [Complex64] or [Complex128],
 -- or if [Value.CanSet] returns false.
----@param x number "uint64"
-function Value:SetUint(x) end
+---@param x any|any "complex128"
+function Value:SetComplex(x) end
+
+
+---SetFloat
+---func(float64)
+-- SetFloat sets v's underlying value to x.
+-- It panics if v's Kind is not [Float32] or [Float64],
+-- or if [Value.CanSet] returns false.
+---@param x number|any "float64"
+function Value:SetFloat(x) end
+
+
+---SetInt
+---func(int64)
+-- SetInt sets v's underlying value to x.
+-- It panics if v's Kind is not [Int], [Int8], [Int16], [Int32], or [Int64],
+-- or if [Value.CanSet] returns false.
+---@param x number|any "int64"
+function Value:SetInt(x) end
+
+
+---SetIterKey
+---func(*reflect.MapIter)
+-- SetIterKey assigns to v the key of iter's current map entry.
+-- It is equivalent to v.Set(iter.Key()), but it avoids allocating a new Value.
+-- As in Go, the key must be assignable to v's type and
+-- must not be derived from an unexported field.
+-- It panics if [Value.CanSet] returns false.
+---@param iter reflect.MapIter|any "*reflect.MapIter"
+function Value:SetIterKey(iter) end
+
+
+---SetIterValue
+---func(*reflect.MapIter)
+-- SetIterValue assigns to v the value of iter's current map entry.
+-- It is equivalent to v.Set(iter.Value()), but it avoids allocating a new Value.
+-- As in Go, the value must be assignable to v's type and
+-- must not be derived from an unexported field.
+-- It panics if [Value.CanSet] returns false.
+---@param iter reflect.MapIter|any "*reflect.MapIter"
+function Value:SetIterValue(iter) end
+
+
+---SetLen
+---func(int)
+-- SetLen sets v's length to n.
+-- It panics if v's Kind is not [Slice], or if n is negative or
+-- greater than the capacity of the slice,
+-- or if [Value.CanSet] returns false.
+---@param n number|any "int"
+function Value:SetLen(n) end
+
+
+---SetMapIndex
+---func(reflect.Value, reflect.Value)
+-- SetMapIndex sets the element associated with key in the map v to elem.
+-- It panics if v's Kind is not [Map].
+-- If elem is the zero Value, SetMapIndex deletes the key from the map.
+-- Otherwise if v holds a nil map, SetMapIndex will panic.
+-- As in Go, key's elem must be assignable to the map's key type,
+-- and elem's value must be assignable to the map's elem type.
+---@param key reflect.Value|any "reflect.Value"
+---@param elem reflect.Value|any "reflect.Value"
+function Value:SetMapIndex(key, elem) end
 
 
 ---SetPointer
@@ -1477,7 +1681,7 @@ function Value:SetUint(x) end
 -- SetPointer sets the [unsafe.Pointer] value v to x.
 -- It panics if v's Kind is not [UnsafePointer]
 -- or if [Value.CanSet] returns false.
----@param x any "Pointer"
+---@param x any|any "Pointer"
 function Value:SetPointer(x) end
 
 
@@ -1485,8 +1689,24 @@ function Value:SetPointer(x) end
 ---func(string)
 -- SetString sets v's underlying value to x.
 -- It panics if v's Kind is not [String] or if [Value.CanSet] returns false.
----@param x string "string"
+---@param x string|any "string"
 function Value:SetString(x) end
+
+
+---SetUint
+---func(uint64)
+-- SetUint sets v's underlying value to x.
+-- It panics if v's Kind is not [Uint], [Uintptr], [Uint8], [Uint16], [Uint32], or [Uint64],
+-- or if [Value.CanSet] returns false.
+---@param x number|any "uint64"
+function Value:SetUint(x) end
+
+
+---SetZero
+---func()
+-- SetZero sets v to be the zero value of v's type.
+-- It panics if [Value.CanSet] returns false.
+function Value:SetZero() end
 
 
 ---Slice
@@ -1494,9 +1714,9 @@ function Value:SetString(x) end
 -- Slice returns v[i:j].
 -- It panics if v's Kind is not [Array], [Slice] or [String], or if v is an unaddressable array,
 -- or if the indexes are out of bounds.
----@param i number "int"
----@param j number "int"
----@return reflect.Value r1 "reflect.Value"
+---@param i number|any "int"
+---@param j number|any "int"
+---@return reflect.Value|any r1 "reflect.Value"
 function Value:Slice(i, j) end
 
 
@@ -1505,10 +1725,10 @@ function Value:Slice(i, j) end
 -- Slice3 is the 3-index form of the slice operation: it returns v[i:j:k].
 -- It panics if v's Kind is not [Array] or [Slice], or if v is an unaddressable array,
 -- or if the indexes are out of bounds.
----@param i number "int"
----@param j number "int"
----@param k number "int"
----@return reflect.Value r1 "reflect.Value"
+---@param i number|any "int"
+---@param j number|any "int"
+---@param k number|any "int"
+---@return reflect.Value|any r1 "reflect.Value"
 function Value:Slice3(i, j, k) end
 
 
@@ -1520,7 +1740,7 @@ function Value:Slice3(i, j, k) end
 -- Instead, it returns a string of the form "<T value>" where T is v's type.
 -- The fmt package treats Values specially. It does not call their String
 -- method implicitly but instead prints the concrete values they hold.
----@return string r1 "string"
+---@return string|any r1 "string"
 function Value:String() end
 
 
@@ -1531,8 +1751,8 @@ function Value:String() end
 -- If the receive delivers a value, x is the transferred value and ok is true.
 -- If the receive cannot finish without blocking, x is the zero Value and ok is false.
 -- If the channel is closed, x is the zero value for the channel's element type and ok is false.
----@return reflect.Value x "reflect.Value"
----@return boolean ok "bool"
+---@return reflect.Value|any x "reflect.Value"
+---@return boolean|any ok "bool"
 function Value:TryRecv() end
 
 
@@ -1542,30 +1762,23 @@ function Value:TryRecv() end
 -- It panics if v's Kind is not [Chan].
 -- It reports whether the value was sent.
 -- As in Go, x's value must be assignable to the channel's element type.
----@param x reflect.Value "reflect.Value"
----@return boolean r1 "bool"
+---@param x reflect.Value|any "reflect.Value"
+---@return boolean|any r1 "bool"
 function Value:TrySend(x) end
 
 
 ---Type
 ---func() reflect.Type
 -- Type returns v's type.
----@return reflect.Type r1 "reflect.Type"
+---@return reflect.Type|any r1 "reflect.Type"
 function Value:Type() end
-
-
----CanUint
----func() bool
--- CanUint reports whether [Value.Uint] can be used without panicking.
----@return boolean r1 "bool"
-function Value:CanUint() end
 
 
 ---Uint
 ---func() uint64
 -- Uint returns v's underlying value, as a uint64.
 -- It panics if v's Kind is not [Uint], [Uintptr], [Uint8], [Uint16], [Uint32], or [Uint64].
----@return number r1 "uint64"
+---@return number|any r1 "uint64"
 function Value:Uint() end
 
 
@@ -1575,7 +1788,7 @@ function Value:Uint() end
 -- It panics if v is not addressable.
 -- 
 -- It's preferred to use uintptr(Value.Addr().UnsafePointer()) to get the equivalent result.
----@return number r1 "uintptr"
+---@return number|any r1 "uintptr"
 function Value:UnsafeAddr() end
 
 
@@ -1595,97 +1808,8 @@ function Value:UnsafeAddr() end
 -- 
 -- If v's Kind is [String], the returned pointer is to the first
 -- element of the underlying bytes of string.
----@return any r1 "Pointer"
+---@return any|any r1 "Pointer"
 function Value:UnsafePointer() end
-
-
----Grow
----func(int)
--- Grow increases the slice's capacity, if necessary, to guarantee space for
--- another n elements. After Grow(n), at least n elements can be appended
--- to the slice without another allocation.
--- 
--- It panics if v's Kind is not a [Slice], or if n is negative or too large to
--- allocate the memory, or if [Value.CanSet] returns false.
----@param n number "int"
-function Value:Grow(n) end
-
-
----Clear
----func()
--- Clear clears the contents of a map or zeros the contents of a slice.
--- 
--- It panics if v's Kind is not [Map] or [Slice].
-function Value:Clear() end
-
-
----Convert
----func(reflect.Type) reflect.Value
--- Convert returns the value v converted to type t.
--- If the usual Go conversion rules do not allow conversion
--- of the value v to type t, or if converting v to type t panics, Convert panics.
----@param t reflect.Type "reflect.Type"
----@return reflect.Value r1 "reflect.Value"
-function Value:Convert(t) end
-
-
----CanConvert
----func(reflect.Type) bool
--- CanConvert reports whether the value v can be converted to type t.
--- If v.CanConvert(t) returns true then v.Convert(t) will not panic.
----@param t reflect.Type "reflect.Type"
----@return boolean r1 "bool"
-function Value:CanConvert(t) end
-
-
----Comparable
----func() bool
--- Comparable reports whether the value v is comparable.
--- If the type of v is an interface, this checks the dynamic type.
--- If this reports true then v.Interface() == x will not panic for any x,
--- nor will v.Equal(u) for any Value u.
----@return boolean r1 "bool"
-function Value:Comparable() end
-
-
----Equal
----func(reflect.Value) bool
--- Equal reports true if v is equal to u.
--- For two invalid values, Equal will report true.
--- For an interface value, Equal will compare the value within the interface.
--- Otherwise, If the values have different types, Equal will report false.
--- Otherwise, for arrays and structs Equal will compare each element in order,
--- and report false if it finds non-equal elements.
--- During all comparisons, if values of the same type are compared,
--- and the type is not comparable, Equal will panic.
----@param u reflect.Value "reflect.Value"
----@return boolean r1 "bool"
-function Value:Equal(u) end
-
-
----Seq
----func() iter.Seq
--- Seq returns an iter.Seq[Value] that loops over the elements of v.
--- If v's kind is Func, it must be a function that has no results and
--- that takes a single argument of type func(T) bool for some type T.
--- If v's kind is Pointer, the pointer element type must have kind Array.
--- Otherwise v's kind must be Int, Int8, Int16, Int32, Int64,
--- Uint, Uint8, Uint16, Uint32, Uint64, Uintptr,
--- Array, Chan, Map, Slice, or String.
----@return iter.Seq[reflect.Value] r1 "iter.Seq"
-function Value:Seq() end
-
-
----Seq2
----func() iter.Seq2
--- Seq2 returns an iter.Seq2[Value, Value] that loops over the elements of v.
--- If v's kind is Func, it must be a function that has no results and
--- that takes a single argument of type func(K, V) bool for some type K, V.
--- If v's kind is Pointer, the pointer element type must have kind Array.
--- Otherwise v's kind must be Array, Map, Slice, or String.
----@return iter.Seq2[reflect.Value, reflect.Value] r1 "iter.Seq2"
-function Value:Seq2() end
-
 
 -- A ValueError occurs when a Value method is invoked on
 -- a [Value] that does not support it. Such cases are documented
@@ -1694,40 +1818,45 @@ function Value:Seq2() end
 local ValueError = {}
 reflect.ValueError = ValueError
 
----create Go reflect.ValueError
+---check Type "*reflect.ValueError"
 ---@param value? any
----@return reflect.ValueError "ValueError" 
+---@return boolean
+function ValueError.Check(value) end
+
+---create Go "reflect.ValueError"
+---@param value? any
+---@return reflect.ValueError|any "*reflect.ValueError"
 function ValueError.New(value) end
 
----create Go reflect.ValueError
----@param value? table
----@return reflect.ValueError "ValueError" 
+---create Go "reflect.ValueError"
+---@param value? table|any
+---@return reflect.ValueError|any "*reflect.ValueError"
 function ValueError.NewFromTable(value) end
 
----create Go reflect.ValueError
----@param value? string
----@return reflect.ValueError "ValueError" 
+---create Go "reflect.ValueError"
+---@param value? string|any
+---@return reflect.ValueError|any "*reflect.ValueError"
 function ValueError.NewFromJson(value) end
 
----create Go reflect.ValueError
----@param value? userdata
----@return reflect.ValueError "ValueError" 
+---create Go "reflect.ValueError"
+---@param value? userdata|any
+---@return reflect.ValueError|any "*reflect.ValueError"
 function ValueError.NewFromUserData(value) end
-
----Method
----string
----@type string
-ValueError.Method = nil
 
 ---Kind
 ---reflect.Kind
----@type number
+---@type number|any
 ValueError.Kind = nil
+
+---Method
+---string
+---@type string|any
+ValueError.Method = nil
 
 
 ---Error
 ---func() string
----@return string r1 "string"
+---@return string|any r1 "string"
 function ValueError:Error() end
 
 
@@ -1738,9 +1867,9 @@ function ValueError:Error() end
 ---func(reflect.Value, ...reflect.Value) reflect.Value
 -- Append appends the values x to a slice s and returns the resulting slice.
 -- As in Go, each x's value must be assignable to the slice's element type.
----@param s reflect.Value "reflect.Value"
----@param ... reflect.Value "[]reflect.Value"
----@return reflect.Value r1 "reflect.Value"
+---@param s reflect.Value|any "reflect.Value"
+---@param ... reflect.Value|any "[]reflect.Value"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.Append(s, ...) end
 
 
@@ -1751,9 +1880,9 @@ function reflect.Append(s, ...) end
 ---func(reflect.Value, reflect.Value) reflect.Value
 -- AppendSlice appends a slice t to a slice s and returns the resulting slice.
 -- The slices s and t must have the same element type.
----@param s reflect.Value "reflect.Value"
----@param t reflect.Value "reflect.Value"
----@return reflect.Value r1 "reflect.Value"
+---@param s reflect.Value|any "reflect.Value"
+---@param t reflect.Value|any "reflect.Value"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.AppendSlice(s, t) end
 
 
@@ -1766,9 +1895,9 @@ function reflect.AppendSlice(s, t) end
 -- ArenaNew returns a [Value] representing a pointer to a new zero value for the
 -- specified type, allocating storage for it in the provided arena. That is,
 -- the returned Value's Type is [PointerTo](typ).
----@param a nil "invalid type"
----@param typ reflect.Type "reflect.Type"
----@return reflect.Value r1 "reflect.Value"
+---@param a nil|any "invalid type"
+---@param typ reflect.Type|any "reflect.Type"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.ArenaNew(a, typ) end
 
 
@@ -1785,9 +1914,9 @@ function reflect.ArenaNew(a, typ) end
 -- 
 -- If the resulting type would be larger than the available address space,
 -- ArrayOf panics.
----@param length number "int"
----@param elem reflect.Type "reflect.Type"
----@return reflect.Type r1 "reflect.Type"
+---@param length number|any "int"
+---@param elem reflect.Type|any "reflect.Type"
+---@return reflect.Type|any r1 "reflect.Type"
 function reflect.ArrayOf(length, elem) end
 
 
@@ -1804,9 +1933,9 @@ function reflect.ArrayOf(length, elem) end
 -- 
 -- The gc runtime imposes a limit of 64 kB on channel element types.
 -- If t's size is equal to or exceeds this limit, ChanOf panics.
----@param dir number "reflect.ChanDir"
----@param t reflect.Type "reflect.Type"
----@return reflect.Type r1 "reflect.Type"
+---@param dir number|any "reflect.ChanDir"
+---@param t reflect.Type|any "reflect.Type"
+---@return reflect.Type|any r1 "reflect.Type"
 function reflect.ChanOf(dir, t) end
 
 
@@ -1829,9 +1958,9 @@ function reflect.ChanOf(dir, t) end
 -- It dst is an [Array], it panics if [Value.CanSet] returns false.
 -- 
 -- As a special case, src can have kind [String] if the element type of dst is kind [Uint8].
----@param dst reflect.Value "reflect.Value"
----@param src reflect.Value "reflect.Value"
----@return number r1 "int"
+---@param dst reflect.Value|any "reflect.Value"
+---@param src reflect.Value|any "reflect.Value"
+---@return number|any r1 "int"
 function reflect.Copy(dst, src) end
 
 
@@ -1940,9 +2069,9 @@ function reflect.Copy(dst, src) end
 -- values that have been compared before, it treats the values as
 -- equal rather than examining the values to which they point.
 -- This ensures that DeepEqual terminates.
----@param x any "any"
----@param y any "any"
----@return boolean r1 "bool"
+---@param x any|any "any"
+---@param y any|any "any"
+---@return boolean|any r1 "bool"
 function reflect.DeepEqual(x, y) end
 
 
@@ -1963,10 +2092,10 @@ function reflect.DeepEqual(x, y) end
 -- The variadic argument controls whether the function is variadic. FuncOf
 -- panics if the in[len(in)-1] does not represent a slice and variadic is
 -- true.
----@param _in reflect.Type[] "[]reflect.Type"
----@param out reflect.Type[] "[]reflect.Type"
----@param variadic boolean "bool"
----@return reflect.Type r1 "reflect.Type"
+---@param _in reflect.Type[]|any "[]reflect.Type"
+---@param out reflect.Type[]|any "[]reflect.Type"
+---@param variadic boolean|any "bool"
+---@return reflect.Type|any r1 "reflect.Type"
 function reflect.FuncOf(_in, out, variadic) end
 
 
@@ -1979,8 +2108,8 @@ function reflect.FuncOf(_in, out, variadic) end
 -- Indirect returns the value that v points to.
 -- If v is a nil pointer, Indirect returns a zero Value.
 -- If v is not a pointer, Indirect returns v.
----@param v reflect.Value "reflect.Value"
----@return reflect.Value r1 "reflect.Value"
+---@param v reflect.Value|any "reflect.Value"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.Indirect(v) end
 
 
@@ -1989,9 +2118,9 @@ function reflect.Indirect(v) end
 ---MakeChan
 ---func(reflect.Type, int) reflect.Value
 -- MakeChan creates a new channel with the specified type and buffer size.
----@param typ reflect.Type "reflect.Type"
----@param buffer number "int"
----@return reflect.Value r1 "reflect.Value"
+---@param typ reflect.Type|any "reflect.Type"
+---@param buffer number|any "int"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.MakeChan(typ, buffer) end
 
 
@@ -2040,9 +2169,9 @@ function reflect.MakeChan(typ, buffer) end
 -- 
 -- The Examples section of the documentation includes an illustration
 -- of how to use MakeFunc to build a swap function for different types.
----@param typ reflect.Type "reflect.Type"
----@param fn function "func([]reflect.Value) []reflect.Value"
----@return reflect.Value r1 "reflect.Value"
+---@param typ reflect.Type|any "reflect.Type"
+---@param fn function|any "func([]reflect.Value) []reflect.Value"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.MakeFunc(typ, fn) end
 
 
@@ -2051,8 +2180,8 @@ function reflect.MakeFunc(typ, fn) end
 ---MakeMap
 ---func(reflect.Type) reflect.Value
 -- MakeMap creates a new map with the specified type.
----@param typ reflect.Type "reflect.Type"
----@return reflect.Value r1 "reflect.Value"
+---@param typ reflect.Type|any "reflect.Type"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.MakeMap(typ) end
 
 
@@ -2063,9 +2192,9 @@ function reflect.MakeMap(typ) end
 ---func(reflect.Type, int) reflect.Value
 -- MakeMapWithSize creates a new map with the specified type
 -- and initial space for approximately n elements.
----@param typ reflect.Type "reflect.Type"
----@param n number "int"
----@return reflect.Value r1 "reflect.Value"
+---@param typ reflect.Type|any "reflect.Type"
+---@param n number|any "int"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.MakeMapWithSize(typ, n) end
 
 
@@ -2076,10 +2205,10 @@ function reflect.MakeMapWithSize(typ, n) end
 ---func(reflect.Type, int, int) reflect.Value
 -- MakeSlice creates a new zero-initialized slice value
 -- for the specified slice type, length, and capacity.
----@param typ reflect.Type "reflect.Type"
----@param len number "int"
----@param cap number "int"
----@return reflect.Value r1 "reflect.Value"
+---@param typ reflect.Type|any "reflect.Type"
+---@param len number|any "int"
+---@param cap number|any "int"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.MakeSlice(typ, len, cap) end
 
 
@@ -2098,9 +2227,9 @@ function reflect.MakeSlice(typ, len, cap) end
 -- 
 -- If the key type is not a valid map key type (that is, if it does
 -- not implement Go's == operator), MapOf panics.
----@param key reflect.Type "reflect.Type"
----@param elem reflect.Type "reflect.Type"
----@return reflect.Type r1 "reflect.Type"
+---@param key reflect.Type|any "reflect.Type"
+---@param elem reflect.Type|any "reflect.Type"
+---@return reflect.Type|any r1 "reflect.Type"
 function reflect.MapOf(key, elem) end
 
 
@@ -2111,8 +2240,8 @@ function reflect.MapOf(key, elem) end
 ---func(reflect.Type) reflect.Value
 -- New returns a Value representing a pointer to a new zero value
 -- for the specified type. That is, the returned Value's Type is [PointerTo](typ).
----@param typ reflect.Type "reflect.Type"
----@return reflect.Value r1 "reflect.Value"
+---@param typ reflect.Type|any "reflect.Type"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.New(typ) end
 
 
@@ -2123,9 +2252,9 @@ function reflect.New(typ) end
 ---func(reflect.Type, Pointer) reflect.Value
 -- NewAt returns a Value representing a pointer to a value of the
 -- specified type, using p as that pointer.
----@param typ reflect.Type "reflect.Type"
----@param p any "Pointer"
----@return reflect.Value r1 "reflect.Value"
+---@param typ reflect.Type|any "reflect.Type"
+---@param p any|any "Pointer"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.NewAt(typ, p) end
 
 
@@ -2136,8 +2265,8 @@ function reflect.NewAt(typ, p) end
 ---func(reflect.Type) reflect.Type
 -- PointerTo returns the pointer type with element t.
 -- For example, if t represents type Foo, PointerTo(t) represents *Foo.
----@param t reflect.Type "reflect.Type"
----@return reflect.Type r1 "reflect.Type"
+---@param t reflect.Type|any "reflect.Type"
+---@return reflect.Type|any r1 "reflect.Type"
 function reflect.PointerTo(t) end
 
 
@@ -2158,8 +2287,8 @@ function reflect.PointerTo(t) end
 -- The two functions behave identically.
 -- 
 -- Deprecated: Superseded by [PointerTo].
----@param t reflect.Type "reflect.Type"
----@return reflect.Type r1 "reflect.Type"
+---@param t reflect.Type|any "reflect.Type"
+---@return reflect.Type|any r1 "reflect.Type"
 function reflect.PtrTo(t) end
 
 
@@ -2182,10 +2311,10 @@ function reflect.PtrTo(t) end
 -- boolean indicating whether the value corresponds to a send on the channel
 -- (as opposed to a zero value received because the channel is closed).
 -- Select supports a maximum of 65536 cases.
----@param cases reflect.SelectCase[] "[]reflect.SelectCase"
----@return number chosen "int"
----@return reflect.Value recv "reflect.Value"
----@return boolean recvOK "bool"
+---@param cases reflect.SelectCase[]|any "[]reflect.SelectCase"
+---@return number|any chosen "int"
+---@return reflect.Value|any recv "reflect.Value"
+---@return boolean|any recvOK "bool"
 function reflect.Select(cases) end
 
 
@@ -2200,10 +2329,10 @@ function reflect.Select(cases) end
 -- data starts at p, with length and capacity equal to n.
 -- 
 -- This is like [unsafe.Slice].
----@param typ reflect.Type "reflect.Type"
----@param p any "Pointer"
----@param n number "int"
----@return reflect.Value r1 "reflect.Value"
+---@param typ reflect.Type|any "reflect.Type"
+---@param p any|any "Pointer"
+---@param n number|any "int"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.SliceAt(typ, p, n) end
 
 
@@ -2214,8 +2343,8 @@ function reflect.SliceAt(typ, p, n) end
 ---func(reflect.Type) reflect.Type
 -- SliceOf returns the slice type with element type t.
 -- For example, if t represents int, SliceOf(t) represents []int.
----@param t reflect.Type "reflect.Type"
----@return reflect.Type r1 "reflect.Type"
+---@param t reflect.Type|any "reflect.Type"
+---@return reflect.Type|any r1 "reflect.Type"
 function reflect.SliceOf(t) end
 
 
@@ -2234,8 +2363,8 @@ function reflect.SliceOf(t) end
 -- 
 -- StructOf currently does not support promoted methods of embedded fields
 -- and panics if passed unexported StructFields.
----@param fields reflect.StructField[] "[]reflect.StructField"
----@return reflect.Type r1 "reflect.Type"
+---@param fields reflect.StructField[]|any "[]reflect.StructField"
+---@return reflect.Type|any r1 "reflect.Type"
 function reflect.StructOf(fields) end
 
 
@@ -2250,8 +2379,8 @@ function reflect.StructOf(fields) end
 -- slice.
 -- 
 -- Swapper panics if the provided interface is not a slice.
----@param slice any "any"
----@return function r1 "func(int, int)"
+---@param slice any|any "any"
+---@return function|any r1 "func(int, int)"
 function reflect.Swapper(slice) end
 
 
@@ -2260,7 +2389,7 @@ function reflect.Swapper(slice) end
 ---TypeFor
 ---func() reflect.Type
 -- TypeFor returns the [Type] that represents the type argument T.
----@return reflect.Type r1 "reflect.Type"
+---@return reflect.Type|any r1 "reflect.Type"
 function reflect.TypeFor() end
 
 
@@ -2271,8 +2400,8 @@ function reflect.TypeFor() end
 ---func(any) reflect.Type
 -- TypeOf returns the reflection [Type] that represents the dynamic type of i.
 -- If i is a nil interface value, TypeOf returns nil.
----@param i any "any"
----@return reflect.Type r1 "reflect.Type"
+---@param i any|any "any"
+---@return reflect.Type|any r1 "reflect.Type"
 function reflect.TypeOf(i) end
 
 
@@ -2283,8 +2412,8 @@ function reflect.TypeOf(i) end
 ---func(any) reflect.Value
 -- ValueOf returns a new Value initialized to the concrete value
 -- stored in the interface i. ValueOf(nil) returns the zero Value.
----@param i any "any"
----@return reflect.Value r1 "reflect.Value"
+---@param i any|any "any"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.ValueOf(i) end
 
 
@@ -2309,8 +2438,8 @@ function reflect.ValueOf(i) end
 -- 
 -- For each element e of the returned slice, the corresponding field
 -- can be retrieved from a value v of type t by calling v.FieldByIndex(e.Index).
----@param t reflect.Type "reflect.Type"
----@return reflect.StructField[] r1 "[]reflect.StructField"
+---@param t reflect.Type|any "reflect.Type"
+---@return reflect.StructField[]|any r1 "[]reflect.StructField"
 function reflect.VisibleFields(t) end
 
 
@@ -2327,196 +2456,181 @@ function reflect.VisibleFields(t) end
 -- which represents no value at all.
 -- For example, Zero(TypeOf(42)) returns a Value with Kind [Int] and value 0.
 -- The returned value is neither addressable nor settable.
----@param typ reflect.Type "reflect.Type"
----@return reflect.Value r1 "reflect.Value"
+---@param typ reflect.Type|any "reflect.Type"
+---@return reflect.Value|any r1 "reflect.Value"
 function reflect.Zero(typ) end
 
 
 ---Array
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Array = nil
 
 ---Bool
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Bool = nil
 
 ---BothDir
 ---reflect.ChanDir
----@type number
+---@type number|any
 reflect.BothDir = nil
 
 ---Chan
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Chan = nil
 
 ---Complex128
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Complex128 = nil
 
 ---Complex64
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Complex64 = nil
 
 ---Float32
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Float32 = nil
 
 ---Float64
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Float64 = nil
 
 ---Func
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Func = nil
 
 ---Int
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Int = nil
 
 ---Int16
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Int16 = nil
 
 ---Int32
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Int32 = nil
 
 ---Int64
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Int64 = nil
 
 ---Int8
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Int8 = nil
 
 ---Interface
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Interface = nil
 
 ---Invalid
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Invalid = nil
 
 ---Map
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Map = nil
 
 ---Pointer
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Pointer = nil
 
 ---Ptr
 ---reflect.Kind
 -- Ptr is the old name for the [Pointer] kind.
----@type number
+---@type number|any
 reflect.Ptr = nil
 
 ---RecvDir
 ---reflect.ChanDir
----@type number
+---@type number|any
 reflect.RecvDir = nil
 
 ---SelectDefault
 ---reflect.SelectDir
----@type number
+---@type number|any
 reflect.SelectDefault = nil
 
 ---SelectRecv
 ---reflect.SelectDir
----@type number
+---@type number|any
 reflect.SelectRecv = nil
 
 ---SelectSend
 ---reflect.SelectDir
----@type number
+---@type number|any
 reflect.SelectSend = nil
 
 ---SendDir
 ---reflect.ChanDir
----@type number
+---@type number|any
 reflect.SendDir = nil
 
 ---Slice
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Slice = nil
 
 ---String
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.String = nil
 
 ---Struct
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Struct = nil
 
 ---Uint
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Uint = nil
 
 ---Uint16
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Uint16 = nil
 
 ---Uint32
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Uint32 = nil
 
 ---Uint64
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Uint64 = nil
 
 ---Uint8
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Uint8 = nil
 
 ---Uintptr
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.Uintptr = nil
 
 ---UnsafePointer
 ---reflect.Kind
----@type number
+---@type number|any
 reflect.UnsafePointer = nil
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 return reflect
